@@ -216,11 +216,54 @@ a real part and this is re-run against its actual rating; 2 is very likely optim
 
 | # | Calculation | Why | Status |
 |---|---|---|---|
-| F1 | **Filter corner frequency** — high enough above the electrical fundamental and the current-loop bandwidth, low enough to attenuate at f_sw and its harmonics | ☐ |
-| F2 | **Component ratings** — inductor saturation at A-02 peak, capacitor voltage and dV/dt stress | ☐ |
+| F1 | **Filter corner frequency** — high enough above the electrical fundamental and the current-loop bandwidth, low enough to attenuate at f_sw and its harmonics | ◐ (blocked — see result below, 5 kHz target unreachable with the candidate inductor) |
+| F2 | **Component ratings** — inductor saturation at A-02 peak, capacitor voltage and dV/dt stress | ◐ (inductor DCR loss + saturation margin done; capacitor voltage/dV/dt not started — no filter cap chosen yet) |
 | F3 | **Damping** — an undamped LC on a switched output rings; damping network sizing and its loss | ☐ |
 | F4 | **Effect on the control loop** — added phase lag in the current loop, and whether the sense point is before or after the filter | ☐ |
 | F5 | **Common-mode path** — whether a CM choke is needed, and Y-capacitor treatment | ☐ |
+
+### F1/F2 result — [Calculations/phase_filter.py](Calculations/phase_filter.py)
+
+Candidate inductor: **[Würth 74477009](Datasheets/WE_74477009.pdf)**, WE-PD SMT Shielded Power
+Inductor, 0.47 µH ±30%, R_DC 1.7 mΩ typ / **3 mΩ max** (matches the stated figure).
+
+**DCR loss** (full phase current flows through this passive series element — no duty-cycle
+reduction like the switch RMS current in A1):
+
+| | Per inductor | Board (×4) |
+|---|---|---|
+| Typ R_DC | 680 mW | 2.72 W |
+| Max R_DC | 1200 mW | 4.80 W |
+
+New A6 contributor, not previously in the FET-only loss budget. Thermal headroom looks fine:
+23.5 A rating vs. 20 A RMS load (15% headroom), rough I²-scaled estimate ≈ +29 K rise → ~69 °C
+hotspot at 40 °C ambient, comfortable under the part's 125 °C limit (rough scaling estimate, not
+a thermal-sim-grade number).
+
+**Saturation flag:** A-02's 40 A peak placeholder already sits past this part's 10%-droop point
+(34 A typ) — interpolating, roughly ~22% inductance droop at 40 A. Re-check once A-02 is
+confirmed; if it lands near 40 A, this part's saturation curve needs a harder look.
+
+**F1 — the 5 kHz target does not work with this inductor.** Hitting a 5 kHz −3 dB cutoff with
+L = 0.47 µH requires C ≈ **2.16 mF per phase** — not a practical output-filter capacitor (size,
+cost, and it would present a very low impedance to the switching ripple, likely drawing large
+currents into the cap and defeating the filter's purpose). With a practical capacitor instead
+(this L fixed):
+
+| C | Cutoff |
+|---|---|
+| 1 µF | 232 kHz |
+| 4.7 µF | 107 kHz |
+| 10 µF | 73 kHz |
+| 22 µF | 50 kHz |
+| 47 µF | 34 kHz |
+| 100 µF | 23 kHz |
+
+A practical cap (single-digit to tens of µF) lands the cutoff in the tens-of-kHz range —
+comfortably below f_sw = 100 kHz, well above the ~400–500 Hz fundamental you cited as the
+reference point, but nowhere near 5 kHz. To actually reach 5 kHz would need an inductor around
+1 mH — a large, high-DCR part for 20 A continuous, a poor fit for "a little filter" (D-06's own
+framing). **Recommend revisiting the 5 kHz target rather than the inductor** — see OQ-18.
 
 ## G. Brake chopper (leg D)
 

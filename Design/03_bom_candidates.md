@@ -153,17 +153,40 @@ carry a 2-wire interface — UART, I²C, or CAN (all three fit in 2 signal + sha
 note) — presumably for a companion/debug link riding on the same connector as the power input.
 
 **Flags before Phase 4:**
-- **15 A rated / 30 A momentary is below the A-01/A-02 placeholder (20 A continuous / 40 A
-  peak).** Since OQ-01 is still open, this may simply mean the real current is lower than the
-  placeholder — but if 20 A/40 A is confirmed, this connector under-rates the input and either
-  the current assumption needs revising downward, or a higher-current connector (or two
-  paralleled power pins) is needed. **Do not proceed to Phase 4 with this connector until OQ-01
-  is resolved and checked against these numbers.**
+- **15 A rated / 30 A momentary is below A-01, now confirmed at 20 A continuous** (OQ-01
+  resolved). This connector under-rates the input as specified — either a higher-current
+  connector is needed, or the two power pins need paralleling (check the pin's own current
+  path, not just add pins in the netlist), before this is placed in Phase 4. No longer a
+  conditional flag — this is a real mismatch to resolve.
 - Mechanical life is only 100 cycles — fine for a fixed installation, worth noting if the
   connector will see frequent bench mating during development.
 - Confirm which of UART/I²C/CAN the 2 aux pins actually carry — this determines the `comms_io`
   sheet content and whether ESD/common-mode protection is needed right at the connector (an
   exposed external pin pair with no ESD rating stated in this datasheet).
+
+## Output filter inductor (per phase, ×4)
+
+**[Würth Elektronik 74477009](https://www.we-online.com/components/products/datasheet/74477009.pdf)**
+— WE-PD SMT Shielded Power Inductor — [datasheet](Datasheets/WE_74477009.pdf)
+
+| Parameter | Value |
+|---|---|
+| Inductance | 0.47 µH ±30% (@ 100 kHz/250 mV) |
+| DC resistance | 1.7 mΩ typ / **3 mΩ max** |
+| Rated current (ΔT=40K) | 23.5 A |
+| Performance rated current (ΔT=40K) | 27 A |
+| Saturation current @10% ΔL/L | 34 A typ |
+| Saturation current @30% ΔL/L | 44 A typ |
+| Operating voltage | 120 V DC max |
+| Package | 12×12×8 mm shielded |
+
+Fits the target current range with headroom on the thermal rating (23.5 A vs. 20 A RMS, A-01).
+**Open per calc F1: this part cannot reach a 5 kHz cutoff at any practical capacitor value** —
+0.47 µH needs ~2.16 mF/phase for 5 kHz, which isn't a real output-filter cap. A practical cap
+(single-digit to tens of µF) puts the achieved cutoff in the tens-of-kHz range instead. Also
+flag: A-02's 40 A peak placeholder already exceeds this part's 34 A (10% droop) saturation
+point — re-check once A-02 is confirmed. See [02_design_calculations.md](02_design_calculations.md)
+F1/F2 and OQ-18 — **the cutoff target, not this inductor, is the thing likely to change.**
 
 ---
 
@@ -171,6 +194,6 @@ note) — presumably for a companion/debug link riding on the same connector as 
 
 Everything else the architecture and calc list call for is still open: TVS diode, SMD fuse,
 buck converter IC (48 V → 12 V), the 12 V → 3V3 regulator, bulk electrolytics, ceramic
-decoupling, gate resistors, bootstrap diodes/capacitors, output-filter L/C, NTC(s), the PSOC™
-Control C3 M5's exact orderable part number, and the Q7 gate-drive method (charge pump IC vs.
-hot-swap controller — OQ-16).
+decoupling, gate resistors, bootstrap diodes/capacitors, the output-filter capacitor, NTC(s),
+the PSOC™ Control C3 M5's exact orderable part number, and the Q7 gate-drive method (charge pump
+IC vs. hot-swap controller — OQ-16).

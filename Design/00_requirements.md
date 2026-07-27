@@ -25,6 +25,7 @@ stepper motor. Control is by an on-board Infineon PSOC™ Control C3 M5 MCU.
 | D-13 | **Sense the +12 V gate-drive rail** | Both as an ADC channel (diagnostics/logging) and as a hard comparator threshold — a sagging gate supply means partially-enhanced FETs, which is a destructive failure mode. |
 | D-14 | **No 5 V rail.** Chain is `48 V → 12 V (VDrv) → 3V3 → LC filter → 3V3A` | `+3V3A` supplies the TMR current sensors and the MCU analog domain. Filtering rather than a separate regulator keeps the analog rail at the same DC level as the digital rail; the LC series element must not drop appreciably at the analog load current. |
 | D-15 | **Three status LEDs: POWER, RUN, FAULT** | POWER indicates the board is energized independent of firmware (hardwired to a rail, not MCU-driven — it must light even if the MCU never boots). RUN is an MCU-GPIO heartbeat, confirming firmware is alive and looping. FAULT should be driven from the hardware `FAULT_LATCH` signal (§ Protection requirements) rather than solely from firmware, so it lights even if the MCU is unresponsive — consistent with D-12's "no protection requires firmware" rule. See OQ-17. |
+| D-16 | **Output filter inductor candidate: [Würth 74477009](Datasheets/WE_74477009.pdf)**, 0.47 µH, 3 mΩ max DCR, 23.5 A rated (D-06) | Fits the target current range. **Target −3 dB cutoff of 5 kHz is not achievable with this part at any practical capacitor value** — see calc F1 in [02_design_calculations.md](02_design_calculations.md) and OQ-18. The inductor selection itself is not blocked by this; the cutoff target needs revisiting. |
 
 ## Protection requirements (D-12, D-13)
 
@@ -72,6 +73,7 @@ These are **assumptions made to unblock Phase 2**, not user-supplied. Each must 
 | OQ-14 | Fuse rating and breaking capacity — depends on OQ-01 and on the source's short-circuit capability (OQ-07) | Fuse selection |
 | OQ-15 | With the 5 V rail removed (D-14), does anything actually need 5 V — encoder, hall sensors, CAN transceiver? If so it must come from a local regulator or the connector | comms_io sheet, aux budget |
 | OQ-17 | RUN LED: simple firmware heartbeat GPIO, or should it also reflect state (e.g. off/idle/running/faulted via blink pattern)? Also, should FAULT be MCU-drivable too (e.g. for a commanded/test indication), via a diode-OR onto the hardware latch signal, or hardware-only? | mcu / housekeeping pin tables, firmware scope |
+| OQ-18 | With the 74477009 (0.47 µH) as the output-filter inductor, a 5 kHz cutoff needs an impractical ~2.16 mF/phase — accept a higher cutoff instead (tens of kHz range, still comfortably below f_sw and above the motor fundamental), or move to a much larger (~1 mH class) inductor to keep 5 kHz? | F1 (filter corner), F3 (damping), F4 (control-loop lag) |
 
 None of these block Phase 1 — the architecture is stable under all plausible answers. **OQ-01
 does block meaningful Phase 2 output**; everything numeric downstream scales with it.
