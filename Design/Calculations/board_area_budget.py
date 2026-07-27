@@ -42,7 +42,10 @@ USABLE_AREA = USABLE_SIDE ** 2 - BORE_AREA - MOUNT_HOLE_AREA
 # ---------------------------------------------------------------------------
 N_LEGS = 4
 
-INDUCTOR_MM = (12.0, 12.0)          # Wuerth 744771010 (D-16)
+INDUCTOR_OPTIONS = {
+    "744771010 (1uH, 12x12mm)": (12.0, 12.0),
+    "7443340220 (2.2uH, 8.4x7.2mm, candidate)": (8.4, 7.2),
+}
 
 FET_OPTIONS = {
     "ISC016N08NM8SC (current pick, PG-WSON-8)": (5.0, 6.0),
@@ -73,17 +76,15 @@ def report():
           f"[UNVERIFIED], {N_MOUNT_HOLES}x M3 holes): {USABLE_AREA:.0f} mm^2")
     print("=" * 78)
 
-    ind_area = N_LEGS * area(INDUCTOR_MM)
     drv_area = N_LEGS * area(GATE_DRIVER_MM)
     sen_area = N_LEGS * area(CURRENT_SENSOR_MM)
     fcap_area = N_LEGS * area(FILTER_CAP_MM)
     q7_area = area(Q7_MM)
     aux_area = area(AUX_SUPPLY_MM)
 
-    fixed_total = ind_area + drv_area + sen_area + fcap_area + q7_area + BULK_CAP_AREA + aux_area
+    other_fixed = drv_area + sen_area + fcap_area + q7_area + BULK_CAP_AREA + aux_area
 
     print(f"{'Item':<45} {'Area (mm^2)':>12}")
-    print(f"{'Output inductors x' + str(N_LEGS) + ' (12x12mm each)':<45} {ind_area:>12.0f}")
     print(f"{'Gate drivers x' + str(N_LEGS):<45} {drv_area:>12.0f}")
     print(f"{'Current sensors x' + str(N_LEGS):<45} {sen_area:>12.0f}")
     print(f"{'Filter caps x' + str(N_LEGS):<45} {fcap_area:>12.0f}")
@@ -92,32 +93,39 @@ def report():
     print(f"{'Aux supply block (placeholder)':<45} {aux_area:>12.0f}")
 
     print()
-    for label, dims in FET_OPTIONS.items():
-        fet_area = N_FETS * area(dims)
-        total = fixed_total + fet_area
-        headroom = USABLE_AREA - total
-        pct = 100 * total / USABLE_AREA
-        print(f"With {label}:")
-        print(f"  Phase FETs x{N_FETS} ({dims[0]}x{dims[1]}mm each): {fet_area:.0f} mm^2")
-        print(f"  TOTAL raw component area: {total:.0f} mm^2 "
-              f"({pct:.0f}% of usable {USABLE_AREA:.0f} mm^2)")
-        print(f"  Headroom for routing/clearance/connectors: {headroom:.0f} mm^2 "
-              f"({'FITS, tight' if headroom > 0 else 'DOES NOT FIT'})")
+    for ind_label, ind_dims in INDUCTOR_OPTIONS.items():
+        ind_area = N_LEGS * area(ind_dims)
+        fixed_total = other_fixed + ind_area
+        print(f"--- Inductor: {ind_label} ({ind_area:.0f} mm^2 across {N_LEGS}) ---")
+        for fet_label, fet_dims in FET_OPTIONS.items():
+            fet_area = N_FETS * area(fet_dims)
+            total = fixed_total + fet_area
+            headroom = USABLE_AREA - total
+            pct = 100 * total / USABLE_AREA
+            print(f"  With {fet_label}:")
+            print(f"    Phase FETs x{N_FETS} ({fet_dims[0]}x{fet_dims[1]}mm each): {fet_area:.0f} mm^2")
+            print(f"    TOTAL raw component area: {total:.0f} mm^2 "
+                  f"({pct:.0f}% of usable {USABLE_AREA:.0f} mm^2)")
+            print(f"    Headroom for routing/clearance/connectors: {headroom:.0f} mm^2 "
+                  f"({'FITS, tight' if headroom > 0 else 'DOES NOT FIT'})")
         print()
 
     print("=" * 78)
     print("Takeaway")
     print("=" * 78)
-    print(f"  The output-filter inductors alone ({ind_area:.0f} mm^2, x{N_LEGS}) are "
-          f"{100*ind_area/USABLE_AREA:.0f}% of the usable area on their own -")
-    print("  by far the dominant term. Switching FET package (5x6mm -> 3.3x3.3mm) saves "
-          f"{N_FETS*(area(FET_OPTIONS['ISC016N08NM8SC (current pick, PG-WSON-8)'])-area(FET_OPTIONS['IQE036N08NM6SC (candidate, PG-WHSON-8)'])):.0f} mm^2")
-    print("  - real, but secondary. The inductor (or the bulk caps, a distant second) is the")
-    print("  thing to compromise on if strict NEMA17 has to hold with real routing margin,")
-    print("  not the FET package.")
+    ind_744 = N_LEGS * area(INDUCTOR_OPTIONS["744771010 (1uH, 12x12mm)"])
+    ind_744334 = N_LEGS * area(INDUCTOR_OPTIONS["7443340220 (2.2uH, 8.4x7.2mm, candidate)"])
+    fet_5x6 = N_FETS * area(FET_OPTIONS["ISC016N08NM8SC (current pick, PG-WSON-8)"])
+    fet_3x3 = N_FETS * area(FET_OPTIONS["IQE036N08NM6SC (candidate, PG-WHSON-8)"])
+    print(f"  Inductor swap (744771010 -> 7443340220) saves {ind_744-ind_744334:.0f} mm^2 across "
+          f"{N_LEGS} legs -")
+    print(f"  a BIGGER area win than the FET swap ({fet_5x6-fet_3x3:.0f} mm^2). But per")
+    print("  phase_filter.py, that inductor also cuts continuous-current saturation margin from")
+    print("  36% to 12% and puts the 20A peak past its characterized saturation range entirely -")
+    print("  a real electrical trade-off, not a free lunch. The FET swap has no such downside.")
     print(f"  This is a raw-footprint estimate only - no courtyards, no routing channels, no")
     print(f"  creepage/clearance, no via keepouts. Real usable margin will be smaller than")
-    print(f"  the headroom number above suggests.")
+    print(f"  the headroom numbers above suggest.")
 
 
 if __name__ == "__main__":

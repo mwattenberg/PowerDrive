@@ -234,53 +234,49 @@ fine for a prototype, a real sourcing risk for production (OQ-09).
 | F4 | **Effect on the control loop** — added phase lag in the current loop, and whether the sense point is before or after the filter | ☐ |
 | F5 | **Common-mode path** — whether a CM choke is needed, and Y-capacitor treatment | ☐ |
 
-### F1/F2 result (updated) — [Calculations/phase_filter.py](Calculations/phase_filter.py)
+### F1/F2 result (third iteration) — [Calculations/phase_filter.py](Calculations/phase_filter.py)
 
-**Superseded:** the original 0.47 µH candidate ([74477009](Datasheets/WE_74477009.pdf)) is
-replaced by **[Würth 744771010](Datasheets/WE_744771010.pdf), 1 µH**, paired with **10 µF** (the
-practical limit in a 1210 case) — a deliberate compromise between the original 5 kHz wish and
-realistic component sizes.
+**History:** 0.47 µH ([74477009](Datasheets/WE_74477009.pdf)) → 1 µH
+([744771010](Datasheets/WE_744771010.pdf), resolved F2 at the revised 10 A/20 A operating point,
+D-20) → **2.2 µH ([7443340220](Datasheets/WE_7443340220.pdf), 8.4×7.2 mm), the current
+candidate, chosen for board area under NEMA17 pressure (D-27).**
 
-**Achieved cutoff: 50.3 kHz.** Comfortably below f_sw = 100 kHz (attenuates switching harmonics)
-and comfortably above the ~400–500 Hz motor electrical fundamental cited as the reference point
-— a defensible corner, just not 5 kHz. Hitting 5 kHz exactly at 1 µH would still need ~1013 µF/
-phase, still impractical; the 1 µH bump over 0.47 µH narrows the gap but doesn't close it.
+**Achieved cutoff: 33.9 kHz** (was 50.3 kHz at 1 µH) — a mild filter-performance improvement,
+closer to the original 5 kHz wish though still not it (~461 µF/phase would be needed to hit 5 kHz
+exactly at this L — still impractical). Filter performance is not the issue with this part.
 
-| C | Cutoff (at L = 1 µH) |
+| C | Cutoff (at L = 2.2 µH) |
 |---|---|
-| 4.7 µF | 73.4 kHz |
-| **10 µF (chosen)** | **50.3 kHz** |
-| 22 µF | 33.9 kHz |
-| 47 µF | 23.2 kHz |
-| 100 µF | 15.9 kHz |
+| 4.7 µF | 49.5 kHz |
+| **10 µF (chosen)** | **33.9 kHz** |
+| 22 µF | 22.9 kHz |
+| 47 µF | 15.7 kHz |
+| 100 µF | 10.7 kHz |
 
-**DCR loss** (full phase current, no duty-cycle reduction like A1's switch RMS current) —
-**updated for the D-20 current revision (10 A continuous, down from 20 A)**:
+**DCR loss:** 530/560 mW typ/max per inductor, 2.12/2.24 W board total — similar order to the
+1 µH part's 1.2/2.0 W (slightly higher typ, slightly lower max-spec).
 
-| | Per inductor | Board (×4) |
-|---|---|---|
-| Typ R_DC (3 mΩ) | 300 mW | 1.20 W |
-| Max R_DC (5 mΩ) | 500 mW | 2.00 W |
-
-Down 4× from the 20 A figures (P ∝ I²), though still roughly double the earlier 0.47 µH part's
-DCR loss at the same current — more turns for 2× the inductance means higher DCR, as expected.
-
-**F2 — resolved by D-20, with one deliberately accepted trade-off remaining.** At the *old* 20 A
-continuous figure this part was genuinely undersized (thermal rating and saturation both at or
-below the operating point). At the *revised* 10 A continuous / 20 A peak split:
+**F2 — a real trade-off re-opened, not resolved.** This part's current ratings are meaningfully
+tighter than the 1 µH part's, at the *same* 10 A/20 A operating point:
 
 | Rating | Value | vs. 10 A continuous | vs. 20 A peak |
 |---|---|---|---|
-| I_R, thermal (ΔT=40K, Class C) | 14 A | 29% headroom — clear | — |
-| I_sat @10% ΔL/L | 15.6 A typ | 36% margin — clear | — |
-| I_RP, performance rated (ΔT=40K) | 20 A | — | zero margin |
-| I_sat @30% ΔL/L | 20 A typ | — | **equals exactly** |
+| I_RP, performance rated (ΔT=40K) | 14.8 A | 32% headroom | — |
+| I_sat @10% ΔL/L | 11.3 A typ | **only 12% margin** (was 36% at 1 µH) | — |
+| I_sat @30% ΔL/L | 12.9 A typ | — | **peak exceeds this by 7.1 A** — past the entire characterized range |
 
-Continuous operation is now comfortably within rating. The remaining item — **~30%
-inductance droop at the 20 A peak** — is explicitly accepted as a transient effect (short
-duration, heavy-acceleration events only), the same reasoning already applied to the DC-link
-capacitor over-rating in D-17: reduced effective inductance and higher core loss during those
-events, not a continuous thermal/lifetime problem. OQ-20 closed on this basis.
+Unlike the 1 µH part (which landed exactly on its 30%-droop boundary at 20 A peak — an accepted
+transient trade-off), this part goes *past* its characterized saturation range at peak, into
+territory the datasheet doesn't quantify at all. Continuous-current margin is also much thinner
+(12% vs. 36%) — this part runs close to first-noticeable saturation in *normal* operation, not
+just at peak.
+
+**Why it's on the table anyway:** area. See [Calculations/board_area_budget.py](Calculations/board_area_budget.py)
+— this inductor saves **334 mm² across 4 legs, more than the FET package swap (153 mm²)**, and
+is the difference between a NEMA17 layout that's uncomfortably tight (67–93% of usable area) and
+one with real margin (55–67%). **Not yet decided** which way to go — logged as OQ-28, not
+resolved here. This is a genuine trade-off between board area and current margin, not a
+strictly-better replacement like the FET swap was.
 
 ## G. Brake chopper (leg D)
 

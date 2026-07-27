@@ -196,38 +196,42 @@ note) — presumably for a companion/debug link riding on the same connector as 
 
 ## Output filter inductor + capacitor (per phase, ×4, D-16)
 
-**Superseded the earlier 74477009 (0.47 µH) candidate** — replaced by:
+**History:** 74477009 (0.47 µH) → 744771010 (1 µH, resolved F2 at the 10 A/20 A operating point,
+D-20) → **current candidate, chosen specifically for board area (D-27):**
 
-**[Würth Elektronik 744771010](https://www.we-online.com/components/products/datasheet/744771010.pdf)**
-— WE-PD SMT Shielded Power Inductor — [datasheet](Datasheets/WE_744771010.pdf)
+**[Würth Elektronik 7443340220](https://www.we-online.com/components/products/datasheet/7443340220.pdf)**
+— WE-HCC SMT High Current Cube Inductor — [datasheet](Datasheets/WE_7443340220.pdf)
 
-| Parameter | Value |
-|---|---|
-| Inductance | 1 µH ±20% (@ 100 kHz/250 mV) |
-| DC resistance | 3 mΩ typ / 5 mΩ max |
-| Rated current (ΔT=40K, Class C) | **14 A** |
-| Performance rated current (ΔT=40K) | 20 A |
-| Saturation current @10% ΔL/L | 15.6 A typ |
-| Saturation current @30% ΔL/L | 20 A typ |
-| Operating voltage | 120 V DC max |
-| Package | 12×12×8 mm shielded |
+| Parameter | Value | vs. 744771010 (1 µH) |
+|---|---|---|
+| Inductance | 2.2 µH ±20% (@ 100 kHz/10 mA) | up from 1 µH |
+| DC resistance | 5.3 mΩ typ / 5.6 mΩ max | up from 3/5 mΩ |
+| Performance rated current (ΔT=40K) | 14.8 A | down from 20 A |
+| Saturation current @10% ΔL/L | 11.3 A typ | down from 15.6 A |
+| Saturation current @30% ΔL/L | 12.9 A typ | down from 20 A |
+| Operating voltage | 120 V DC max | same |
+| **Footprint** | **8.4×7.2 mm** | **down from 12×12 mm (~60 mm² vs. 144 mm²)** |
 
-**+ 10 µF filter capacitor** (value only — no manufacturer part chosen yet), 1210 case, per the
-user's own realistic-size assessment for that footprint.
+**+ 10 µF filter capacitor** (value only, 1210 case).
 
-**Achieved cutoff: 50.3 kHz** — well below f_sw (100 kHz), well above the ~400–500 Hz motor
-fundamental, a defensible compromise given the original 5 kHz target needed an impractical
-~1013 µF/phase even at this larger inductance.
+**Why this part:** saves **334 mm² across the 4 legs** — bigger than the FET package swap
+(153 mm²) — and is the difference between the NEMA17 layout being uncomfortably tight
+(67–93% of usable area with the previous inductor) and having real margin (55–67%). Achieved
+cutoff also improves slightly, to 33.9 kHz.
 
-**Resolved (D-20):** A-01/A-02 revised down to 10 A continuous / 20 A peak specifically to fix
-this part's saturation/thermal problem. At 10 A continuous, this inductor clears both its 14 A
-thermal rating (29% headroom) and its 15.6 A saturation point (36% margin) comfortably. At the
-20 A peak (short-duration acceleration only), it sits exactly at the 30%-droop saturation point
-— **explicitly accepted as a transient trade-off**, mirroring the DC-link capacitor over-rating
-already accepted in D-17: reduced effective inductance and higher core loss during those events,
-not a continuous thermal/lifetime problem. DCR loss at the revised current: 0.3–0.5 W/inductor,
-1.2–2.0 W board total (down 4× from the 20 A-continuous figures). See
-[02_design_calculations.md](02_design_calculations.md) F1/F2.
+⚠️ **Real cost, not a free upgrade — not yet decided (OQ-28).** At the same 10 A continuous /
+20 A peak operating point that made the 744771010 work:
+- Continuous-current saturation margin shrinks from 36% to **12%** — this part runs close to
+  first-noticeable saturation in *normal* operation, not just at peak.
+- The 20 A peak now **exceeds this part's entire characterized saturation range** (12.9 A is the
+  30%-droop point, the datasheet's own limit) — the 744771010 landed exactly on that boundary
+  and was an accepted transient trade-off (D-20); this part goes past it into territory the
+  datasheet simply doesn't quantify.
+
+Board-area pressure (D-27) is real, but this specific fix trades away most of the current margin
+D-20 was built around. See [02_design_calculations.md](02_design_calculations.md) F1/F2 and
+[Calculations/board_area_budget.py](Calculations/board_area_budget.py) for the full numbers —
+this needs an explicit decision, not a default acceptance.
 
 ## DC-link bulk capacitor (×2, D-17)
 
