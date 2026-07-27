@@ -200,27 +200,45 @@ if the drop matters, the sensor's ratiometric reference must track it (see calcs
 | `VDRV_SENSE` | out | analog | Divided +12 V rail → housekeeping (D-13: ADC channel + comparator, UVLO **and OVP ≤14 V**) |
 | `AUX_PG` | out | digital | Power-good; gates MCU reset release and U_EFUSE's `EN_UV` enable |
 
-### 4.4 `mcu` — [PSOC Control C3 M5, 48-pin LQFP](Datasheets/Infineon_PSOC_Control_C3_M5_datasheet.pdf) pin budget
+### 4.4 `mcu` — [PSOC Control C3 M5, 64-pin LQFP](Datasheets/Infineon_PSOC_Control_C3_M5_datasheet.pdf) pin budget
 
-The 48-pin LQFP has **29 GPIO + 10 dedicated analog pins (39 total)**. The budget below uses
-**21 GPIO + 8 analog = 29 pins**, leaving 8 GPIO / 2 analog spare — comfortable margin, no need
-to move to 64- or 80-pin (per real alternate-function data, not just a pin count guess).
+**Revised from 48-pin to 64-pin (D-34).** The 48-pin package was picked on a raw pin-*count*
+check (29 of 39 usable pins fit) but that check never verified the *specific* pins against the
+real alternate-function/HSIOM table (datasheet §5–6). Building the component library surfaced
+two real conflicts once the actual 48-pin bond-out table was checked:
 
-| Pin | Dir | Type | Purpose | Real MCU pin (48-LQFP) |
+- **P3.0–P3.3 and P5.0–P5.3 are not bonded out on the 48-pin package at all** — the datasheet's
+  own pin table (Table 5) lists them present only on E-LQFP-64/80. The angle-sensor SPI (assumed
+  P3.x below) and CAN/UART/I²C (assumed P5.x below) were both planned on pins that don't
+  physically exist on 48-pin.
+- The only 48-pin-available CAN routing (`can1.rx`/`can1.tx` on P6.2/P6.3) collides with
+  `FAULT_HW` — `cpuss.fault[0]` is *also* only routable to P6.3. Populating CAN on 48-pin would
+  have silently taken over the hardware PWM-trip pin.
+
+64-pin bonds out P5.0–P5.3 separately (pins 27–30), so CAN/UART/I²C no longer need P6.x at all
+and `FAULT_HW` keeps P6.3 uncontested. The angle-sensor SPI moves off the nonexistent P3.x onto
+`scb2` (P7.0–P7.3, pins 36–39), which was otherwise unused. Board-area impact is benign — the
+MCU is bottom-side (D-25), outside the top-side area under D-27's real space pressure.
+
+The 64-pin LQFP has **up to 39 GPIO + 16 dedicated analog pins**. The budget below now uses real,
+individually-checked pin numbers (E-LQFP-64/VQFN-64 column of datasheet Table 5) instead of "any
+GPIO" placeholders wherever a specific alternate function was required.
+
+| Pin | Dir | Type | Purpose | Real MCU pin (64-pin) |
 |---|---|---|---|---|
-| `+3V3`, `+3V3A`, `GND`, `AGND` | in | power | Supplies | VDDD/VDDIO/VDDA/VSS pins (not GPIO) |
-| `PWM_AH/AL … PWM_DH/DL` | out | digital | 8 PWM outputs, 4 complementary pairs | any GPIO — all are PWM/TCPWM-capable |
-| `EN_GD` | out | digital | Global gate-driver enable | any GPIO |
-| `FAULT_HW` | in | digital | **Hardware** fault trip — the datasheet exposes a dedicated `cpuss.fault[0]` alternate function (P6.3) that can disable PWM outputs without CPU involvement. Consolidates the earlier separate `nFAULT`/`FAULT_LATCH` concept into one real hardware-trip pin | P6.3 (`cpuss.fault[0]`) |
-| `FAULT_CLR` | out | digital | Latch clear (software-readable/clearable, separate from the hardware trip path) | any GPIO |
-| `ISENSE_A…D` | in | analog | 4 phase-current channels | `AN_A0…AN_A3` (dedicated analog) |
-| `VBUS_ADC`, `VDRV_ADC` | in | analog | Bus and +12 V rail sense | `AN_A4`, `AN_A5` |
-| `TEMP_ADC` ×1–2 | in | analog | Temperature sense (count TBD, OQ-13) | `AN_B1`, `AN_B2` |
-| `PSNS_SCLK/MOSI/MISO/nCS` | bidir | digital | SPI to the [TLI49012-E0001](Datasheets/TLI49012-E0001.pdf) angle sensor (D-24) — direct to MCU, co-located on the bottom side (D-25) | any SCB's SPI pins, e.g. `scb4.spi` on P3.0–P3.3 |
-| `CAN_TX/RX` **or** `UART_TX/RX` | bidir | digital | Comms, exactly one populated (D-22) | **P5.2/P5.3 — these two pins carry both `can1.rx/tx` AND `scb3.uart.rx/tx` as alternate functions on the same physical pins**, so CAN and UART genuinely share one footprint |
-| `I2C_SCL/SDA` | bidir | digital | Comms, if I²C is the populated option instead (D-22) | **P5.0/P5.1 — a *different* pin pair from the CAN/UART option above.** See the flag under `comms_io`. |
-| `SWD/JTAG`, `nRST` | bidir | digital | Debug/programming | P1.2 (`swj.swclk`), P1.3 (`swj.swdio`), `XRES` (dedicated reset pin, not GPIO) |
-| `LED_RUN` | out | digital | Firmware heartbeat (D-15) | any GPIO |
+| `+3V3`, `+3V3A`, `GND`, `AGND` | in | power | Supplies | VDDD=5, VDDIO_0_0=16, VDDIO_0_1=32, VDDIO_1=64, VDDA=54, VCCD=6, VAREF_EXT=53, VSS=exposed pad |
+| `PWM_AH/AL … PWM_DH/DL` | out | digital | 8 PWM outputs, 4 complementary pairs | P4.0–P4.7 (pins 19–26) — all PWM/TCPWM-capable, contiguous port, none otherwise used |
+| `EN_GD` | out | digital | Global gate-driver enable | P2.0 (pin 14) |
+| `FAULT_HW` | in | digital | **Hardware** fault trip — dedicated `cpuss.fault[0]` alternate function, disables PWM outputs without CPU involvement. No longer contested by CAN (see revision note above) | P6.3 (`cpuss.fault[0]`, pin 35) |
+| `FAULT_CLR` | out | digital | Latch clear (software-readable/clearable, separate from the hardware trip path) | P2.1 (pin 15) |
+| `ISENSE_A…D` | in | analog | 4 phase-current channels | `AN_A0…AN_A3` = pins 41–44 |
+| `VBUS_ADC`, `VDRV_ADC` | in | analog | Bus and +12 V rail sense | `AN_A4`=45, `AN_A5`=46 |
+| `TEMP_ADC` ×1–2 | in | analog | Temperature sense (count TBD, OQ-13) | `AN_B1`=50, `AN_B2`=51 |
+| `PSNS_SCLK/MOSI/MISO/nCS` | bidir | digital | SPI to the [TLI49012-E0001](Datasheets/TLI49012-E0001.pdf) angle sensor (D-24) — direct to MCU, co-located on the bottom side (D-25) | **`scb2.spi`: clk=P7.0(36), mosi=P7.1(37), miso=P7.2(38), select0=P7.3(39)** — moved off P3.x, which doesn't exist on this package |
+| `CAN_TX/RX` **or** `UART_TX/RX` | bidir | digital | Comms, exactly one populated (D-22) | **P5.2(29)/P5.3(30) — `can1.rx/tx` AND `scb3.uart.rx/tx` share these pins**, so CAN and UART still genuinely share one footprint, now with no P6.x side-effect |
+| `I2C_SCL/SDA` | bidir | digital | Comms, if I²C is the populated option instead (D-22) | **P5.0(27)/P5.1(28) — a *different* pin pair from the CAN/UART option above.** See the flag under `comms_io`. |
+| `SWD/JTAG`, `nRST` | bidir | digital | Debug/programming | P1.2(12) (`swj.swclk`), P1.3(13) (`swj.swdio`), `XRES`=4 (dedicated reset pin, not GPIO) |
+| `LED_RUN` | out | digital | Firmware heartbeat (D-15) | P2.2 (pin 17) |
 | `USB_DP`, `USB_DM` | — | — | **Not applicable to the M5** — see correction below | — |
 
 **USB correction:** the real datasheet's block diagram lists CAN FD, SCB (I²C/UART/SPI), TCPWM,

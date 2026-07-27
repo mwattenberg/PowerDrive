@@ -293,27 +293,43 @@ but not planned for use here — note as DNP in the schematic rather than leavin
 
 ## MCU
 
-**PSOC™ Control C3 M5, 48-pin package (E-LQFP-48 or VQFN-48)** —
+**PSOC™ Control C3 M5, 64-pin package (E-LQFP-64 or VQFN-64)** —
 [datasheet](Datasheets/Infineon_PSOC_Control_C3_M5_datasheet.pdf) — exact orderable part number
 (P5xD vs. M5xD variant, package suffix) not yet chosen.
 
-| Parameter | Value (48-pin package) |
+**Revised from 48-pin (D-34).** The original 48-pin pick was a raw pin-*count* check (29 of 39
+usable pins) that didn't verify the *specific* pins against the real alternate-function table.
+Building the library symbol surfaced two real conflicts on the 48-pin package:
+
+- **P3.0–P3.3 and P5.0–P5.3 aren't bonded out at all on 48-pin** — only on 64-/80-pin. The
+  architecture doc's angle-sensor SPI (P3.x) and CAN/UART/I²C (P5.x) assignments assumed pins
+  that don't physically exist on that package.
+- The only 48-pin-available CAN location (P6.2/P6.3) collides with `FAULT_HW`
+  (`cpuss.fault[0]`), which is *also* only routable to P6.3 — populating CAN would have silently
+  disabled the hardware PWM-trip path.
+
+**64-pin resolves both:** P5.0–P5.3 are bonded out separately (pins 27–30), so CAN/UART/I²C no
+longer need P6.x at all, leaving `FAULT_HW` on P6.3 uncontested. The angle-sensor SPI moves to
+`scb2` on P7.0–P7.3 (pins 36–39, all otherwise unused) instead of the nonexistent P3.x.
+
+| Parameter | Value (64-pin package) |
 |---|---|
 | Core | Arm Cortex-M33, up to 180 MHz, FPU + DSP |
-| GPIO / dedicated analog | 29 / 10 (39 total usable pins) |
+| GPIO / dedicated analog | up to 39 GPIO / 16 dedicated analog (per E-LQFP-64/VQFN-64 pinout) |
 | PWM | 16×16-bit + 4×32-bit TCPWM, up to 80 ps HRPWM resolution |
 | ADC | 12-bit, 12 Msps SAR, up to 16 channels idle-sampled |
 | Comparators | 5×, <10 ns, built-in 10-bit DAC (HPPASS) — candidate for the OQ-10 fast OCP path |
 | Comms | Up to 2× CAN FD, up to 6× SCB (I²C/UART/SPI) |
 | USB | **None** — corrects an earlier assumption; see D-23 |
 
-**Pin budget check (the reason for this whole exercise): fits comfortably.** 21 GPIO + 8 analog
-= 29 of the 39 usable pins, 8 GPIO / 2 analog spare — see the full breakdown in
-[01_architecture.md](01_architecture.md) §4.4. **48-pin is sufficient; no need for 64- or 80-pin**,
-confirmed against real alternate-function data rather than a rough guess. One real routing
-nuance found: CAN and UART share one MCU pin pair (P5.2/P5.3), but I²C needs a different pair
-(P5.0/P5.1) — affects how flexible the Amass connector's 3-protocol option (D-22) really is in
-hardware; not yet resolved.
+**Board-area consequence, checked and found benign:** LQFP-64/VQFN-64 is physically larger than
+the 48-pin package (~10×10 mm vs. 7×7 mm), but the MCU lives on the board's bottom side (D-25)
+alongside the angle sensor, not in the top-side area under D-27's pressure
+([board_area_budget.py](Calculations/board_area_budget.py) doesn't include the MCU at all) — no
+rework needed on the NEMA17 top-side layout numbers.
+
+Real MCU pin assignments (64-pin), superseding the 48-pin table in
+[01_architecture.md](01_architecture.md) §4.4: see that section for the full per-signal mapping.
 
 ## CAN transceiver (D-32, populated only if CAN is the chosen Amass aux-pin protocol)
 

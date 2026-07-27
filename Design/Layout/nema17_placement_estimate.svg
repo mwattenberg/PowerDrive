@@ -132,10 +132,10 @@
     <text x="7" y="-3" class="lbl-dark" font-size="1.8px">TLI49012 (on shaft axis)</text>
     <line x1="1.5" y1="-1.5" x2="6" y2="-4" stroke="#333" stroke-width="0.15"/>
 
-    <!-- MCU: offset from centre, LQFP-48 7x7mm -->
-    <rect x="-10.5" y="10" width="7" height="7" class="mcu"/>
-    <text x="-7" y="20" class="lbl-dark">PSOC</text>
-    <text x="-7" y="22" class="lbl-dark" font-size="1.3px">48-LQFP</text>
+    <!-- MCU: offset from centre, LQFP-64 ~10x10mm (D-34: revised from 48-pin) -->
+    <rect x="-12" y="9" width="10" height="10" class="mcu"/>
+    <text x="-8" y="20" class="lbl-dark">PSOC</text>
+    <text x="-8" y="22" class="lbl-dark" font-size="1.3px">64-LQFP</text>
 
     <!-- short SPI run from MCU to angle sensor -->
     <line x1="-7" y1="10" x2="0" y2="1.5" stroke="#2e9e6b" stroke-width="0.3" stroke-dasharray="0.8,0.6"/>
