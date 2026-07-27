@@ -241,29 +241,31 @@ sizing (inductor, caps, feedback network) hasn't started; this result is loss-on
 | D13 | **SMD fuse selection** — I²t coordination so the fuse clears *after* the semiconductor protections have had their chance but *before* anything catches fire; rating vs. A-01, breaking capacity vs. source (OQ-07, OQ-14) | ☐ |
 | D14 | **Protection coordination on the input** — the order in which fuse, TVS, OCP and Q7 respond, on one timeline | ☐ |
 
-### D9 result (updated for D-33) — [Calculations/input_stage_losses.py](Calculations/input_stage_losses.py)
+### D9 result (updated for D-30 revision + D-33) — [Calculations/input_stage_losses.py](Calculations/input_stage_losses.py)
 
-Unlocked by **D-30 (500 W max drive power)** — the DC-link input current is a different quantity
-from per-phase current, and needed a power ceiling to compute:
+Unlocked by **D-30 (power target)** — the DC-link input current is a different quantity from
+per-phase current, and needed a power ceiling to compute. **D-30 was refined**: the power target
+is derated at low bus voltage (500 W at 48 V nominal, 250 W at 24 V minimum bus, A-04), not flat
+— and this **resolves OQ-29 cleanly**:
 
-$$I_{bus} = \frac{P_{max}}{V_{bus}} = \frac{500}{48} = 10.42\text{ A (nominal)}, \quad \frac{500}{24} = 20.83\text{ A (minimum bus, A-04)}$$
+$$I_{bus} = \frac{500}{48} = \frac{250}{24} = 10.417\text{ A} \quad \text{— one ceiling across the entire bus voltage range}$$
+
+No separate, worse min-bus stress case exists — the earlier 20.83 A figure (from an initial flat
+500 W-everywhere reading) is gone.
 
 **Superseded:** the discrete Q7 FET (ISC025N08NM5LF2) is replaced by the **XDP720 digital eFuse
-(D-33)** — RDS(on) 3.0 mΩ typ / 3.7 mΩ max, still using a **borrowed approximate multiplier
-shape** (~1.85× at 125 °C) since this preliminary datasheet doesn't give its own RDS(on)-vs-Tj
-curve either.
+(D-33)** — RDS(on) 3.0 mΩ typ / 3.7 mΩ max, using a **borrowed approximate multiplier shape**
+(~1.85× at 125 °C) since this preliminary datasheet doesn't give its own RDS(on)-vs-Tj curve.
 
-| | Nominal (10.42 A) | Min-bus stress case (20.83 A) |
-|---|---|---|
-| P_eFuse, typ | **0.60 W** | 2.41 W (4× higher) |
-| P_eFuse, max-spec | 0.74 W | — |
+| | At 10.42 A (the one operating point that applies) |
+|---|---|
+| P_eFuse, typ | **0.60 W** |
+| P_eFuse, max-spec | 0.74 W |
 
-**New finding: the eFuse's own 20 A continuous rating is nearly consumed by the same stress
-case.** 10.42 A nominal → 48% headroom, comfortable. **20.83 A at the min-bus stress case
-exceeds the eFuse's own 20 A rating by 4%** — on top of already exceeding the input connector's
-15 A rating by 39%. Both findings point to the same question: **OQ-29** — is sustained 500 W at
-24 V a real design case? If not, both the eFuse and the connector have real margin at the
-10.42 A nominal-bus figure; if so, both need reconsidering.
+**Both margin checks are now comfortable at every bus voltage, not just nominal:** eFuse 48%
+headroom against its 20 A rating; input connector 31% headroom against its 15 A rating. The
+earlier flags (eFuse 4% over, connector 39% over at a min-bus stress case) are resolved, not
+just deferred — that stress case doesn't exist under the revised power target.
 
 ### D1/D3 result (updated for D-20) — [Calculations/dc_link.py](Calculations/dc_link.py), [Calculations/input_capacitors.py](Calculations/input_capacitors.py)
 

@@ -30,9 +30,9 @@ One IC replaces the discrete FET, its gate-drive/charge-pump circuit, the analog
 approach, and a meaningful chunk of the board-level OCP/OVP/UVLO/OTP logic that would otherwise
 live in `housekeeping` — a genuine architecture simplification (D-33), not just a part swap.
 
-**Flag: this part's own 20 A continuous rating is only barely above our worst-case 20.83 A**
-(500 W at the 24 V minimum bus, D-30) — comfortable at the nominal-bus 10.42 A (52% of rating),
-tight at the stress case. Same open question as the connector: OQ-29.
+**Current margin resolved (D-30):** power is derated to 250 W at the 24 V minimum bus, so the
+DC-link current ceiling is 10.42 A across the whole bus range — **48% headroom against this
+part's 20 A rating**, comfortable everywhere, not just at nominal.
 
 **Also open:** reverse-polarity blocking behavior of the internal FET isn't confirmed from the
 pages reviewed (OQ-11 revisited); which board-level protections in the requirements table are
@@ -188,12 +188,9 @@ carry a 2-wire interface — UART, I²C, or CAN (all three fit in 2 signal + sha
 note) — presumably for a companion/debug link riding on the same connector as the power input.
 
 **Flags before Phase 4:**
-- **Resolved (D-30):** the real comparison is DC-link input current, not phase current — now
-  computed from the 500 W power target. At nominal 48 V bus: **10.42 A vs. 15 A rated → 31%
-  headroom, comfortable.** But at the 24 V minimum bus (A-04) delivering the full 500 W:
-  **20.83 A exceeds the 15 A rating by 39%.** Whether that combination is a real sustained
-  operating case or just A-04's original bootstrap/UVLO reference point is now the open question
-  (OQ-29) — the connector itself is fine for the nominal case.
+- **Resolved (D-30):** the real comparison is DC-link input current, not phase current. With
+  power derated to 250 W at the 24 V minimum bus, there's one 10.42 A current ceiling across the
+  whole bus range — **31% headroom against the 15 A rating, comfortable everywhere.**
 - Mechanical life is only 100 cycles — fine for a fixed installation, worth noting if the
   connector will see frequent bench mating during development.
 - Confirm which of UART/I²C/CAN the 2 aux pins actually carry — this determines the `comms_io`

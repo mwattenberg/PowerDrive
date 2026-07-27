@@ -1,12 +1,17 @@
 """
-PowerDrive - input-stage losses unlocked by the 500 W power target: input
-disconnect conduction loss (D9) and the 48V->12V aux buck's own conversion
-loss (C3).
+PowerDrive - input-stage losses unlocked by the power target: input disconnect
+conduction loss (D9) and the 48V->12V aux buck's own conversion loss (C3).
 
 Both depend on the total DC-link INPUT current, which is a different
 quantity from the per-phase current (A-01/A-02) - it's what the input
 disconnect, the fuse, and the input connector actually see. Previously
 flagged as "not yet computed" pending this input.
+
+D-30 (revised): power target is voltage-dependent, not a flat 500W everywhere -
+500W at the 48V nominal bus, DERATED to 250W at the 24V minimum bus (A-04).
+This resolves OQ-29: 500/48 = 250/24 = 10.417A exactly, so the DC-link current
+ceiling is the SAME 10.42A across the whole voltage range - there is no
+separate, worse "min-bus stress case" to check.
 
 D-33: the discrete Q7 FET + charge pump is superseded by the Infineon
 XDP720 digital eFuse - conduction loss below uses the eFuse's own integrated
@@ -21,11 +26,11 @@ import math
 # ---------------------------------------------------------------------------
 # Board-level parameters
 # ---------------------------------------------------------------------------
-P_MAX = 500.0        # W, absolute max drive power target (user-directed)
-V_BUS_NOM = 48.0      # V (D-03)
-V_BUS_MIN = 24.0      # V (A-04) - worst-case-current stress point, not necessarily
-                      # a continuous 500W operating condition
-T_AMBIENT = 40.0      # degC (A-03)
+P_AT_NOM = 500.0      # W, power target at nominal bus (D-30, revised)
+V_BUS_NOM = 48.0       # V (D-03)
+P_AT_MIN = 250.0       # W, DERATED power target at the minimum bus (D-30, revised)
+V_BUS_MIN = 24.0       # V (A-04)
+T_AMBIENT = 40.0       # degC (A-03)
 
 AUX_BUCK_EFFICIENCY = 0.80  # user-directed, INCLUDES the buck's own quiescent
                             # current - i.e. this single number is the whole
@@ -67,15 +72,19 @@ def bus_current(power, voltage):
 
 
 def q7_report():
-    i_nom = bus_current(P_MAX, V_BUS_NOM)
-    i_minv = bus_current(P_MAX, V_BUS_MIN)
+    i_nom = bus_current(P_AT_NOM, V_BUS_NOM)
+    i_minv = bus_current(P_AT_MIN, V_BUS_MIN)
 
     print("=" * 78)
-    print(f"DC-link input current at P_max = {P_MAX:.0f} W")
+    print(f"DC-link input current: {P_AT_NOM:.0f}W @ {V_BUS_NOM:.0f}V nominal, "
+          f"{P_AT_MIN:.0f}W @ {V_BUS_MIN:.0f}V minimum bus (A-04)")
     print("=" * 78)
-    print(f"  At nominal bus ({V_BUS_NOM:.0f} V): {i_nom:.2f} A")
-    print(f"  At minimum bus ({V_BUS_MIN:.0f} V, A-04): {i_minv:.2f} A "
-          f"- worst-case stress figure, not assumed continuous")
+    print(f"  At nominal bus: {i_nom:.3f} A")
+    print(f"  At minimum bus: {i_minv:.3f} A")
+    print(f"  RESOLVED (OQ-29): the power target is derated at low bus voltage, not flat -")
+    print(f"  {P_AT_NOM:.0f}W/{V_BUS_NOM:.0f}V = {P_AT_MIN:.0f}W/{V_BUS_MIN:.0f}V exactly, so there is "
+          f"ONE current ceiling ({i_nom:.2f} A)")
+    print(f"  across the whole bus voltage range, not a separate worse min-bus stress case.")
 
     print()
     print("=" * 78)
@@ -85,30 +94,20 @@ def q7_report():
     rds_125_max = Q7_RDS_ON_25C_MAX * Q7_RDS_ON_MULT_125C
     p_nom_typ = i_nom ** 2 * rds_125_typ
     p_nom_max = i_nom ** 2 * rds_125_max
-    p_minv_typ = i_minv ** 2 * rds_125_typ
     print(f"  RDS(on) @125 degC (approx multiplier {Q7_RDS_ON_MULT_125C}x): "
           f"{rds_125_typ*1e3:.2f} mOhm typ / {rds_125_max*1e3:.2f} mOhm max")
-    print(f"  At {i_nom:.2f} A (nominal 48V bus, rated continuous operating point):")
+    print(f"  At {i_nom:.2f} A (the one operating point that matters across the bus range):")
     print(f"    P_eFuse = {p_nom_typ:.3f} W typ / {p_nom_max:.3f} W max-spec")
-    print(f"  Stress check at {i_minv:.2f} A (500W delivered at min 24V bus):")
-    print(f"    P_eFuse = {p_minv_typ:.3f} W typ - {p_minv_typ/p_nom_typ:.1f}x higher; confirm this")
-    print(f"    combination (max power at min bus) is a real operating case, not just A-04's")
-    print(f"    bootstrap/UVLO reference point, before treating it as a design corner.")
 
     print()
-    print("XDP720's own 20A max continuous rating check (D-33 flag):")
-    print(f"  {i_nom:.2f} A nominal vs. 20 A rated -> {(1-i_nom/20)*100:.0f}% headroom - comfortable.")
-    print(f"  {i_minv:.2f} A worst-case (min bus) vs. 20 A rated -> "
-          f"{'still clears' if i_minv < 20 else 'EXCEEDS rating'}, "
-          f"{abs(1-i_minv/20)*100:.0f}% {'headroom' if i_minv < 20 else 'over'} - the eFuse's own"
-          f" rating is nearly consumed by the same stress case as the connector (OQ-29).")
+    print("XDP720's own 20A max continuous rating check (D-33 flag, now resolved):")
+    print(f"  {i_nom:.2f} A vs. 20 A rated -> {(1-i_nom/20)*100:.0f}% headroom - comfortable at "
+          f"every bus voltage.")
 
     print()
-    print("Input connector check (XT30(2+2), rated 15A / 30A momentary, BOM):")
-    print(f"  {i_nom:.2f} A nominal vs. 15 A rated -> {(1-i_nom/15)*100:.0f}% headroom - comfortable.")
-    print(f"  {i_minv:.2f} A worst-case (min bus) vs. 15 A rated -> "
-          f"{'still clears' if i_minv < 15 else 'EXCEEDS rating'}, "
-          f"{abs(1-i_minv/15)*100:.0f}% {'headroom' if i_minv < 15 else 'over'}.")
+    print("Input connector check (XT30(2+2), rated 15A / 30A momentary, BOM, now resolved):")
+    print(f"  {i_nom:.2f} A vs. 15 A rated -> {(1-i_nom/15)*100:.0f}% headroom - comfortable at "
+          f"every bus voltage.")
 
 
 def aux_buck_report():
