@@ -121,35 +121,49 @@ number itself is likely to change once OQ-01 (actual phase current) is answered.
 
 ## Input connector
 
-**"2+2 XT30"** — XT30-pattern power connector with 2 additional signal pins, generic/multiple
-suppliers (e.g. AliExpress listings) — **no manufacturer datasheet available**; XT30 is a
-de facto standard (originally Amass/AM) rather than a single-source part, and compound "2+2"
-variants are typically produced by third parties without a formal datasheet.
+**[XT30PW(2+2)-M.G.B](https://de.aliexpress.com/item/1005008255764206.html)** (Amass /
+Changzhou Amass Elec, right-angle male PCB header, gold-plated) —
+[datasheet](Datasheets/XT30PW_2+2-M.G.B.pdf) (manufacturer spec sheet, Chinese; LCSC part
+C19268030). Identified from the user-supplied AliExpress listing and product photo — confirmed
+as the genuine Amass part, not a generic clone, via the matching LCSC/JLCPCB listing.
 
-Typical XT30-series ratings found across multiple XT30 suppliers (not verified against a
-specific listing — confirm against the actual purchased part before finalizing):
-
-| Parameter | Typical value |
+| Parameter | Value |
 |---|---|
-| Rated voltage | 500 V DC |
-| Rated current (power pins) | ~15 A continuous per source; some list 30 A continuous / higher momentary — **verify against the specific listing purchased** |
-| Contact resistance | ~0.7 mΩ |
+| Rated voltage | 500 V DC (UL1977) |
+| Rated current | 15 A (UL1977) |
+| Momentary current | 30 A, 1 min, ΔT < 80 °C |
+| Temperature rise | < 60 °C at 15 A, 4 h |
+| Contact resistance | 1.20 mΩ |
+| Insulation resistance | 2000 MΩ |
+| Creepage | 1.5 mm |
+| Mating/unmating force | 1.2–3.5 kgf |
+| Mechanical life | 100 cycles |
+| Ingress protection | IP40 |
 | Operating temperature | −20 °C to 120 °C |
+| Solder tail height | 1.9 mm |
+| Housing / contact | PA66 (UL94-V0) / QSn4-4-4, hard gold plating |
+| Compliance | RoHS 2.0 |
 
-Intended use here: 2 power pins for `VBUS_RAW`/`PGND` at the input, 2 auxiliary pins carrying a
-2-wire interface — UART, I²C, or CAN (all three fit in 2 signal + shared GND, per your note) —
-presumably for a companion/debug link riding on the same connector as the power input.
+Recommended wire-gauge current derating (manufacturer table, at the two stated temperature
+rises): AWG16 → 20 A/25 A, AWG18 → 15 A/20 A, AWG20 → 10 A/15 A — applies to the mating wire,
+not the PCB pin, but confirms the pin itself isn't the limiting element at 15 A.
+
+Intended use here: the 2 power pins carry `VBUS_RAW`/`PGND` at the input, the 2 auxiliary pins
+carry a 2-wire interface — UART, I²C, or CAN (all three fit in 2 signal + shared GND, per your
+note) — presumably for a companion/debug link riding on the same connector as the power input.
 
 **Flags before Phase 4:**
-- Confirm the exact current rating of the specific listing against A-01/A-02 (20 A/40 A
-  assumption) — "XT30" alone spans a wide rating range depending on contact plating and pin
-  count/spacing; a 2+2 variant's shared shell may derate the power pins versus a plain 2-pin
-  XT30.
-- Confirm which of UART/I²C/CAN the 2 aux pins actually carry — this determines `comms_io`
-  sheet content and whether ESD/common-mode protection is needed on those two pins right at the
-  connector (exposed external pins).
-- No formal datasheet means no ESD/surge rating is known — worth a bench check or a
-  conservative external TVS on the aux pins regardless of which protocol is chosen.
+- **15 A rated / 30 A momentary is below the A-01/A-02 placeholder (20 A continuous / 40 A
+  peak).** Since OQ-01 is still open, this may simply mean the real current is lower than the
+  placeholder — but if 20 A/40 A is confirmed, this connector under-rates the input and either
+  the current assumption needs revising downward, or a higher-current connector (or two
+  paralleled power pins) is needed. **Do not proceed to Phase 4 with this connector until OQ-01
+  is resolved and checked against these numbers.**
+- Mechanical life is only 100 cycles — fine for a fixed installation, worth noting if the
+  connector will see frequent bench mating during development.
+- Confirm which of UART/I²C/CAN the 2 aux pins actually carry — this determines the `comms_io`
+  sheet content and whether ESD/common-mode protection is needed right at the connector (an
+  exposed external pin pair with no ESD rating stated in this datasheet).
 
 ---
 
