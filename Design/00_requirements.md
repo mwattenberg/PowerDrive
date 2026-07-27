@@ -12,7 +12,7 @@ stepper motor. Control is by an on-board Infineon PSOC™ Control C3 M5 MCU.
 |---|---|---|
 | D-01 | **4 identical half-bridge phase legs** | 3 phases BLDC + 1 brake chopper, *or* 4-phase stepper. Identical legs make the two use cases the same hardware. |
 | D-02 | **MCU: Infineon PSOC™ Control C3 M5** | Motor-control targeted Cortex-M33 family with integrated PWM/ADC. Exact orderable part number to be confirmed in Phase 3. |
-| D-03 | **Bus: 48 V nominal, 60 V absolute maximum** | Sets the FET and driver voltage class (100 V devices). |
+| D-03 | **Bus: 48 V nominal, 60 V absolute maximum** | Sets the FET and driver voltage class. Parts selected in Phase 3 are 80 V-rated ([03_bom_candidates.md](03_bom_candidates.md)) — only ~20 V margin against 60 V, tighter than a 100 V class would give; flagged for the A8 overshoot check. |
 | D-04 | **Per-phase current sensing, TMR-based** | One sensor per leg. TMR (tunnel magnetoresistive) chosen over shunt for loss-free, isolated-by-construction sensing. Revisitable if bandwidth/cost/accuracy fails Phase 2. |
 | D-05 | **Junction-isolated gate drivers** | Explicitly the cheaper alternative to galvanically isolated drivers. Implies bootstrap high-side supply and a minimum-duty / bootstrap-refresh constraint that must be checked in Phase 2. |
 | D-06 | **Per-phase output EMI filter** | Small LC/RC filter on each phase output to attenuate high-frequency content. Must not meaningfully distort the fundamental or destabilize the current loop. |
