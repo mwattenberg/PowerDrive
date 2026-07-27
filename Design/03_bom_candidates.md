@@ -164,29 +164,40 @@ note) — presumably for a companion/debug link riding on the same connector as 
   sheet content and whether ESD/common-mode protection is needed right at the connector (an
   exposed external pin pair with no ESD rating stated in this datasheet).
 
-## Output filter inductor (per phase, ×4)
+## Output filter inductor + capacitor (per phase, ×4, D-16)
 
-**[Würth Elektronik 74477009](https://www.we-online.com/components/products/datasheet/74477009.pdf)**
-— WE-PD SMT Shielded Power Inductor — [datasheet](Datasheets/WE_74477009.pdf)
+**Superseded the earlier 74477009 (0.47 µH) candidate** — replaced by:
+
+**[Würth Elektronik 744771010](https://www.we-online.com/components/products/datasheet/744771010.pdf)**
+— WE-PD SMT Shielded Power Inductor — [datasheet](Datasheets/WE_744771010.pdf)
 
 | Parameter | Value |
 |---|---|
-| Inductance | 0.47 µH ±30% (@ 100 kHz/250 mV) |
-| DC resistance | 1.7 mΩ typ / **3 mΩ max** |
-| Rated current (ΔT=40K) | 23.5 A |
-| Performance rated current (ΔT=40K) | 27 A |
-| Saturation current @10% ΔL/L | 34 A typ |
-| Saturation current @30% ΔL/L | 44 A typ |
+| Inductance | 1 µH ±20% (@ 100 kHz/250 mV) |
+| DC resistance | 3 mΩ typ / 5 mΩ max |
+| Rated current (ΔT=40K, Class C) | **14 A** |
+| Performance rated current (ΔT=40K) | 20 A |
+| Saturation current @10% ΔL/L | 15.6 A typ |
+| Saturation current @30% ΔL/L | 20 A typ |
 | Operating voltage | 120 V DC max |
 | Package | 12×12×8 mm shielded |
 
-Fits the target current range with headroom on the thermal rating (23.5 A vs. 20 A RMS, A-01).
-**Open per calc F1: this part cannot reach a 5 kHz cutoff at any practical capacitor value** —
-0.47 µH needs ~2.16 mF/phase for 5 kHz, which isn't a real output-filter cap. A practical cap
-(single-digit to tens of µF) puts the achieved cutoff in the tens-of-kHz range instead. Also
-flag: A-02's 40 A peak placeholder already exceeds this part's 34 A (10% droop) saturation
-point — re-check once A-02 is confirmed. See [02_design_calculations.md](02_design_calculations.md)
-F1/F2 and OQ-18 — **the cutoff target, not this inductor, is the thing likely to change.**
+**+ 10 µF filter capacitor** (value only — no manufacturer part chosen yet), 1210 case, per the
+user's own realistic-size assessment for that footprint.
+
+**Achieved cutoff: 50.3 kHz** — well below f_sw (100 kHz), well above the ~400–500 Hz motor
+fundamental, a defensible compromise given the original 5 kHz target needed an impractical
+~1013 µF/phase even at this larger inductance.
+
+⚠️ **This inductor is undersized for continuous 20 A phase current (A-01), not just at an
+unconfirmed peak.** Its 14 A thermal rating and 15.6–20 A saturation range sit at or below our
+confirmed 20 A continuous operating point — a materially more serious issue than the previous
+candidate's peak-current-only concern. DCR loss is also roughly double the previous part's
+(1.2–2.0 W/inductor, 4.8–8.0 W board total — new, larger A6 contributor). **Do not proceed to
+Phase 4 with this exact part until OQ-20 is resolved**: either a higher-current part in the same
+footprint class, or an explicit, quantified acceptance of continuous saturation/thermal
+derating (mirroring the DC-link capacitor trade-off in D-17) — this has not been decided, only
+flagged. See [02_design_calculations.md](02_design_calculations.md) F1/F2.
 
 ## DC-link bulk capacitor (×2, D-17)
 

@@ -2,8 +2,14 @@
 PowerDrive - per-phase output EMI filter: inductor DCR loss and LC cutoff
 sizing (calc F1, F2, contributes a new line item toward A6).
 
-Candidate inductor (Design/Datasheets/WE_74477009.pdf):
-Wuerth Elektronik 74477009, WE-PD SMT Shielded Power Inductor, 0.47 uH.
+Candidate inductor (Design/Datasheets/WE_744771010.pdf):
+Wuerth Elektronik 744771010, WE-PD SMT Shielded Power Inductor, 1 uH.
+(Supersedes the earlier 74477009 / 0.47 uH candidate - see git history for
+that part's numbers. Same reasoning applies below with updated values.)
+
+Candidate filter capacitor: 10 uF, 1210 case (user-selected as a realistic
+size/physics limit for this footprint) - not yet tied to a specific
+manufacturer part number; only the value is fixed so far.
 
 Scope: this is the per-phase OUTPUT filter (D-06) - one inductor per phase
 leg (x4), carrying the actual phase current (not the switch-duty-reduced
@@ -22,19 +28,21 @@ N_LEGS = 4
 I_PHASE_RMS = 20.0   # A, confirmed design point (A-01)
 I_PEAK_PLACEHOLDER = 40.0  # A, A-02 - still an UNCONFIRMED placeholder
 F_SW = 100e3          # Hz (D-07)
-F_C_TARGET = 5.0e3    # Hz, user's -3dB target
+F_C_TARGET_ORIGINAL = 5.0e3   # Hz, original -3dB wish
+C_CHOSEN = 10e-6      # F, user's realistic 1210-case value
 
 # ---------------------------------------------------------------------------
-# Wuerth 74477009 (Datasheets/WE_74477009.pdf), electrical properties table
+# Wuerth 744771010 (Datasheets/WE_744771010.pdf), electrical properties table
 # ---------------------------------------------------------------------------
-L = 0.47e-6           # H, @ 100kHz/250mV, +/-30% tolerance
-L_TOL = 0.30
-R_DC_TYP = 1.7e-3      # Ohm, @ 20 degC
-R_DC_MAX = 3.0e-3      # Ohm, @ 20 degC (matches the user's stated "3 mOhm max")
-I_RATED = 23.5         # A, dT=40K max (thermal rating, IEC 62024-2-2020)
-I_SAT_10PCT = 34.0     # A typ, |dL/L| < 10%
-I_SAT_30PCT = 44.0     # A typ, |dL/L| < 30%
-T_AMBIENT = 40.0       # degC, A-03
+L = 1.0e-6             # H, @ 100kHz/250mV, +/-20% tolerance
+L_TOL = 0.20
+R_DC_TYP = 3.0e-3       # Ohm, @ 20 degC
+R_DC_MAX = 5.0e-3       # Ohm, @ 20 degC
+I_RATED = 14.0          # A, dT=40K max (thermal rating, IEC 62024-2-2020, Class C copper)
+I_RATED_PERFORMANCE = 20.0  # A, dT=40K max, "performance rated current" (see datasheet footnote)
+I_SAT_10PCT = 15.6      # A typ, |dL/L| < 10%
+I_SAT_30PCT = 20.0      # A typ, |dL/L| < 30%
+T_AMBIENT = 40.0        # degC, A-03
 
 
 def dcr_loss_report():
@@ -47,78 +55,68 @@ def dcr_loss_report():
     print(f"  Per inductor : {p_typ*1e3:.1f} mW (typ R_DC) / {p_max*1e3:.1f} mW (max R_DC)")
     print(f"  Board ({N_LEGS}x): {N_LEGS*p_typ:.2f} W (typ) / {N_LEGS*p_max:.2f} W (max)")
     print("  New A6 contributor - not previously in the FET-only loss budget.")
+    print("  (Higher than the 0.47uH part's 0.68/1.20W - more turns for 1uH in a similar")
+    print("  footprint means higher DCR, as expected.)")
 
     print()
-    print("Thermal / current-rating headroom check:")
-    print(f"  I_R (dT=40K rating)  = {I_RATED:.1f} A  vs.  I_phase,rms = {I_PHASE_RMS:.1f} A "
-          f"-> {(1 - I_PHASE_RMS/I_RATED)*100:.0f}% current headroom")
-    # Rough approximation: DCR-dominated heating scales ~I^2; datasheet dT is
-    # measured per IEC 62024-2-2020 which may also include core loss at the
-    # switching frequency - this is an order-of-magnitude estimate, not a
-    # thermal-design-grade number.
-    dt_est = 40.0 * (I_PHASE_RMS / I_RATED) ** 2
-    print(f"  Approx. temp rise at {I_PHASE_RMS:.0f} A (scaling dT ~ I^2 from the 40K/{I_RATED:.1f}A "
-          f"point): ~{dt_est:.0f} K -> ~{T_AMBIENT+dt_est:.0f} degC hotspot at "
-          f"{T_AMBIENT:.0f} degC ambient (A-03). Comfortable margin under the "
-          f"-40..+125 degC operating range, but this is a rough scaling estimate, "
-          f"not a substitute for a real thermal measurement/simulation.")
-
+    print("=" * 78)
+    print("FLAG: rated/saturation current vs. our CONFIRMED continuous 20A (A-01)")
+    print("=" * 78)
+    print(f"  I_R (dT=40K 'rated current', Class C)     = {I_RATED:.1f} A  <-- BELOW our 20A requirement")
+    print(f"  I_RP ('performance rated current', dT=40K) = {I_RATED_PERFORMANCE:.1f} A  <-- exactly equals it, ZERO margin")
+    print(f"  I_sat @10% dL/L                            = {I_SAT_10PCT:.1f} A typ  <-- BELOW our 20A requirement")
+    print(f"  I_sat @30% dL/L                             = {I_SAT_30PCT:.1f} A typ  <-- EQUALS our 20A requirement")
     print()
-    print("Saturation margin check (A-02 peak current is still an UNCONFIRMED placeholder):")
-    print(f"  I_sat @10% dL/L = {I_SAT_10PCT:.0f} A typ,  @30% dL/L = {I_SAT_30PCT:.0f} A typ")
-    print(f"  A-02 placeholder = {I_PEAK_PLACEHOLDER:.0f} A -> ALREADY PAST the 10% point, "
-          f"roughly ~22% inductance droop estimated by interpolation.")
-    print("  FLAG: if A-02 is confirmed anywhere near 40 A, re-check this specific part's")
-    print("  saturation curve before locking it in - inductance droop at peak current")
-    print("  affects both the achieved cutoff frequency and core heating.")
+    print("  This is a materially different (and more serious) problem than the previous")
+    print("  0.47uH part had. That part's saturation concern only bit at the UNCONFIRMED")
+    print("  40A peak placeholder (A-02). THIS part's thermal rating (14A) is already")
+    print("  below our CONFIRMED continuous 20A RMS operating point (A-01), and by the")
+    print("  time you reach 20A you're already at the datasheet's own 30%-inductance-")
+    print("  droop saturation point, with zero headroom to the performance-rated current")
+    print("  either. Continuous operation at 20A on this specific part means:")
+    print("    - running past its dT=40K thermal rating (14A) - expect a bigger temp rise")
+    print("      than the part's own rating implies, not just 'some derating'")
+    print("    - operating with the core already ~30% softened (inductance down), which")
+    print("      also pushes the achieved LC cutoff frequency lower than nominal and")
+    print("      increases core loss")
+    print("  This inductor is undersized for continuous 20A phase current. Needs either")
+    print("  a bigger/different part in the same footprint class, or the current")
+    print("  assumption revisited - not something to wave through as a minor margin issue.")
+
+
+def fc_for_lc(l_henries, c_farads):
+    return 1.0 / (2 * math.pi * math.sqrt(l_henries * c_farads))
 
 
 def required_c_for_fc(l_henries, fc_hz):
-    """C such that fc = 1/(2*pi*sqrt(L*C))."""
     return 1.0 / ((2 * math.pi * fc_hz) ** 2 * l_henries)
-
-
-def fc_for_c(l_henries, c_farads):
-    return 1.0 / (2 * math.pi * math.sqrt(l_henries * c_farads))
 
 
 def lc_filter_report():
     print()
     print("=" * 78)
-    print(f"LC filter sizing: L = {L*1e6:.2f} uH (74477009), target fc = {F_C_TARGET/1e3:.0f} kHz")
+    print(f"LC filter: L = {L*1e6:.1f} uH (744771010), C = {C_CHOSEN*1e6:.0f} uF (1210 case)")
     print("=" * 78)
-    c_needed = required_c_for_fc(L, F_C_TARGET)
-    print(f"  C required for exactly {F_C_TARGET/1e3:.0f} kHz with this L: "
-          f"{c_needed*1e6:.0f} uF ({c_needed*1e3:.2f} mF)")
-    print()
-    print("  FLAG: this is NOT a practical output-filter capacitor value. A 0.47 uH")
-    print("  inductor is sized for DC-DC/switching-frequency-range filtering, not for")
-    print("  a low-kHz cutoff - reaching 5 kHz with it needs a mF-class cap on every")
-    print("  phase output, which is impractical (size, cost, and it would present a")
-    print("  very low impedance to the fundamental output voltage and switching ripple,")
-    print("  likely causing large currents into the cap and defeating the filter's point).")
+    fc_chosen = fc_for_lc(L, C_CHOSEN)
+    print(f"  Achieved -3dB cutoff = {fc_chosen/1e3:.1f} kHz")
+    print(f"  vs. original {F_C_TARGET_ORIGINAL/1e3:.0f} kHz wish - well above it, but a defensible")
+    print("  compromise: comfortably below f_sw=100kHz (attenuates switching harmonics),")
+    print("  comfortably above the ~400-500 Hz motor electrical fundamental you cited,")
+    print("  and both L and C are now realistic, sourceable component values.")
 
     print()
-    print("  Achieved cutoff with practical capacitor values instead (this inductor fixed):")
+    print("  For reference, cutoff across nearby practical C values at this L:")
     print(f"  {'C':>8} | {'fc':>10}")
-    for c_uf in (1, 2.2, 4.7, 10, 22, 47, 100):
-        c = c_uf * 1e-6
-        fc = fc_for_c(L, c)
-        print(f"  {c_uf:>5} uF | {fc/1e3:>8.1f} kHz")
+    for c_uf in (4.7, 10, 22, 47, 100):
+        fc = fc_for_lc(L, c_uf * 1e-6)
+        marker = "  <- chosen" if abs(c_uf * 1e-6 - C_CHOSEN) < 1e-12 else ""
+        print(f"  {c_uf:>5} uF | {fc/1e3:>8.1f} kHz{marker}")
 
+    c_for_5k = required_c_for_fc(L, F_C_TARGET_ORIGINAL)
     print()
-    print("  With this inductor, a practical cap (a few uF to a few tens of uF) lands")
-    print("  the cutoff in the tens-of-kHz range - comfortably below f_sw=100kHz and")
-    print("  well above the ~400-500 Hz motor electrical fundamental you cited, but")
-    print("  nowhere near 5 kHz. Two ways to actually hit 5 kHz:")
-    print("    (a) keep this inductor, accept a higher cutoff (~20-70 kHz depending on C)")
-    print("    (b) use a much larger inductor (~1 mH range) to hit 5 kHz with a normal")
-    print("        uF-range cap - but an mH-class inductor rated for 20A phase current")
-    print("        continuous is a large, high-DCR, expensive part; likely a poor fit")
-    print("        for 'a little filter' (D-06's own framing).")
-    print("  Recommend revisiting the 5 kHz target given this inductor choice, rather")
-    print("  than the inductor choice - see F1/F4 (control-loop lag) for how high a")
-    print("  cutoff can safely go before it interferes with current-loop bandwidth.")
+    print(f"  (For reference: exactly hitting the original 5 kHz wish at 1 uH would still")
+    print(f"  need {c_for_5k*1e6:.0f} uF/phase - still impractical; the 1 uH bump from 0.47 uH")
+    print(f"  helps but doesn't get 5 kHz into realistic capacitor territory on its own.)")
 
 
 if __name__ == "__main__":

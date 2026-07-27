@@ -259,48 +259,54 @@ combined.
 | F4 | **Effect on the control loop** — added phase lag in the current loop, and whether the sense point is before or after the filter | ☐ |
 | F5 | **Common-mode path** — whether a CM choke is needed, and Y-capacitor treatment | ☐ |
 
-### F1/F2 result — [Calculations/phase_filter.py](Calculations/phase_filter.py)
+### F1/F2 result (updated) — [Calculations/phase_filter.py](Calculations/phase_filter.py)
 
-Candidate inductor: **[Würth 74477009](Datasheets/WE_74477009.pdf)**, WE-PD SMT Shielded Power
-Inductor, 0.47 µH ±30%, R_DC 1.7 mΩ typ / **3 mΩ max** (matches the stated figure).
+**Superseded:** the original 0.47 µH candidate ([74477009](Datasheets/WE_74477009.pdf)) is
+replaced by **[Würth 744771010](Datasheets/WE_744771010.pdf), 1 µH**, paired with **10 µF** (the
+practical limit in a 1210 case) — a deliberate compromise between the original 5 kHz wish and
+realistic component sizes.
 
-**DCR loss** (full phase current flows through this passive series element — no duty-cycle
-reduction like the switch RMS current in A1):
+**Achieved cutoff: 50.3 kHz.** Comfortably below f_sw = 100 kHz (attenuates switching harmonics)
+and comfortably above the ~400–500 Hz motor electrical fundamental cited as the reference point
+— a defensible corner, just not 5 kHz. Hitting 5 kHz exactly at 1 µH would still need ~1013 µF/
+phase, still impractical; the 1 µH bump over 0.47 µH narrows the gap but doesn't close it.
+
+| C | Cutoff (at L = 1 µH) |
+|---|---|
+| 4.7 µF | 73.4 kHz |
+| **10 µF (chosen)** | **50.3 kHz** |
+| 22 µF | 33.9 kHz |
+| 47 µF | 23.2 kHz |
+| 100 µF | 15.9 kHz |
+
+**DCR loss** (full phase current, no duty-cycle reduction like A1's switch RMS current):
 
 | | Per inductor | Board (×4) |
 |---|---|---|
-| Typ R_DC | 680 mW | 2.72 W |
-| Max R_DC | 1200 mW | 4.80 W |
+| Typ R_DC (3 mΩ) | 1200 mW | 4.80 W |
+| Max R_DC (5 mΩ) | 2000 mW | 8.00 W |
 
-New A6 contributor, not previously in the FET-only loss budget. Thermal headroom looks fine:
-23.5 A rating vs. 20 A RMS load (15% headroom), rough I²-scaled estimate ≈ +29 K rise → ~69 °C
-hotspot at 40 °C ambient, comfortable under the part's 125 °C limit (rough scaling estimate, not
-a thermal-sim-grade number).
+Roughly double the 0.47 µH part's figure — more turns for 2× the inductance in a similar
+footprint means higher DCR, as expected. Larger A6 contributor than previously carried.
 
-**Saturation flag:** A-02's 40 A peak placeholder already sits past this part's 10%-droop point
-(34 A typ) — interpolating, roughly ~22% inductance droop at 40 A. Re-check once A-02 is
-confirmed; if it lands near 40 A, this part's saturation curve needs a harder look.
+**F2 — new and more serious problem: this part is undersized for continuous 20 A.** Unlike the
+previous candidate (whose saturation concern only bit at the *unconfirmed* 40 A peak
+placeholder), this one's numbers sit at or below the *confirmed* 20 A continuous operating
+point (A-01):
 
-**F1 — the 5 kHz target does not work with this inductor.** Hitting a 5 kHz −3 dB cutoff with
-L = 0.47 µH requires C ≈ **2.16 mF per phase** — not a practical output-filter capacitor (size,
-cost, and it would present a very low impedance to the switching ripple, likely drawing large
-currents into the cap and defeating the filter's purpose). With a practical capacitor instead
-(this L fixed):
+| Rating | Value | vs. 20 A continuous |
+|---|---|---|
+| I_R, thermal (ΔT=40K, Class C) | 14 A | **below** |
+| I_RP, performance rated (ΔT=40K) | 20 A | zero margin |
+| I_sat @10% ΔL/L | 15.6 A typ | **below** |
+| I_sat @30% ΔL/L | 20 A typ | **equals** |
 
-| C | Cutoff |
-|---|---|
-| 1 µF | 232 kHz |
-| 4.7 µF | 107 kHz |
-| 10 µF | 73 kHz |
-| 22 µF | 50 kHz |
-| 47 µF | 34 kHz |
-| 100 µF | 23 kHz |
-
-A practical cap (single-digit to tens of µF) lands the cutoff in the tens-of-kHz range —
-comfortably below f_sw = 100 kHz, well above the ~400–500 Hz fundamental you cited as the
-reference point, but nowhere near 5 kHz. To actually reach 5 kHz would need an inductor around
-1 mH — a large, high-DCR part for 20 A continuous, a poor fit for "a little filter" (D-06's own
-framing). **Recommend revisiting the 5 kHz target rather than the inductor** — see OQ-18.
+Continuous 20 A operation on this specific part means running past its own thermal rating and
+with the core already ~30% softened — not a minor margin note. **This inductor needs to be
+swapped for a higher-current part in the same footprint class, or the saturation/thermal
+trade-off needs to be deliberately accepted (analogous to the DC-link capacitor trade-off in
+D-17) with the consequences — lower achieved inductance under load (shifting the cutoff down
+further) and higher core loss — explicitly acknowledged.** Logged as OQ-20, not resolved here.
 
 ## G. Brake chopper (leg D)
 
