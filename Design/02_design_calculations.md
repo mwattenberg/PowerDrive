@@ -21,7 +21,7 @@ reproducible when an input changes. Results are written back into this document.
 | A2 | **Switching losses** — turn-on/turn-off energy at 48 V, at f_sw = 100 kHz | Often dominant at 100 kHz | Gate drive current, Q_g, Q_gd | ☐ |
 | A3 | **Body-diode / dead-time losses** — V_SD · I · t_dead · f_sw | Grows with dead time; couples to B3 | Dead time, A-01 | ☐ |
 | A4 | **Reverse-recovery loss** in the complementary FET (Q_rr at the actual di/dt) | Can dominate hard-switched half-bridges | Q_rr, di/dt from B2 | ☐ |
-| A5 | **Gate-drive loss** — Q_g · V_gs · f_sw, per FET; where it dissipates (driver vs. gate resistor) | Feeds the aux power budget (C) and driver thermal limit | Q_g, f_sw | ☐ |
+| A5 | **Gate-drive loss** — Q_g · V_gs · f_sw, per FET; where it dissipates (driver vs. gate resistor) | Feeds the aux power budget (C) and driver thermal limit | Q_g, f_sw | ☑ |
 | A6 | **Total loss per leg and per board**, and resulting efficiency | The headline number | A1–A5 | ☐ |
 | A7 | **Thermal**: junction temperature at worst case, θ_JA / copper area / heatsink requirement | Decides whether the design is even feasible without cooling | A6, A-03, OQ-03 | ☐ |
 | A8 | **FET voltage margin** — 60 V bus + switching-node overshoot vs. 100 V rating | Ringing can easily add 20–30 V | Loop inductance estimate | ☐ |
@@ -31,14 +31,56 @@ reproducible when an input changes. Results are written back into this document.
 
 | # | Calculation | Why | Status |
 |---|---|---|---|
-| B1 | **Gate driver source/sink current** required for the target switching time | ☐ |
-| B2 | **Gate resistor sizing** (separate on/off values) — sets dV/dt and di/dt, trades switching loss against EMI and overshoot | ☐ |
+| B1 | **Gate driver source/sink current** required for the target switching time | ☑ |
+| B2 | **Gate resistor sizing** (separate on/off values) — sets dV/dt and di/dt, trades switching loss against EMI and overshoot | ☑ |
 | B3 | **Dead time** — from worst-case turn-off delay + driver propagation mismatch; shoot-through margin | ☐ |
 | B4 | **Bootstrap capacitor sizing** and the resulting **maximum on-time / minimum refresh duty** — the classic junction-isolated-driver constraint (D-05) | ☐ |
 | B5 | **Bootstrap diode** — reverse recovery, voltage rating, forward drop vs. bootstrap rail droop | ☐ |
 | B6 | **Miller-induced false turn-on check** — C_gd/C_gs ratio, gate pull-down impedance, whether a negative-off or active-Miller-clamp driver is needed | ☐ |
 | B7 | **Driver power dissipation** — gate charge power plus quiescent, against package limit | ☐ |
 | B8 | **Driver UVLO vs. +12 V rail tolerance**, including the bootstrap rail at maximum duty | ☐ |
+
+### B1/B2/A5 result — [Calculations/gate_drive.py](Calculations/gate_drive.py)
+
+Single external gate resistor per FET (matches the 2EDL8x2x datasheet's own reference
+topology — no separate on/off split network), sized on the half-bridge FET's typical Qgd for a
+5 V/ns turn-on target at the 48 V nominal bus.
+
+| | HS | LS |
+|---|---|---|
+| Gate resistor | **2.4 Ω** (E24, from 2.34 Ω raw) | **2.4 Ω** (E24, from 2.34 Ω raw) |
+| Achieved turn-on dV/dt | 4.9 V/ns (typ Qgd) / 3.9 V/ns (max Qgd) | 4.9 V/ns (typ Qgd) / 3.9 V/ns (max Qgd) |
+| Achieved turn-off dV/dt | 4.4 V/ns | 4.6 V/ns |
+| Required I_miller | 1.56 A — well inside the driver's 4 A source / 5–6 A sink peak rating (B1: large margin) | |
+
+Gate-drive power loss (typ Qg = 76 nC; max Qg = 99 nC gives ~30 % more), 8 FETs total:
+
+| | Per FET (typ) | Board total (typ) | Board total (max Qg) |
+|---|---|---|---|
+| Driver (4 ICs) | 15.6 mW avg | **124.8 mW** | ~163 mW |
+| External Rg (8x) | 54.1 mW avg | **433.3 mW** | ~564 mW |
+| FET-internal R_G (feeds A1, not a driver loss) | 21.4 mW avg | 171.5 mW | ~223 mW |
+| **Driver + Rg total** | | **558.1 mW** | ~727 mW |
+
+Per driver IC: 31.2 mW → **+1.9 °C** junction rise on VSON-10's 60 °C/W R_thJA (6 cm² copper) —
+negligible on its own against the 125 °C max junction rating. This is gate-drive loss only; B7
+(driver quiescent dissipation) and B8 (UVLO margin) are still open.
+
+**+12 V (VDrv) rail, preview for C2:** 60.8 mA typ / 79.2 mA max from gate-charge current alone
+across 8 FETs — small next to the driver's own quiescent+operating current (≤23.2 mA reference,
+4 ICs × 2 rails at the datasheet's 500 kHz test point, likely lower at our 100 kHz). Not a
+complete C1/C2 — excludes every other +12 V load.
+
+**Flag:** the dictated inputs for this calc were "gate charge up to 99 nC" (matches the
+datasheet's Qg max exactly) and "switching charge 37 nC" — the datasheet's own Qsw row reads
+27 nC typ, not 37, with no max given. Used 27 nC (Qsw isn't used directly in the resistor/power
+model above, which works from Qgd and Qg total, but flag this discrepancy in case 37 nC was
+meant to come from a different source/revision worth re-checking.
+
+**Open before this is final:** V_BUS_NOM=48 V is used for the dV/dt target; re-run if OQ-01 or
+the bus operating point changes. R_ext values are raw E24 nearest-fit — no derating/tolerance
+sweep yet. Turn-off is faster than turn-on here (asymmetric driver pull-down), which helps
+shoot-through margin (B3) but hasn't been checked against EMI (F1).
 
 ## C. Auxiliary power
 
