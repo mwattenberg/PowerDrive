@@ -32,7 +32,8 @@ Run directly: python input_capacitors.py
 
 import math
 
-I_C_RMS_REQUIRED = 20.0 / math.sqrt(2)  # A, Kolar eq.32 result (dc_link.py), A-01=20A
+I_C_RMS_REQUIRED = 10.0 / math.sqrt(2)  # A, Kolar eq.32 result (dc_link.py),
+                                         # A-01=10A (revised down from 20A - D-20)
 
 # ---------------------------------------------------------------------------
 # Panasonic OS-CON 63SXE120M (Datasheets/Panasonic_OSCON_AAB8000C262.pdf)
@@ -63,7 +64,7 @@ def report():
     print("=" * 78)
     print("Panasonic OS-CON 63SXE120M vs. required DC-link ripple current")
     print("=" * 78)
-    print(f"  Required I_C,rms (Kolar eq.32, A-01=20A)  = {I_C_RMS_REQUIRED:.2f} A")
+    print(f"  Required I_C,rms (Kolar eq.32, A-01=10A)  = {I_C_RMS_REQUIRED:.2f} A")
     print(f"  Per-cap rating, 'allowable' (case <=105C) = {RIPPLE_ALLOWABLE:.2f} A")
     print(f"  Per-cap rating, hot (105C < case <=125C)  = {RIPPLE_RATED_HOT:.2f} A")
     print(f"  ESR (max, 100-300kHz)                     = {ESR_MAX*1e3:.0f} mOhm")
@@ -85,7 +86,7 @@ def report():
     print(f"Your proposal (N=2, {s2['c_total_uf']:.0f} uF total):")
     print(f"  {s2['i_per_cap']:.2f} A/cap required vs. {RIPPLE_ALLOWABLE:.2f} A allowable "
           f"-> {s2['ratio_vs_allowable']:.2f}x over the 'cool' rating "
-          f"(matches your own '~2x' estimate)")
+          f"(down from 2.16x at the earlier 20A design point)")
     print(f"  Self-heating at max ESR: {s2['p_per_cap']:.2f} W/cap "
           f"({s2['p_total']:.2f} W bank total) - much better than a generic")
     print(f"  100 mOhm-ESR assumption would give (this part's low ESR is exactly")

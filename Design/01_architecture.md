@@ -202,19 +202,26 @@ if the drop matters, the sensor's ratiometric reference must track it (see calcs
 | `VBUS_ADC`, `VDRV_ADC`, `TEMP_ADC` | in | analog | Housekeeping analog (bus, +12 V rail, temperature) |
 | `FAULT_LATCH` | in | digital | Latched trip — also wired to a hardware PWM-trip input |
 | `FAULT_CLR` | out | digital | Latch clear |
-| `ENC_*`, `HALL_*` | in | digital | Position feedback (count TBD — OQ-05) |
-| `CAN_TX/RX`, `UART_TX/RX` | bidir | digital | Comms |
+| `PSNS_SCLK/MOSI/MISO/nCS` | bidir | digital | SPI to the [TLI49012-E0001](Datasheets/TLI49012-E0001.pdf) angle sensor (D-24) — direct to MCU, not routed through `comms_io`; sensor and MCU are co-located on the board's bottom side (D-25) |
+| `USB_DP`, `USB_DM` | bidir | digital | Native USB (PSOC C3 M5), to the board's USB-C connector (D-23) |
+| `CAN_TX/RX`, `UART_TX/RX`, `I2C_SCL/SDA` | bidir | digital | Comms — all three available; exactly one is populated per build via the Amass connector's aux pins (D-22) |
 | `SWD/JTAG`, `nRST`, boot pins | bidir | digital | Debug/programming |
 | `LED_RUN` | out | digital | Firmware heartbeat (D-15) |
 
 ### 4.5 `comms_io`
 
+Carries the Amass connector's 2 auxiliary pins (D-22) — populated for exactly one of CAN, UART,
+or I²C per build, all sharing the same 2-signal + GND footprint — plus the board's separate
+USB-C connector (D-23), which connects the MCU's native USB directly and does not otherwise
+touch this sheet's other signals.
+
 | Pin | Dir | Type | Purpose |
 |---|---|---|---|
-| `+3V3`, `GND` | in | power | Supplies (no 5 V rail exists — see OQ-15 if the encoder needs one) |
-| `CAN_TX`, `CAN_RX` | bidir | digital | To MCU |
-| `UART_TX`, `UART_RX` | bidir | digital | To MCU |
-| `ENC_*`, `HALL_*` | out | digital | Conditioned feedback to MCU |
+| `+3V3`, `GND` | in | power | Supplies |
+| `CAN_H`, `CAN_L` | bidir | analog/diff | To an on-board CAN transceiver (DNP unless this protocol is populated) |
+| `UART_TX`, `UART_RX` | bidir | digital | Direct to MCU (DNP unless populated) |
+| `I2C_SCL`, `I2C_SDA` | bidir | digital | Direct to MCU, with pull-ups (DNP unless populated) — D-22 |
+| `USB_DP`, `USB_DM` | bidir | digital | Pass-through to the USB-C connector, ESD protection at the connector |
 | `SWD/JTAG`, `nRST` | bidir | digital | Debug header |
 
 ### 4.6 `housekeeping` — sensing and protection (D-12, D-13)
@@ -292,6 +299,28 @@ Dependency order — each block verified before the next starts:
 
 Steps 1–4 are strictly sequential. Only steps 5 and 6 may overlap, and only because those two
 sheets share no file.
+
+## 6.1 Physical constraints (D-18, D-21, D-24, D-25)
+
+Fixed ahead of Phase 4 layout, not just schematic structure:
+
+- **Form factor: NEMA17** (42.3 mm max square flange, 31 mm bolt-circle diameter, 4×M3, per the
+  standard drawing) as the primary target — adaptable to other frames for non-NEMA17 motors, but
+  the board outline should fit within/around this envelope by default (OQ-23).
+- **Top side:** DC-link bulk electrolytics, all four half-bridge FETs + gate drivers, the
+  per-phase LC output filter, and the TMR current sensors — i.e. everything power/switching, and
+  everything the top-side cooling (D-21) needs to reach.
+- **Bottom side:** the angle sensor and the MCU. The angle sensor's SPI connection to the MCU
+  (§4.4) is a same-side, short run. End-of-Shaft mounting (sensor facing the motor shaft through
+  or near the board centre) is implied by this placement — confirm against the actual NEMA17
+  shaft/mounting geometry once drawn.
+- **Motor range drives no single optimal filter/sense point** (D-18): ~100 µH to ~2 mH phase
+  inductance is a 20× spread. Calc references (F1, E3, current-loop design) should state which
+  end of the range they're designed against rather than imply one universal number (OQ-22).
+- **Brake resistor is off-board** (D-26) — leg D's `PHASE_OUT` drives an external resistor via a
+  connector, no on-board resistor thermal design needed. The supply itself is bidirectional and
+  can absorb regenerative energy, which likely reduces the chopper to a backstop role rather
+  than the primary regen path (OQ-25, calc group G not yet revisited on this basis).
 
 ## 7. Open architectural questions
 

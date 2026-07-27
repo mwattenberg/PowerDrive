@@ -32,7 +32,9 @@ N_LEGS = 4
 N_FETS_PER_LEG = 2   # high-side + low-side
 N_FETS = N_LEGS * N_FETS_PER_LEG   # 8
 
-I_PHASE_RMS = 20.0   # A, confirmed design point (A-01)
+I_PHASE_RMS = 10.0   # A, confirmed design point (A-01, revised down from 20A -
+                     # trade-off accepted to keep the output-filter inductor
+                     # (D-16) clear of continuous saturation, see D-20)
 
 # ---------------------------------------------------------------------------
 # ISC016N08NM8SC (Datasheets/ISC016N08NM8SC.pdf)

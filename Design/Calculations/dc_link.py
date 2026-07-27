@@ -38,7 +38,8 @@ Run directly: python dc_link.py
 
 import math
 
-I_PHASE_RMS = 20.0     # A, confirmed design point (A-01), BLDC motoring on legs A-C
+I_PHASE_RMS = 10.0     # A, confirmed design point (A-01, revised down from 20A - D-20),
+                        # BLDC motoring on legs A-C
 N_CAPS_PARALLEL = 2    # user's target - "don't over-provision"
 ESR_PER_CAP = 0.100    # Ohm, assumed per cap
 

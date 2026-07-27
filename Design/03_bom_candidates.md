@@ -108,16 +108,13 @@ cost-optimized miniature TMR current sensor — [datasheet](Datasheets/TLI5572-A
 
 **Open per your note — this is not yet a locked decision.** The family spans FS = 4 mT
 (AE04E1) to 41 mT (AE24E1); the -AE24E1 variant picked here is the **highest full-scale /
-lowest-sensitivity** option in the family. That's a reasonable starting point for a 20 A
-continuous / 40 A peak assumption (A-01/A-02) if the external current-to-field conversion (bus
-bar or PCB trace geometry) is designed to put full-scale current near the top of this range —
-but if the target ends up being a lower-current stepper application, a lower-FS variant
-(better sensitivity, worse headroom) may win, per your comment that shunts might suit the
-stepper case better for SNR. **This is exactly calc E1/E2/E6 in
-[02_design_calculations.md](02_design_calculations.md)** — full-scale range, sensitivity/ADC
-mapping, and the accuracy budget — none of which are done yet. Do not treat -AE24E1 as final
-until that calculation exists; the datasheet's own family table (7 FS variants) means the part
-number itself is likely to change once OQ-01 (actual phase current) is answered.
+lowest-sensitivity** option in the family. **A-01/A-02 have since been revised down to 10 A
+continuous / 20 A peak** (D-20, from the original 20 A/40 A) — the highest-FS variant is now
+even less likely to be the right pick than before; a mid-range FS variant probably suits the
+lower current better, at the cost of re-running the current-to-field geometry sizing. **This is
+exactly calc E1/E2/E6** — full-scale range, sensitivity/ADC mapping, and the accuracy budget —
+still none of which are done. Do not treat -AE24E1 as final; the family's 7 FS variants make the
+exact part number likely to change once E1 is actually computed against the revised current.
 
 ## Input connector
 
@@ -153,11 +150,14 @@ carry a 2-wire interface — UART, I²C, or CAN (all three fit in 2 signal + sha
 note) — presumably for a companion/debug link riding on the same connector as the power input.
 
 **Flags before Phase 4:**
-- **15 A rated / 30 A momentary is below A-01, now confirmed at 20 A continuous** (OQ-01
-  resolved). This connector under-rates the input as specified — either a higher-current
-  connector is needed, or the two power pins need paralleling (check the pin's own current
-  path, not just add pins in the netlist), before this is placed in Phase 4. No longer a
-  conditional flag — this is a real mismatch to resolve.
+- **15 A rated / 30 A momentary vs. current requirements — much more comfortable now that A-01
+  is revised to 10 A continuous / 20 A peak (D-20, down from 20 A/40 A),** but note this
+  connector carries the **DC-link input current**, not a single phase's current directly — those
+  are different quantities (input current ≈ total output power / V_bus / efficiency, generally
+  well under any one phase's RMS figure for a healthy 3-phase inverter). That total-input-current
+  number hasn't actually been calculated yet — comparing this connector's rating straight against
+  A-01/A-02 was always an approximation. Worth a real calc before Phase 4, though the revised
+  per-phase figures make it very likely this connector is now adequate.
 - Mechanical life is only 100 cycles — fine for a fixed installation, worth noting if the
   connector will see frequent bench mating during development.
 - Confirm which of UART/I²C/CAN the 2 aux pins actually carry — this determines the `comms_io`
@@ -189,15 +189,15 @@ user's own realistic-size assessment for that footprint.
 fundamental, a defensible compromise given the original 5 kHz target needed an impractical
 ~1013 µF/phase even at this larger inductance.
 
-⚠️ **This inductor is undersized for continuous 20 A phase current (A-01), not just at an
-unconfirmed peak.** Its 14 A thermal rating and 15.6–20 A saturation range sit at or below our
-confirmed 20 A continuous operating point — a materially more serious issue than the previous
-candidate's peak-current-only concern. DCR loss is also roughly double the previous part's
-(1.2–2.0 W/inductor, 4.8–8.0 W board total — new, larger A6 contributor). **Do not proceed to
-Phase 4 with this exact part until OQ-20 is resolved**: either a higher-current part in the same
-footprint class, or an explicit, quantified acceptance of continuous saturation/thermal
-derating (mirroring the DC-link capacitor trade-off in D-17) — this has not been decided, only
-flagged. See [02_design_calculations.md](02_design_calculations.md) F1/F2.
+**Resolved (D-20):** A-01/A-02 revised down to 10 A continuous / 20 A peak specifically to fix
+this part's saturation/thermal problem. At 10 A continuous, this inductor clears both its 14 A
+thermal rating (29% headroom) and its 15.6 A saturation point (36% margin) comfortably. At the
+20 A peak (short-duration acceleration only), it sits exactly at the 30%-droop saturation point
+— **explicitly accepted as a transient trade-off**, mirroring the DC-link capacitor over-rating
+already accepted in D-17: reduced effective inductance and higher core loss during those events,
+not a continuous thermal/lifetime problem. DCR loss at the revised current: 0.3–0.5 W/inductor,
+1.2–2.0 W board total (down 4× from the 20 A-continuous figures). See
+[02_design_calculations.md](02_design_calculations.md) F1/F2.
 
 ## DC-link bulk capacitor (×2, D-17)
 
@@ -219,18 +219,38 @@ flagged. See [02_design_calculations.md](02_design_calculations.md) F1/F2.
 design."** Real obsolescence/sourcing risk — acceptable for a prototype/workflow build, not for
 production (OQ-09).
 
-**Deliberate over-rating (D-17):** 2 caps in parallel (240 µF total) against the Kolar-derived
-14.14 A RMS ripple requirement (calc D1) puts each cap at 7.07 A — **2.16× the "cool" tier
-rating**, matching your own estimate. Accepted as a lifetime trade-off on the reasoning that
-actual duty won't sit at continuous full-current motoring. Self-heating itself is modest (1.25 W/
-cap at max ESR) thanks to this part's low ESR — the real open question is **which rating tier
-governs**, since that depends on case temperature under self-heating + ambient, which isn't
-computable from this datasheet alone (OQ-19). If the hotter 1.03 A tier turns out to apply, the
-over-rating is 6.87×, not 2.16× — worth a bench check before this is final.
+**Over-rating (D-17), now much smaller after D-20:** 2 caps in parallel (240 µF total) against
+the Kolar-derived ripple requirement (calc D1) — at the revised A-01 = 10 A continuous, that's
+7.07 A total / **3.54 A per cap, only 1.08× the "cool" tier rating** (down from 2.16× at the
+original 20 A figure). Self-heating is now just 0.31 W/cap. The open question — **which rating
+tier governs** — remains (OQ-19, depends on case temperature under self-heating + ambient, not
+computable from this datasheet alone), but the trade-off itself has shrunk a lot: even the
+"hot" 1.03 A tier is only 3.43× over now, versus 6.87× before.
 
 Also flag: 63 V rated vs. 60 V max bus (D-03) is only 4.8% margin, tight for an electrolytic.
 This only verifies ripple-current capability — D2 (bulk capacitance for bus sag / regen energy)
 is a separate, still-open check that could independently push the cap count higher.
+
+## Position sensor (D-24)
+
+**[Infineon TLI49012-E0001](https://www.infineon.com/part/TLI49012-E0001)** — XENSIV™ magnetic
+angle sensor — [datasheet](Datasheets/TLI49012-E0001.pdf)
+
+| Parameter | Value |
+|---|---|
+| Resolution | Up to 16-bit absolute angle |
+| Interfaces | SPI, ABZ (encoder), UVW (hall-switch), PWM — **SPI selected** per your note |
+| Accuracy | End-of-Shaft: 0.1°; Out-of-Shaft: 0.3° |
+| Latency | <2 µs, supports up to 238,000 rpm/s dynamics |
+| Calibration | On-device SysCal (continuous compensation for assembly tolerance) |
+| Temperature range | −40 °C to +125 °C |
+| Package | PG-VSON-8-2, 3×3×0.9 mm |
+
+Datasheet explicitly lists "Drones and Gimbal," "Robotics, 3D printer & servo drives," and BLDC
+motor applications among its target uses — a direct fit. Per D-25, mounted on the board's bottom
+side, implying End-of-Shaft positioning (0.1° accuracy tier) — confirm this matches the actual
+NEMA17 shaft/mounting geometry once drawn (OQ-23). ABZ/UVW/PWM pins are available on the part
+but not planned for use here — note as DNP in the schematic rather than leaving them floating.
 
 ---
 
@@ -239,5 +259,7 @@ is a separate, still-open check that could independently push the cap count high
 Everything else the architecture and calc list call for is still open: TVS diode, SMD fuse,
 buck converter IC (48 V → 12 V), the 12 V → 3V3 regulator, ceramic decoupling, gate resistors,
 bootstrap diodes/capacitors, the output-filter capacitor, NTC(s), the PSOC™ Control C3 M5's
-exact orderable part number, and the Q7 gate-drive method (charge pump IC vs. hot-swap
-controller — OQ-16).
+exact orderable part number, the Q7 gate-drive method (charge pump IC vs. hot-swap controller —
+OQ-16), the USB-C connector (D-23), CAN transceiver (populated only if that protocol is chosen
+for the Amass aux pins — D-22), and ESD protection at both the Amass aux pins and the USB-C
+connector.

@@ -25,8 +25,12 @@ import math
 # Board-level parameters
 # ---------------------------------------------------------------------------
 N_LEGS = 4
-I_PHASE_RMS = 20.0   # A, confirmed design point (A-01)
-I_PEAK_PLACEHOLDER = 40.0  # A, A-02 - still an UNCONFIRMED placeholder
+I_PHASE_RMS = 10.0   # A, confirmed continuous design point (A-01, revised down
+                     # from 20A specifically to resolve this inductor's
+                     # saturation/thermal problem - see D-20)
+I_PEAK = 20.0        # A, confirmed peak (A-02, revised down from 40A placeholder) -
+                     # short-duration only (heavy acceleration); partial core
+                     # saturation here is explicitly accepted, not a placeholder gap
 F_SW = 100e3          # Hz (D-07)
 F_C_TARGET_ORIGINAL = 5.0e3   # Hz, original -3dB wish
 C_CHOSEN = 10e-6      # F, user's realistic 1210-case value
@@ -60,28 +64,29 @@ def dcr_loss_report():
 
     print()
     print("=" * 78)
-    print("FLAG: rated/saturation current vs. our CONFIRMED continuous 20A (A-01)")
+    print("Rated/saturation current vs. 10A continuous (A-01) / 20A peak (A-02)")
     print("=" * 78)
-    print(f"  I_R (dT=40K 'rated current', Class C)     = {I_RATED:.1f} A  <-- BELOW our 20A requirement")
-    print(f"  I_RP ('performance rated current', dT=40K) = {I_RATED_PERFORMANCE:.1f} A  <-- exactly equals it, ZERO margin")
-    print(f"  I_sat @10% dL/L                            = {I_SAT_10PCT:.1f} A typ  <-- BELOW our 20A requirement")
-    print(f"  I_sat @30% dL/L                             = {I_SAT_30PCT:.1f} A typ  <-- EQUALS our 20A requirement")
+    print(f"  I_R (dT=40K 'rated current', Class C)      = {I_RATED:.1f} A  "
+          f"vs. {I_PHASE_RMS:.0f} A continuous -> {(1-I_PHASE_RMS/I_RATED)*100:.0f}% headroom, comfortable")
+    print(f"  I_sat @10% dL/L                            = {I_SAT_10PCT:.1f} A typ  "
+          f"vs. {I_PHASE_RMS:.0f} A continuous -> clear, {(1-I_PHASE_RMS/I_SAT_10PCT)*100:.0f}% margin")
+    print(f"  I_RP ('performance rated current', dT=40K) = {I_RATED_PERFORMANCE:.1f} A  "
+          f"vs. {I_PEAK:.0f} A peak -> exactly equals it")
+    print(f"  I_sat @30% dL/L                             = {I_SAT_30PCT:.1f} A typ  "
+          f"vs. {I_PEAK:.0f} A peak -> exactly equals it (~30% inductance droop AT peak)")
     print()
-    print("  This is a materially different (and more serious) problem than the previous")
-    print("  0.47uH part had. That part's saturation concern only bit at the UNCONFIRMED")
-    print("  40A peak placeholder (A-02). THIS part's thermal rating (14A) is already")
-    print("  below our CONFIRMED continuous 20A RMS operating point (A-01), and by the")
-    print("  time you reach 20A you're already at the datasheet's own 30%-inductance-")
-    print("  droop saturation point, with zero headroom to the performance-rated current")
-    print("  either. Continuous operation at 20A on this specific part means:")
-    print("    - running past its dT=40K thermal rating (14A) - expect a bigger temp rise")
-    print("      than the part's own rating implies, not just 'some derating'")
-    print("    - operating with the core already ~30% softened (inductance down), which")
-    print("      also pushes the achieved LC cutoff frequency lower than nominal and")
-    print("      increases core loss")
-    print("  This inductor is undersized for continuous 20A phase current. Needs either")
-    print("  a bigger/different part in the same footprint class, or the current")
-    print("  assumption revisited - not something to wave through as a minor margin issue.")
+    print("  Resolved: the earlier concern (this part undersized for CONTINUOUS 20A) is")
+    print("  gone now that continuous current is 10A - clear of both the thermal rating")
+    print("  and the 10%-droop saturation point with real margin.")
+    print()
+    print("  Remaining, EXPLICITLY ACCEPTED trade-off: at the 20A peak (short-duration,")
+    print("  heavy acceleration only), the inductor sits right at its 30%-droop saturation")
+    print("  point - partial core saturation during those events. Consequences, accepted")
+    print("  as transient rather than continuous (same reasoning as the DC-link capacitor")
+    print("  trade-off in D-17): reduced effective inductance (softer, less effective")
+    print("  filtering) and increased core loss for the duration of the acceleration event")
+    print("  only - not a continuous thermal/lifetime problem like the 20A-continuous case")
+    print("  would have been.")
 
 
 def fc_for_lc(l_henries, c_farads):

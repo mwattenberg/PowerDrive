@@ -29,11 +29,12 @@ reproducible when an input changes. Results are written back into this document.
 
 ### A1 result — [Calculations/power_stage.py](Calculations/power_stage.py)
 
-With **A-01 now confirmed at 20 A RMS** phase current, and both switches actively gated
-(synchronous rectification, not diode freewheeling), the RMS current through *each* switch
-(high-side and low-side alike) reduces to a clean, modulation-independent result:
+**Updated for the D-20 current revision** (10 A RMS continuous, down from 20 A). With both
+switches actively gated (synchronous rectification, not diode freewheeling), the RMS current
+through *each* switch (high-side and low-side alike) reduces to a clean, modulation-independent
+result:
 
-$$I_{switch,rms} = \frac{I_{phase,rms}}{\sqrt{2}} = 14.14\text{ A}$$
+$$I_{switch,rms} = \frac{I_{phase,rms}}{\sqrt{2}} = 7.07\text{ A}$$
 
 independent of modulation index or power factor (derivation in the script — the M/PF-dependent
 cross term integrates to zero over a full electrical cycle for a synchronously-rectified leg;
@@ -45,15 +46,21 @@ gives **~1.87× at 125 °C**, slightly above that range:
 
 | Tj | RDS(on) typ | P per FET (typ) | P per FET (max-spec) |
 |---|---|---|---|
-| 25 °C | 1.44 mΩ | 0.288 W | 0.328 W |
-| 100 °C | 2.22 mΩ | 0.444 W | 0.505 W |
-| **125 °C** | **2.70 mΩ** | **0.540 W** | **0.614 W** |
-| 175 °C (max Tj) | 3.66 mΩ | 0.732 W | 0.833 W |
+| 25 °C | 1.44 mΩ | 0.072 W | 0.082 W |
+| 100 °C | 2.22 mΩ | 0.111 W | 0.126 W |
+| **125 °C** | **2.70 mΩ** | **0.135 W** | **0.154 W** |
+| 175 °C (max Tj) | 3.66 mΩ | 0.183 W | 0.208 W |
 
-At 125 °C: **1.08 W/leg, 4.32 W board typ** (4.92 W max-spec) — **conduction loss only**. A2
-(switching), A3 (dead-time/body-diode), A4 (reverse recovery) are still open, so this is not yet
-A6. Assumes all 4 legs run the same profile as legs A–C (valid for stepper mode); leg D under
-BLDC brake-chopper duty needs its own pass (calc group G).
+At 125 °C: **0.27 W/leg, 1.08 W board typ** (1.23 W max-spec) — down 4× from the 20 A figure, as
+expected (P ∝ I²). **Conduction loss only** — A2 (switching), A3 (dead-time/body-diode), A4
+(reverse recovery) are still open, so this is not yet A6. Assumes all 4 legs run the same
+profile as legs A–C (valid for stepper mode); leg D under BLDC brake-chopper duty needs its own
+pass (calc group G, now also informed by D-26 — off-board resistor, bidirectional-supply regen).
+
+**User's own observation, worth carrying forward:** conduction loss is now small enough that the
+FET choice itself may be worth revisiting toward a cheaper/higher-RDS(on) part, since switching
+loss (A2, still uncomputed) is likely to dominate at 100 kHz regardless of RDS(on) — logged as
+OQ-21, explicitly deferred rather than decided.
 
 ## B. Gate drive
 
@@ -163,7 +170,7 @@ force that reconsideration.
 | D13 | **SMD fuse selection** — I²t coordination so the fuse clears *after* the semiconductor protections have had their chance but *before* anything catches fire; rating vs. A-01, breaking capacity vs. source (OQ-07, OQ-14) | ☐ |
 | D14 | **Protection coordination on the input** — the order in which fuse, TVS, OCP and Q7 respond, on one timeline | ☐ |
 
-### D1/D3 result — [Calculations/dc_link.py](Calculations/dc_link.py)
+### D1/D3 result (updated for D-20) — [Calculations/dc_link.py](Calculations/dc_link.py), [Calculations/input_capacitors.py](Calculations/input_capacitors.py)
 
 Source: [Kolar & Round, "Analytical calculation of the RMS current stress on the DC-link
 capacitor of voltage-PWM converter systems," IEE Proc. 2006](Datasheets/Kolar_DClink_RMS_current_2006.pdf),
@@ -172,70 +179,38 @@ driving a PM AC machine (BLDC/PMSM) at near-unity power factor:
 
 $$I_{C,rms,1} \simeq \frac{I_{N,rms}}{\sqrt2}$$
 
-This is a **combined** figure for the whole 3-phase bridge (legs A–C sharing one DC-link current
-waveform, per the paper's derivation) — not a per-leg number, and numerically coincidental with
-(not the same quantity as) the per-switch RMS current in the A1 result. At A-01 = 20 A RMS:
+Combined figure for the whole 3-phase bridge (legs A–C sharing one DC-link current waveform) —
+not a per-leg number. **At the revised A-01 = 10 A RMS** (down from 20 A, D-20):
 
-$$I_{C,rms,1} = 20/\sqrt2 = 14.14\text{ A RMS}$$
+$$I_{C,rms,1} = 10/\sqrt2 = 7.07\text{ A RMS} \quad (\text{was }14.14\text{ A at the old }20\text{ A figure})$$
 
 **Scope, explicitly not covered by this figure:** leg D in brake-chopper mode (non-sinusoidal,
-needs its own derivation under calc group G), 4-phase stepper mode (different pulse geometry
-than the 3-phase case the paper analyses), and any input-rectifier-side ripple (not applicable —
-PowerDrive has no AC-mains rectifier stage, `VBUS_RAW` is assumed a clean DC source).
+also now informed by D-26 — off-board resistor, bidirectional-supply regen), 4-phase stepper
+mode (different pulse geometry), and any input-rectifier-side ripple (not applicable — no
+AC-mains rectifier stage on this board).
 
-**Sharing across 2 caps, 100 mΩ ESR each (as proposed):**
-
-| | Value |
-|---|---|
-| Ripple current per cap (equal split) | 7.07 A RMS |
-| **Self-heating per cap** | **5.0 W** |
-| Bank total | 10.0 W |
-
-**Flag — this likely does not clear "don't over-provision."** 5 W of self-heating in a single
-electrolytic is substantial; typical small/medium 105 °C snap-in or radial parts are usually
-rated for well under 7 A RMS ripple before hitting their thermal limit. 100 mΩ ESR alone doesn't
-establish that 2 caps is enough — a real candidate part's datasheet ripple-current rating (at
-~100 kHz, at actual case/ambient temperature) has to clear 7.07 A/cap, which is a large-format
-part. Sensitivity at the same 100 mΩ/cap ESR: **≥5 caps** to hold ≤1 W/cap, **≥4** for ≤2 W/cap,
-**≥3** for ≤3 W/cap. Carrying **4–5 caps** forward as the working assumption until Phase 3 picks
-a real part and this is re-run against its actual rating; 2 is very likely optimistic.
-
-### D1/D3 update — real part: Panasonic OS-CON 63SXE120M — [Calculations/input_capacitors.py](Calculations/input_capacitors.py)
-
-Real part changes the picture from the generic 100 mΩ estimate above: this part's ESR is **25 mΩ
-max**, and its datasheet gives an explicit two-tier ripple-current rating rather than a bare ESR
-figure to hand-calculate against — the actual design constraint. At the frequency correction
-table's own 100 kHz–500 kHz band, the coefficient is 1 (no further derating on that count).
+**Real part: Panasonic OS-CON 63SXE120M** (25 mΩ max ESR, two-tier ripple-current rating —
+3.28 A "cool"/≤105 °C case, 1.03 A "hot"/105–125 °C case; ×1 frequency-correction factor at our
+100 kHz):
 
 | N caps | C total | I/cap | vs. 3.28 A "cool" tier | vs. 1.03 A "hot" tier | P/cap (max ESR) |
 |---|---|---|---|---|---|
-| **2 (your proposal)** | **240 µF** | **7.07 A** | **2.16×** | **6.87×** | **1.25 W** |
-| 3 | 360 µF | 4.71 A | 1.44× | 4.58× | 0.56 W |
-| 4 | 480 µF | 3.54 A | 1.08× | 3.43× | 0.31 W |
-| 5 | 600 µF | 2.83 A | 0.86× | 2.75× | 0.20 W |
+| **2 (your proposal)** | **240 µF** | **3.54 A** | **1.08×** | **3.43×** | **0.31 W** |
+| 3 | 360 µF | 2.36 A | 0.72× | 2.29× | 0.14 W |
+| 4 | 480 µF | 1.77 A | 0.54× | 1.72× | 0.08 W |
 
-At N=2: your own "~2×" figure matches exactly (2.16× over the 3.28 A "allowable" tier). Absolute
-self-heating is modest (1.25 W/cap, 2.5 W bank) — this part's low ESR is exactly what makes
-over-driving it a *defensible* lifetime trade-off, unlike the earlier generic 100 mΩ estimate.
+**The current revision effectively de-risks this trade-off.** At the old 20 A figure, N=2 ran at
+2.16× the "cool" tier (5 W self-heating with a generic 100 mΩ ESR assumption, 1.25 W with the
+real OS-CON's 25 mΩ). At the revised 10 A, N=2 is now only **1.08×** over the "cool" tier —
+essentially in-spec if the case stays ≤105 °C, with just 0.31 W/cap self-heating. The "hot" tier
+margin (3.43×) is still a real number to watch, but the whole trade-off shrank considerably.
 
-**Unresolved before treating N=2 as a deliberate, quantified trade-off rather than a guess:**
-the datasheet's 3.28 A figure only holds if the case stays ≤105 °C — above that, the rating
-drops to 1.03 A (6.87× over at N=2). No case-to-ambient thermal resistance is given in this
-datasheet to close that loop by hand; needs a bench thermal check (or a derating curve if one
-exists elsewhere) to know which tier actually applies once self-heating and ambient (A-03) are
-combined.
-
-**Also flag:**
-- **63 V rated vs. 60 V max bus (D-03) is only 4.8% margin** — tight for an electrolytic,
-  especially since the endurance rating is specified "at rated voltage applied." Worth a second
-  look against normal derating guidance (commonly 80–90% of rated V for electrolytics).
-- **This is a separate check from D2** (bulk capacitance for bus sag / regen-energy absorption).
-  N=2 (240 µF) has only been verified against the ripple-current requirement here — D2 could
-  independently push the count higher regardless of how the thermal-tier question resolves.
-- **Datasheet banner: "This series is not a recommended product. Not recommended for new
-  design."** A real sourcing/obsolescence risk, separate from the electrical numbers. Acceptable
-  for a workflow/prototype build (see OQ-09 — "done" definition); revisit before any production
-  BOM.
+**Still open:** which ripple-current tier actually applies depends on case temperature under
+self-heating + ambient — no thermal-resistance figure is given in this datasheet to close that
+loop by hand (OQ-19, now a smaller-magnitude concern than before). Also still open: 63 V rated
+vs. 60 V max bus is only 4.8% margin (tight for an electrolytic); this only checks ripple current,
+not D2 (bulk capacitance for bus sag); and the part's "not recommended for new design" banner —
+fine for a prototype, a real sourcing risk for production (OQ-09).
 
 ## E. Current sensing (TMR, D-04)
 
@@ -279,34 +254,33 @@ phase, still impractical; the 1 µH bump over 0.47 µH narrows the gap but doesn
 | 47 µF | 23.2 kHz |
 | 100 µF | 15.9 kHz |
 
-**DCR loss** (full phase current, no duty-cycle reduction like A1's switch RMS current):
+**DCR loss** (full phase current, no duty-cycle reduction like A1's switch RMS current) —
+**updated for the D-20 current revision (10 A continuous, down from 20 A)**:
 
 | | Per inductor | Board (×4) |
 |---|---|---|
-| Typ R_DC (3 mΩ) | 1200 mW | 4.80 W |
-| Max R_DC (5 mΩ) | 2000 mW | 8.00 W |
+| Typ R_DC (3 mΩ) | 300 mW | 1.20 W |
+| Max R_DC (5 mΩ) | 500 mW | 2.00 W |
 
-Roughly double the 0.47 µH part's figure — more turns for 2× the inductance in a similar
-footprint means higher DCR, as expected. Larger A6 contributor than previously carried.
+Down 4× from the 20 A figures (P ∝ I²), though still roughly double the earlier 0.47 µH part's
+DCR loss at the same current — more turns for 2× the inductance means higher DCR, as expected.
 
-**F2 — new and more serious problem: this part is undersized for continuous 20 A.** Unlike the
-previous candidate (whose saturation concern only bit at the *unconfirmed* 40 A peak
-placeholder), this one's numbers sit at or below the *confirmed* 20 A continuous operating
-point (A-01):
+**F2 — resolved by D-20, with one deliberately accepted trade-off remaining.** At the *old* 20 A
+continuous figure this part was genuinely undersized (thermal rating and saturation both at or
+below the operating point). At the *revised* 10 A continuous / 20 A peak split:
 
-| Rating | Value | vs. 20 A continuous |
-|---|---|---|
-| I_R, thermal (ΔT=40K, Class C) | 14 A | **below** |
-| I_RP, performance rated (ΔT=40K) | 20 A | zero margin |
-| I_sat @10% ΔL/L | 15.6 A typ | **below** |
-| I_sat @30% ΔL/L | 20 A typ | **equals** |
+| Rating | Value | vs. 10 A continuous | vs. 20 A peak |
+|---|---|---|---|
+| I_R, thermal (ΔT=40K, Class C) | 14 A | 29% headroom — clear | — |
+| I_sat @10% ΔL/L | 15.6 A typ | 36% margin — clear | — |
+| I_RP, performance rated (ΔT=40K) | 20 A | — | zero margin |
+| I_sat @30% ΔL/L | 20 A typ | — | **equals exactly** |
 
-Continuous 20 A operation on this specific part means running past its own thermal rating and
-with the core already ~30% softened — not a minor margin note. **This inductor needs to be
-swapped for a higher-current part in the same footprint class, or the saturation/thermal
-trade-off needs to be deliberately accepted (analogous to the DC-link capacitor trade-off in
-D-17) with the consequences — lower achieved inductance under load (shifting the cutoff down
-further) and higher core loss — explicitly acknowledged.** Logged as OQ-20, not resolved here.
+Continuous operation is now comfortably within rating. The remaining item — **~30%
+inductance droop at the 20 A peak** — is explicitly accepted as a transient effect (short
+duration, heavy-acceleration events only), the same reasoning already applied to the DC-link
+capacitor over-rating in D-17: reduced effective inductance and higher core loss during those
+events, not a continuous thermal/lifetime problem. OQ-20 closed on this basis.
 
 ## G. Brake chopper (leg D)
 
