@@ -160,14 +160,12 @@ carry a 2-wire interface — UART, I²C, or CAN (all three fit in 2 signal + sha
 note) — presumably for a companion/debug link riding on the same connector as the power input.
 
 **Flags before Phase 4:**
-- **15 A rated / 30 A momentary vs. current requirements — much more comfortable now that A-01
-  is revised to 10 A continuous / 20 A peak (D-20, down from 20 A/40 A),** but note this
-  connector carries the **DC-link input current**, not a single phase's current directly — those
-  are different quantities (input current ≈ total output power / V_bus / efficiency, generally
-  well under any one phase's RMS figure for a healthy 3-phase inverter). That total-input-current
-  number hasn't actually been calculated yet — comparing this connector's rating straight against
-  A-01/A-02 was always an approximation. Worth a real calc before Phase 4, though the revised
-  per-phase figures make it very likely this connector is now adequate.
+- **Resolved (D-30):** the real comparison is DC-link input current, not phase current — now
+  computed from the 500 W power target. At nominal 48 V bus: **10.42 A vs. 15 A rated → 31%
+  headroom, comfortable.** But at the 24 V minimum bus (A-04) delivering the full 500 W:
+  **20.83 A exceeds the 15 A rating by 39%.** Whether that combination is a real sustained
+  operating case or just A-04's original bootstrap/UVLO reference point is now the open question
+  (OQ-29) — the connector itself is fine for the nominal case.
 - Mechanical life is only 100 cycles — fine for a fixed installation, worth noting if the
   connector will see frequent bench mating during development.
 - Confirm which of UART/I²C/CAN the 2 aux pins actually carry — this determines the `comms_io`

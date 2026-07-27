@@ -9,12 +9,15 @@ partial picture as if it were complete A6.
 
 Sources (each number re-derived here using the same formulas/constants as
 the originating script, so this file is runnable standalone):
-  - power_stage.py       -> A1, FET conduction loss
-  - switching_loss.py    -> A2, FET switching loss
-  - gate_drive.py        -> A5, gate-drive loss (driver / Rg / FET-internal)
-  - phase_filter.py      -> F2, output inductor DCR loss
-  - input_capacitors.py  -> D1/D3, DC-link capacitor ESR loss
-  - aux_supply.py        -> C4, MCU LDO loss
+  - power_stage.py         -> A1, FET conduction loss
+  - switching_loss.py      -> A2, FET switching loss
+  - gate_drive.py          -> A5, gate-drive loss (driver / Rg / FET-internal)
+  - phase_filter.py        -> F2, output inductor DCR loss
+  - input_capacitors.py    -> D1/D3, DC-link capacitor ESR loss
+  - aux_supply.py          -> C4, MCU LDO loss
+  - input_stage_losses.py  -> D9 (Q7 conduction), C3 (aux buck), unlocked by
+                              the 500 W power target and the 80%-incl-quiescence
+                              buck efficiency assumption
 
 Run directly: python loss_summary.py
 """
@@ -98,6 +101,25 @@ def mcu_ldo_loss():
     return (v_in - v_out) * i_out
 
 
+def q7_conduction_loss():
+    """D9, from input_stage_losses.py - at P_MAX=500W, nominal 48V bus."""
+    p_max, v_bus_nom = 500.0, 48.0
+    i_bus = p_max / v_bus_nom
+    rds_on_25c_typ = 2.2e-3
+    mult_125 = 1.85  # approximate, borrowed shape - see input_stage_losses.py
+    return i_bus ** 2 * rds_on_25c_typ * mult_125
+
+
+def aux_buck_loss():
+    """C3, from input_stage_losses.py - 80% efficiency (incl. quiescence),
+    applied to the +12V rail load known so far (still incomplete, C1)."""
+    efficiency = 0.80
+    i_12v_total = (24.0 + 30.3 + 23.2) / 1e3  # A - gate charge + LDO input + driver ref
+    p_out = i_12v_total * 12.0
+    p_in = p_out / efficiency
+    return p_in - p_out
+
+
 def report():
     fet_cond = fet_conduction_total()
     fet_sw = fet_switching_total()
@@ -105,6 +127,8 @@ def report():
     ind = inductor_dcr_total()
     dclink = dc_link_cap_total()
     mcu_ldo = mcu_ldo_loss()
+    q7 = q7_conduction_loss()
+    aux_buck = aux_buck_loss()
 
     fet_total = fet_cond + fet_sw + gd["fet_int"]
 
@@ -123,8 +147,10 @@ def report():
     print(f"{'Output filter inductors (x' + str(N_LEGS) + ')':<42} {'DCR (F2)':<24} {ind:>8.2f} W")
     print(f"{'DC-link bulk capacitors (x2)':<42} {'ESR (D1/D3)':<24} {dclink:>8.2f} W")
     print(f"{'MCU LDO (12V->3V3)':<42} {'Dissipation (C4)':<24} {mcu_ldo:>8.2f} W")
+    print(f"{'Q7 input disconnect FET':<42} {'Conduction @500W (D9)':<24} {q7:>8.2f} W")
+    print(f"{'Aux 48V->12V buck':<42} {'Conversion loss (C3)':<24} {aux_buck:>8.2f} W")
 
-    computed_total = fet_total + gd["driver"] + gd["rg"] + ind + dclink + mcu_ldo
+    computed_total = fet_total + gd["driver"] + gd["rg"] + ind + dclink + mcu_ldo + q7 + aux_buck
     print("-" * 78)
     print(f"{'TOTAL, computed contributors only':<66} {computed_total:>8.2f} W")
 
@@ -132,16 +158,14 @@ def report():
     print("=" * 78)
     print("NOT YET COMPUTED - missing from the total above, not assumed zero")
     print("=" * 78)
-    print("  - Q7 (input disconnect FET) conduction loss (D9) - needs total DC-link")
-    print("    input current, which hasn't been derived yet (separate from phase current)")
     print("  - A3 (dead-time/body-diode loss) and A4 (reverse-recovery loss) - both need")
     print("    a dead-time value (B3, still open)")
     print("  - Output filter capacitor ESR loss - no specific part/ESR chosen yet")
     print("  - Current sensor (TLI5572) supply current - expected small (mA-level)")
-    print("  - Gate driver IC quiescent/operating current - referenced in gate_drive.py")
-    print("    as an upper-bound (~278 mW for 4 ICs) but not confirmed, so excluded here")
-    print("  - Aux 48V->12V buck converter - part not yet selected, own switching/")
-    print("    conduction loss unknown")
+    print("  - Housekeeping/comms/LED loads on +12V and +3V3 - C1 still incomplete, so")
+    print("    the aux buck loss above is itself a floor (its input load will grow)")
+    print("  - Q7's own RDS(on)-vs-Tj curve was not pulled (unlike the phase FETs) - a")
+    print("    borrowed multiplier shape was used, rougher than A1's number")
     print("  - Fuse, TVS, protection comparators - expected negligible, not computed")
     print()
     print(f"  Realistic board total is HIGHER than {computed_total:.1f} W once these land -")

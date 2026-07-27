@@ -102,14 +102,18 @@ Consolidated board-level loss breakdown at 10 A RMS, everything computed so far:
 | Output filter inductors (×4) | DCR (F2) | 2.12 W |
 | DC-link bulk capacitors (×2) | ESR (D1/D3) | 0.62 W |
 | MCU LDO | Dissipation (C4) | 0.26 W |
-| **Total, computed contributors** | | **10.07 W** |
+| Q7 input disconnect FET | Conduction @500 W (D9) | 0.44 W |
+| Aux 48 V→12 V buck | Conversion loss, 80% eff. (C3) | 0.23 W |
+| **Total, computed contributors** | | **10.74 W** |
 
-**Not yet computed** — a floor, not a complete A6: Q7 conduction (D9, needs total DC-link input
-current, a different quantity from phase current, not yet derived), A3/A4 (need a dead-time
-value, B3 open), output filter capacitor ESR (no part chosen), current sensor supply current
-(expected small), gate driver quiescent current (referenced as an upper bound only, not
-confirmed), the aux 48 V→12 V buck converter's own loss (part not selected). Real board total
-will be higher than 10.1 W.
+At the D-30 power target, 10.74 W of *known* loss against 500 W input is a ~97.9% efficiency
+floor — real efficiency will be a little lower once the remaining items below land.
+
+**Not yet computed** — still a floor, not a complete A6: A3/A4 (need a dead-time value, B3
+open), output filter capacitor ESR (no part chosen), current sensor supply current (expected
+small), housekeeping/comms/LED loads on +12 V and +3V3 (C1 incomplete — the aux buck loss above
+will grow once these land), Q7's own RDS(on)-vs-Tj curve (borrowed shape used, see D9 result),
+fuse/TVS/protection comparators (expected negligible).
 
 ## B. Gate drive
 
@@ -167,9 +171,9 @@ shoot-through margin (B3) but hasn't been checked against EMI (F1).
 
 | # | Calculation | Why | Status |
 |---|---|---|---|
-| C1 | **Total auxiliary current budget** per rail (+12 V, +5 V, +3V3, +3V3A), itemized by consumer, with worst-case simultaneity | ☐ |
-| C2 | Gate-drive current contribution to +12 V (from A5, ×8 FETs at f_sw) — usually the largest +12 V load | ☐ |
-| C3 | **48 V → 12 V buck** dimensioning: inductor, output caps, input caps, feedback network, and its own losses; must survive 60 V input | ☐ |
+| C1 | **Total auxiliary current budget** per rail (+12 V, +5 V, +3V3, +3V3A), itemized by consumer, with worst-case simultaneity | ☐ (still incomplete — see C3 result for what's itemized so far) |
+| C2 | Gate-drive current contribution to +12 V (from A5, ×8 FETs at f_sw) — usually the largest +12 V load | ☑ (24 mA typ — see gate_drive.py; smaller than expected, not actually the largest known +12 V load) |
+| C3 | **48 V → 12 V buck** dimensioning: inductor, output caps, input caps, feedback network, and its own losses; must survive 60 V input | ◐ (loss only, at an assumed 80% efficiency — see result below; component sizing not started) |
 | C4 | **12 V → 3V3** stage (no 5 V rail, D-14): LDO vs. buck decision from the dissipation at C1's current — an LDO drops 8.7 V, so this hinges entirely on the 3V3 load | ☑ (MCU only — see result below; other +3V3 loads not yet itemized) |
 | C5 | **+3V3A LC filter** (D-14): corner frequency vs. the noise being rejected, **DC drop at the analog load**, and the filter's own resonance/damping. If the drop is non-negligible it must be reconciled with the sensor's ratiometric reference (E2) | ☐ |
 | C4b | **5 V demand check** (OQ-15) — confirm nothing on the board or at the connectors needs 5 V now that the rail is gone | ☐ |
@@ -197,6 +201,27 @@ line item only — housekeeping, comms_io, and pull-up loads on `+3V3` haven't b
 buck vs. LDO — the *absolute* dissipation, not just the efficiency percentage, is what would
 force that reconsideration.
 
+### C2/C3 result (loss only) — [Calculations/input_stage_losses.py](Calculations/input_stage_losses.py)
+
++12 V rail load itemized so far: gate-charge current (C2, 24 mA typ — smaller than expected,
+not actually the dominant +12 V load), MCU LDO input current (8.3 mA — wait, the LDO's own input
+current is 30.3 mA, see C4 above), and the gate driver's own quiescent/operating current
+(reference only, 23.2 mA — 4 ICs × 2 rails at the datasheet's 500 kHz test point, likely
+conservative for our 100 kHz). Total known load ≈ **77.5 mA at +12 V**.
+
+At the user-directed **80% buck efficiency (D-31), one number inclusive of the buck's own
+quiescent draw**:
+
+| | Value |
+|---|---|
+| P_out (+12V, known load) | 930 mW |
+| P_in (from `VBUS_RAW`) | 1162 mW |
+| **P_loss (buck)** | **232 mW** |
+
+**This is a floor, not C1.** Housekeeping comparators/logic, status LEDs, and comms transceivers
+aren't itemized yet — the buck's real loss will grow once C1 closes. Component-level buck
+sizing (inductor, caps, feedback network) hasn't started; this result is loss-only.
+
 ## D. DC-link / input
 
 | # | Calculation | Why | Status |
@@ -209,12 +234,33 @@ force that reconsideration.
 | D6 | **Inrush energy** — ½·C·V² into the bulk bank at hot-plug and at each Q7 turn-on, and the peak current if Q7 switched instantly | ☐ |
 | D7 | **Reverse-polarity protection** — device drop and dissipation at full current. A single high-side Q7 cannot block reverse polarity; if required, back-to-back FETs double the conduction loss and D9 must be recomputed (OQ-11) | ☐ |
 | D8 | **TVS selection** — clamping voltage below the 60 V device limit *with margin*, standoff above the 48 V bus, peak pulse energy from load dump or contactor opening; coordination with the fuse | ☐ |
-| D9 | **Q7 conduction loss** — carries the full DC-link current, so RDS(on) adds straight to the loss budget and to A6/A7 | ☐ |
+| D9 | **Q7 conduction loss** — carries the full DC-link current, so RDS(on) adds straight to the loss budget and to A6/A7 | ☑ |
 | D10 | **Q7 inrush SOA** — the gate-ramp turn-on is a linear-region event: peak power, duration, and the device's transient SOA curve at 48 V (and at 60 V worst case). **This is the calculation that most often kills a FET-disconnect design**, high- or low-side | ☐ |
 | D11 | **Q7 gate drive and ramp rate** — charge-pump output voltage and current (must sustain V_GS above `VBUS_RAW` at 100 % duty, at 60 V input), the gate resistor/capacitor that sets the precharge ramp, and the turn-off speed for emergency off (fast off vs. inductive kick from the supply cable) — OQ-16 | ☐ |
 | D12 | **Q7 off-state** — V_DS when open (up to 60 V), body-diode orientation, and what `VBUS` decays to; also the charge pump's start-up behaviour before the gate is up | ☐ |
 | D13 | **SMD fuse selection** — I²t coordination so the fuse clears *after* the semiconductor protections have had their chance but *before* anything catches fire; rating vs. A-01, breaking capacity vs. source (OQ-07, OQ-14) | ☐ |
 | D14 | **Protection coordination on the input** — the order in which fuse, TVS, OCP and Q7 respond, on one timeline | ☐ |
+
+### D9 result — [Calculations/input_stage_losses.py](Calculations/input_stage_losses.py)
+
+Unlocked by **D-30 (500 W max drive power)** — the DC-link input current is a different quantity
+from per-phase current, and needed a power ceiling to compute:
+
+$$I_{bus} = \frac{P_{max}}{V_{bus}} = \frac{500}{48} = 10.42\text{ A (nominal)}, \quad \frac{500}{24} = 20.83\text{ A (minimum bus, A-04)}$$
+
+Q7 (ISC025N08NM5LF2) RDS(on) temperature scaling **borrows an approximate multiplier shape**
+(~1.85× at 125 °C) from this session's other OptiMOS parts — this FET's own Diagram
+(RDS(on)-vs-Tj) wasn't pulled, so this is rougher than A1's number.
+
+| | Nominal (10.42 A) | Min-bus stress case (20.83 A) |
+|---|---|---|
+| P_Q7, typ | **0.44 W** | 1.77 W (4× higher) |
+| P_Q7, max-spec | 0.51 W | — |
+
+**Input connector check, finally resolved:** 10.42 A vs. the XT30(2+2)'s 15 A rating clears with
+31% headroom. **But 20.83 A (500 W at the 24 V minimum bus) exceeds the 15 A rating by 39%** —
+whether that combination is a real sustained operating case or just A-04's original
+bootstrap/UVLO reference point is now the open question (OQ-29), not the connector rating.
 
 ### D1/D3 result (updated for D-20) — [Calculations/dc_link.py](Calculations/dc_link.py), [Calculations/input_capacitors.py](Calculations/input_capacitors.py)
 
