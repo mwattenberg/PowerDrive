@@ -24,6 +24,7 @@ stepper motor. Control is by an on-board Infineon PSOC™ Control C3 M5 MCU.
 | D-12 | **Protection set: OCP, OVP, UVLO, OTP** | See the protection table below. All four must have a hardware path to the safe state that does not require firmware to be running. |
 | D-13 | **Sense the +12 V gate-drive rail** | Both as an ADC channel (diagnostics/logging) and as a hard comparator threshold — a sagging gate supply means partially-enhanced FETs, which is a destructive failure mode. |
 | D-14 | **No 5 V rail.** Chain is `48 V → 12 V (VDrv) → 3V3 → LC filter → 3V3A` | `+3V3A` supplies the TMR current sensors and the MCU analog domain. Filtering rather than a separate regulator keeps the analog rail at the same DC level as the digital rail; the LC series element must not drop appreciably at the analog load current. |
+| D-15 | **Three status LEDs: POWER, RUN, FAULT** | POWER indicates the board is energized independent of firmware (hardwired to a rail, not MCU-driven — it must light even if the MCU never boots). RUN is an MCU-GPIO heartbeat, confirming firmware is alive and looping. FAULT should be driven from the hardware `FAULT_LATCH` signal (§ Protection requirements) rather than solely from firmware, so it lights even if the MCU is unresponsive — consistent with D-12's "no protection requires firmware" rule. See OQ-17. |
 
 ## Protection requirements (D-12, D-13)
 
@@ -44,7 +45,7 @@ These are **assumptions made to unblock Phase 2**, not user-supplied. Each must 
 
 | # | Parameter | Assumed value | Why it matters |
 |---|---|---|---|
-| A-01 | Continuous phase current | **20 A RMS** | Drives FET RDS(on), copper, connector, thermal design. **This is the single most load-bearing assumption in the whole design.** |
+| A-01 | Continuous phase current | **20 A RMS — confirmed as the working design point** (user-directed, not a placeholder as of the Phase 2 conduction-loss calc) | Drives FET RDS(on), copper, connector, thermal design. **This is the single most load-bearing number in the whole design.** OQ-01 is resolved to this value; A-02 (peak current) is still an unconfirmed placeholder. |
 | A-02 | Peak phase current | **40 A for 1 s** | Sets saturation limits, sense range, protection trip level. |
 | A-03 | Ambient / cooling | 40 °C, natural convection, no heatsink | Sets the loss budget per FET. |
 | A-04 | Minimum bus voltage | 24 V | Bootstrap and aux-supply input range. |
@@ -54,7 +55,7 @@ These are **assumptions made to unblock Phase 2**, not user-supplied. Each must 
 
 | # | Question | Blocks |
 |---|---|---|
-| OQ-01 | What is the actual continuous and peak phase current? (A-01/A-02 are placeholders.) | Phase 2 — power-stage losses, capacitor sizing, thermal, all of it |
+| OQ-01 | ~~What is the actual continuous phase current?~~ **Resolved: 20 A RMS (A-01).** Peak current is still open — see A-02. | Phase 2 — power-stage losses, capacitor sizing, thermal, all of it |
 | OQ-02 | Target motor: winding inductance/resistance, pole count, max electrical frequency? | Current-ripple and filter design |
 | OQ-03 | Cooling concept: bare PCB, heatsink, forced air? Maximum board area? | Thermal budget, package choice |
 | OQ-04 | Host interface: CAN-FD? USB? RS-485? Isolated or not? | Comms sheet, aux power budget |
@@ -70,6 +71,7 @@ These are **assumptions made to unblock Phase 2**, not user-supplied. Each must 
 | OQ-13 | How many temperature sensors, and where — one per leg, or one for the board? | Housekeeping ADC channels, OTP granularity |
 | OQ-14 | Fuse rating and breaking capacity — depends on OQ-01 and on the source's short-circuit capability (OQ-07) | Fuse selection |
 | OQ-15 | With the 5 V rail removed (D-14), does anything actually need 5 V — encoder, hall sensors, CAN transceiver? If so it must come from a local regulator or the connector | comms_io sheet, aux budget |
+| OQ-17 | RUN LED: simple firmware heartbeat GPIO, or should it also reflect state (e.g. off/idle/running/faulted via blink pattern)? Also, should FAULT be MCU-drivable too (e.g. for a commanded/test indication), via a diode-OR onto the hardware latch signal, or hardware-only? | mcu / housekeeping pin tables, firmware scope |
 
 None of these block Phase 1 — the architecture is stable under all plausible answers. **OQ-01
 does block meaningful Phase 2 output**; everything numeric downstream scales with it.

@@ -205,6 +205,7 @@ if the drop matters, the sensor's ratiometric reference must track it (see calcs
 | `ENC_*`, `HALL_*` | in | digital | Position feedback (count TBD — OQ-05) |
 | `CAN_TX/RX`, `UART_TX/RX` | bidir | digital | Comms |
 | `SWD/JTAG`, `nRST`, boot pins | bidir | digital | Debug/programming |
+| `LED_RUN` | out | digital | Firmware heartbeat (D-15) |
 
 ### 4.5 `comms_io`
 
@@ -235,6 +236,8 @@ act for the board to survive.
 | `FAULT_CLR` | in | digital | MCU-initiated latch clear |
 | `PWR_EN` | out | digital | Q7 gate control — asserted only when all protections are clear |
 | `VREF` | out | analog | ADC / current-sensor reference (if not MCU-internal) |
+| `LED_POWER` | — | power indicator | Hardwired to a rail (`+3V3` or `+12V`, TBD) through a series resistor — **not MCU-driven**, so it lights independent of firmware (D-15) |
+| `LED_FAULT` | — | indicator | Driven directly from `FAULT_LATCH`, not solely from firmware — consistent with the hardware-safe-state rule (D-12, D-15). OQ-17: whether the MCU can also assert it via diode-OR |
 
 Protection sources feeding the latch:
 

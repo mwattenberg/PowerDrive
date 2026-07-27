@@ -17,7 +17,7 @@ reproducible when an input changes. Results are written back into this document.
 
 | # | Calculation | Why | Depends on | Status |
 |---|---|---|---|---|
-| A1 | **Conduction losses** per FET — I²·RDS(on) at hot junction (RDS(on) rises ~1.5–1.8× at 125 °C) | Sets FET choice and package | A-01, FET candidate | ☐ |
+| A1 | **Conduction losses** per FET — I²·RDS(on) at hot junction (RDS(on) rises ~1.5–1.8× at 125 °C) | Sets FET choice and package | A-01, FET candidate | ☑ |
 | A2 | **Switching losses** — turn-on/turn-off energy at 48 V, at f_sw = 100 kHz | Often dominant at 100 kHz | Gate drive current, Q_g, Q_gd | ☐ |
 | A3 | **Body-diode / dead-time losses** — V_SD · I · t_dead · f_sw | Grows with dead time; couples to B3 | Dead time, A-01 | ☐ |
 | A4 | **Reverse-recovery loss** in the complementary FET (Q_rr at the actual di/dt) | Can dominate hard-switched half-bridges | Q_rr, di/dt from B2 | ☐ |
@@ -26,6 +26,34 @@ reproducible when an input changes. Results are written back into this document.
 | A7 | **Thermal**: junction temperature at worst case, θ_JA / copper area / heatsink requirement | Decides whether the design is even feasible without cooling | A6, A-03, OQ-03 | ☐ |
 | A8 | **FET voltage margin** — 60 V bus + switching-node overshoot vs. 100 V rating | Ringing can easily add 20–30 V | Loop inductance estimate | ☐ |
 | A9 | **Current rating check** — package, bond wire, and PCB copper (trace/plane width, copper weight) | Board-level, not just FET-level | A-01, A-02 | ☐ |
+
+### A1 result — [Calculations/power_stage.py](Calculations/power_stage.py)
+
+With **A-01 now confirmed at 20 A RMS** phase current, and both switches actively gated
+(synchronous rectification, not diode freewheeling), the RMS current through *each* switch
+(high-side and low-side alike) reduces to a clean, modulation-independent result:
+
+$$I_{switch,rms} = \frac{I_{phase,rms}}{\sqrt{2}} = 14.14\text{ A}$$
+
+independent of modulation index or power factor (derivation in the script — the M/PF-dependent
+cross term integrates to zero over a full electrical cycle for a synchronously-rectified leg;
+the classical diode-freewheeling formulas with an M/PF term do not apply here).
+
+RDS(on) temperature scaling was read off the datasheet's own R_DS(on)-vs-Tj curve (Diagram 8,
+at VGS≈12V) rather than assumed from the doc's original 1.5–1.8× rule of thumb — actual curve
+gives **~1.87× at 125 °C**, slightly above that range:
+
+| Tj | RDS(on) typ | P per FET (typ) | P per FET (max-spec) |
+|---|---|---|---|
+| 25 °C | 1.44 mΩ | 0.288 W | 0.328 W |
+| 100 °C | 2.22 mΩ | 0.444 W | 0.505 W |
+| **125 °C** | **2.70 mΩ** | **0.540 W** | **0.614 W** |
+| 175 °C (max Tj) | 3.66 mΩ | 0.732 W | 0.833 W |
+
+At 125 °C: **1.08 W/leg, 4.32 W board typ** (4.92 W max-spec) — **conduction loss only**. A2
+(switching), A3 (dead-time/body-diode), A4 (reverse recovery) are still open, so this is not yet
+A6. Assumes all 4 legs run the same profile as legs A–C (valid for stepper mode); leg D under
+BLDC brake-chopper duty needs its own pass (calc group G).
 
 ## B. Gate drive
 
@@ -89,12 +117,32 @@ shoot-through margin (B3) but hasn't been checked against EMI (F1).
 | C1 | **Total auxiliary current budget** per rail (+12 V, +5 V, +3V3, +3V3A), itemized by consumer, with worst-case simultaneity | ☐ |
 | C2 | Gate-drive current contribution to +12 V (from A5, ×8 FETs at f_sw) — usually the largest +12 V load | ☐ |
 | C3 | **48 V → 12 V buck** dimensioning: inductor, output caps, input caps, feedback network, and its own losses; must survive 60 V input | ☐ |
-| C4 | **12 V → 3V3** stage (no 5 V rail, D-14): LDO vs. buck decision from the dissipation at C1's current — an LDO drops 8.7 V, so this hinges entirely on the 3V3 load | ☐ |
+| C4 | **12 V → 3V3** stage (no 5 V rail, D-14): LDO vs. buck decision from the dissipation at C1's current — an LDO drops 8.7 V, so this hinges entirely on the 3V3 load | ☑ (MCU only — see result below; other +3V3 loads not yet itemized) |
 | C5 | **+3V3A LC filter** (D-14): corner frequency vs. the noise being rejected, **DC drop at the analog load**, and the filter's own resonance/damping. If the drop is non-negligible it must be reconciled with the sensor's ratiometric reference (E2) | ☐ |
 | C4b | **5 V demand check** (OQ-15) — confirm nothing on the board or at the connectors needs 5 V now that the rail is gone | ☐ |
 | C6 | **Start-up sequencing / power-good** — that rails come up in an order that never enables a gate driver into an undefined MCU state | ☐ |
 | C7 | **Aux supply behaviour at minimum bus (A-04) and during a bus sag** | ☐ |
 | C8 | **Q7 charge-pump supply** — which rail it runs from and its current draw, added to C1. Note the aux supply is fed from `VBUS_RAW` (ahead of Q7), so it is alive before Q7 turns on — confirm the start-up order actually works in that direction | ☐ |
+
+### C4 result (MCU only) — [Calculations/aux_supply.py](Calculations/aux_supply.py)
+
+MCU (PSOC C3 M5) load on `+3V3` confirmed at **100 mW**. LDO from `+12V`:
+
+| | Value |
+|---|---|
+| I_out (MCU load) | 30.3 mA |
+| V_drop across LDO | 8.7 V |
+| **P_loss (LDO)** | **263.6 mW** |
+| P_in (from +12V) | 363.6 mW |
+| Efficiency | 27.5 % |
+| I_in contribution to +12V (C2 preview) | 8.3 mA |
+
+264 mW is trivial to dissipate (any small SOT-23 LDO handles it), so despite the poor
+percentage efficiency the LDO choice over a buck is justified **at this load**. This is the MCU
+line item only — housekeeping, comms_io, and pull-up loads on `+3V3` haven't been itemized yet
+(C1). Re-run once they are; if total `+3V3` load grows into the multi-hundred-mA range, revisit
+buck vs. LDO — the *absolute* dissipation, not just the efficiency percentage, is what would
+force that reconsideration.
 
 ## D. DC-link / input
 
