@@ -14,8 +14,14 @@ needed unless the resulting turn-off speed proves inadequate for shoot-through
 margin (B3) or EMI (F1).
 
 Sources (Design/Datasheets/):
-- ISC016N08NM8SC.pdf                  half-bridge FET, Table 4 & 6
+- IQE036N08NM6SC.pdf                  half-bridge FET (LOCKED IN), Table 4 & 6
 - 2EDL8024G3C_2EDL8x2x-family.pdf     gate driver, Section 4 (2EDL8x24 variant)
+
+FET updated from the original ISC016N08NM8SC to the locked-in IQE036N08NM6SC
+(3x3mm PG-WHSON-8, chosen for board area - see 03_bom_candidates.md). Its gate
+charge is much smaller (lower RDS(on)-x-area FOM trades against higher
+RDS(on)), which changes the gate resistor value materially - re-run in full
+below rather than just scaling the old result.
 
 Run directly: python gate_drive.py
 """
@@ -35,23 +41,17 @@ N_FETS = N_LEGS * N_FETS_PER_LEG   # 8
 DVDT_TARGET = 5.0e9  # V/s (5 V/ns) - user-specified moderate turn-on slew target
 
 # ---------------------------------------------------------------------------
-# ISC016N08NM8SC - half-bridge FET (Datasheets/ISC016N08NM8SC.pdf)
-# Table 6 "Gate charge characteristics", test condition VDD=40 V, ID=50 A,
-# VGS=0..10 V unless noted. Table 4 for R_G.
+# IQE036N08NM6SC - half-bridge FET, LOCKED IN (Datasheets/IQE036N08NM6SC.pdf)
+# Table 6 "Gate charge characteristics", test condition VDD=40 V, ID=15 A,
+# VGS=0..10 V unless noted. Table 4 for R_G and R_DS(on).
 # ---------------------------------------------------------------------------
-QGD_TYP = 15e-9       # C, gate-to-drain (Miller) charge, typ
-QGD_MAX = 19e-9       # C, max
-QSW_TYP = 27e-9       # C, datasheet's own "switching charge" row, typ (no max given)
-QG_TOTAL_TYP = 76e-9  # C, total gate charge, typ
-QG_TOTAL_MAX = 99e-9  # C, total gate charge, max
-V_PLATEAU_TYP = 5.3   # V, Miller plateau voltage
-R_G_INT = 0.95        # Ohm, internal gate resistance (Table 4, static characteristics)
-
-# NOTE: the figures dictated for this calc were "gate charge up to 99 nC"
-# (matches QG_TOTAL_MAX exactly) and "switching charge 37 nC". The datasheet's
-# own Qsw row reads 27 nC typ (no max given) - using 27 nC below. Re-check
-# against the datasheet if a 37 nC figure was meant to come from elsewhere
-# (e.g. a different revision or a different test condition).
+QGD_TYP = 6.8e-9      # C, gate-to-drain (Miller) charge, typ
+QGD_MAX = 10.2e-9     # C, max
+QSW_TYP = 10.7e-9     # C, datasheet's own "switching charge" row, typ (no max given)
+QG_TOTAL_TYP = 30e-9  # C, total gate charge, typ
+QG_TOTAL_MAX = 38e-9  # C, total gate charge, max
+V_PLATEAU_TYP = 4.9   # V, Miller plateau voltage
+R_G_INT = 1.0         # Ohm, internal gate resistance, typ (Table 4; min 0.4, max 1.7)
 
 # NOTE on the dV/dt formula: I_miller = Qgd * (dV/dt) / V_BUS_NOM treats Qgd
 # as an average Miller charge applied over our actual switched voltage

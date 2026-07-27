@@ -11,14 +11,17 @@ the RMS-current derivation below simpler and exact (see derivation), and
 different from the classical "transistor RMS / diode RMS" textbook formulas
 that apply to a diode-freewheeling leg.
 
-Source (Design/Datasheets/ISC016N08NM8SC.pdf):
-- Table 4: R_DS(on) = 1.44 mOhm typ / 1.64 mOhm max, VGS=10V, ID=50A, Tj=25 degC
-- Diagram 8 ("Typ. drain-source on resistance" vs VGS, parameter Tj, ID=50A):
-  visually read at VGS~12V (our drive level): approx 1.3/2.0/3.3 mOhm at
-  25/100/175 degC. Used here only for the *shape* of the temperature curve
-  (ratio to the 25 degC point), scaled onto the certified Table-4 spec value.
-  This is a graph read, not a certified number - treat the temperature
-  multiplier as +/-15% uncertain, not a precision figure.
+FET: Infineon IQE036N08NM6SC, LOCKED IN (3x3mm PG-WHSON-8, chosen for board
+area - see 03_bom_candidates.md). Supersedes the earlier ISC016N08NM8SC figures
+used in prior runs of this script (see git history).
+
+Source (Design/Datasheets/IQE036N08NM6SC.pdf):
+- Table 4: R_DS(on) = 3.1 mOhm typ / 3.6 mOhm max, VGS=10V, ID=30A, Tj=25 degC
+- Diagram 9 ("Normalized drain-source on-resistance" vs Tj, VGS=10V, ID=30A,
+  normalized to the 25 degC point): this part's OWN curve (not borrowed from
+  another part like earlier runs) - visually read at -55/25/100/175 degC:
+  approx 0.65/1.00/1.65/2.35. Still a graph read, not a certified number -
+  treat the temperature multiplier as +/-15% uncertain.
 
 Run directly: python power_stage.py
 """
@@ -37,19 +40,19 @@ I_PHASE_RMS = 10.0   # A, confirmed design point (A-01, revised down from 20A -
                      # (D-16) clear of continuous saturation, see D-20)
 
 # ---------------------------------------------------------------------------
-# ISC016N08NM8SC (Datasheets/ISC016N08NM8SC.pdf)
+# IQE036N08NM6SC (Datasheets/IQE036N08NM6SC.pdf) - LOCKED IN
 # ---------------------------------------------------------------------------
-RDS_ON_25C_TYP = 1.44e-3  # Ohm, Table 4, VGS=10V, ID=50A, Tj=25 degC
-RDS_ON_25C_MAX = 1.64e-3  # Ohm, Table 4, same condition
+RDS_ON_25C_TYP = 3.1e-3  # Ohm, Table 4, VGS=10V, ID=30A, Tj=25 degC
+RDS_ON_25C_MAX = 3.6e-3  # Ohm, Table 4, same condition
 
-# Diagram 8 read at VGS~12V, ID=50A: multiplier relative to the 25 degC point
-# on that same graph (not relative to the Table-4 spec value directly - see
-# module docstring). Interpolated linearly between anchor points.
+# Diagram 9 ("Normalized R_DS(on)" vs Tj, VGS=10V, ID=30A) - this part's own
+# curve, normalized to its own 25 degC point. Interpolated linearly between
+# anchor points.
 RDS_ON_TEMP_MULT = {
-    -55: 0.69,
+    -55: 0.65,
     25: 1.00,
-    100: 1.54,
-    175: 2.54,   # ISC016N08NM8SC's absolute max rated Tj
+    100: 1.65,
+    175: 2.35,   # IQE036N08NM6SC's absolute max rated Tj
 }
 
 

@@ -43,13 +43,13 @@ USABLE_AREA = USABLE_SIDE ** 2 - BORE_AREA - MOUNT_HOLE_AREA
 N_LEGS = 4
 
 INDUCTOR_OPTIONS = {
-    "744771010 (1uH, 12x12mm)": (12.0, 12.0),
-    "7443340220 (2.2uH, 8.4x7.2mm, candidate)": (8.4, 7.2),
+    "744771010 (1uH, 12x12mm) - safer current margin": (12.0, 12.0),
+    "7443340220 (2.2uH, 8.4x7.2mm) - smaller, tighter current margin, OQ-28 open": (8.4, 7.2),
 }
 
 FET_OPTIONS = {
-    "ISC016N08NM8SC (current pick, PG-WSON-8)": (5.0, 6.0),
-    "IQE036N08NM6SC (candidate, PG-WHSON-8)": (3.3, 3.3),
+    "ISC016N08NM8SC (superseded, PG-WSON-8)": (5.0, 6.0),
+    "IQE036N08NM6SC (LOCKED IN, D-29, PG-WHSON-8)": (3.3, 3.3),
 }
 N_FETS = 2 * N_LEGS   # HS + LS per leg
 
@@ -113,10 +113,10 @@ def report():
     print("=" * 78)
     print("Takeaway")
     print("=" * 78)
-    ind_744 = N_LEGS * area(INDUCTOR_OPTIONS["744771010 (1uH, 12x12mm)"])
-    ind_744334 = N_LEGS * area(INDUCTOR_OPTIONS["7443340220 (2.2uH, 8.4x7.2mm, candidate)"])
-    fet_5x6 = N_FETS * area(FET_OPTIONS["ISC016N08NM8SC (current pick, PG-WSON-8)"])
-    fet_3x3 = N_FETS * area(FET_OPTIONS["IQE036N08NM6SC (candidate, PG-WHSON-8)"])
+    ind_744 = N_LEGS * area(INDUCTOR_OPTIONS["744771010 (1uH, 12x12mm) - safer current margin"])
+    ind_744334 = N_LEGS * area(INDUCTOR_OPTIONS["7443340220 (2.2uH, 8.4x7.2mm) - smaller, tighter current margin, OQ-28 open"])
+    fet_5x6 = N_FETS * area(FET_OPTIONS["ISC016N08NM8SC (superseded, PG-WSON-8)"])
+    fet_3x3 = N_FETS * area(FET_OPTIONS["IQE036N08NM6SC (LOCKED IN, D-29, PG-WHSON-8)"])
     print(f"  Inductor swap (744771010 -> 7443340220) saves {ind_744-ind_744334:.0f} mm^2 across "
           f"{N_LEGS} legs -")
     print(f"  a BIGGER area win than the FET swap ({fet_5x6-fet_3x3:.0f} mm^2). But per")

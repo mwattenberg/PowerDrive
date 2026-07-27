@@ -27,40 +27,32 @@ reproducible when an input changes. Results are written back into this document.
 | A8 | **FET voltage margin** — 60 V bus + switching-node overshoot vs. 100 V rating | Ringing can easily add 20–30 V | Loop inductance estimate | ☐ |
 | A9 | **Current rating check** — package, bond wire, and PCB copper (trace/plane width, copper weight) | Board-level, not just FET-level | A-01, A-02 | ☐ |
 
-### A1 result — [Calculations/power_stage.py](Calculations/power_stage.py)
+### A1 result (final FET: IQE036N08NM6SC) — [Calculations/power_stage.py](Calculations/power_stage.py)
 
-**Updated for the D-20 current revision** (10 A RMS continuous, down from 20 A). With both
-switches actively gated (synchronous rectification, not diode freewheeling), the RMS current
-through *each* switch (high-side and low-side alike) reduces to a clean, modulation-independent
-result:
+**FET locked in (D-29):** IQE036N08NM6SC, 3.3×3.3 mm PG-WHSON-8, chosen for board area — supersedes
+the earlier ISC016N08NM8SC figures. At the confirmed 10 A RMS continuous (A-01), with both
+switches actively gated (synchronous rectification, not diode freewheeling):
 
 $$I_{switch,rms} = \frac{I_{phase,rms}}{\sqrt{2}} = 7.07\text{ A}$$
 
-independent of modulation index or power factor (derivation in the script — the M/PF-dependent
-cross term integrates to zero over a full electrical cycle for a synchronously-rectified leg;
-the classical diode-freewheeling formulas with an M/PF term do not apply here).
-
-RDS(on) temperature scaling was read off the datasheet's own R_DS(on)-vs-Tj curve (Diagram 8,
-at VGS≈12V) rather than assumed from the doc's original 1.5–1.8× rule of thumb — actual curve
-gives **~1.87× at 125 °C**, slightly above that range:
+independent of modulation index or power factor (derivation in the script). RDS(on) temperature
+scaling now uses **this part's own** Diagram 9 curve (normalized R_DS(on) vs. Tj), not a
+borrowed shape from a different FET:
 
 | Tj | RDS(on) typ | P per FET (typ) | P per FET (max-spec) |
 |---|---|---|---|
-| 25 °C | 1.44 mΩ | 0.072 W | 0.082 W |
-| 100 °C | 2.22 mΩ | 0.111 W | 0.126 W |
-| **125 °C** | **2.70 mΩ** | **0.135 W** | **0.154 W** |
-| 175 °C (max Tj) | 3.66 mΩ | 0.183 W | 0.208 W |
+| 25 °C | 3.10 mΩ | 0.155 W | 0.180 W |
+| 100 °C | 5.11 mΩ | 0.256 W | 0.297 W |
+| **125 °C** | **5.84 mΩ** | **0.292 W** | **0.339 W** |
+| 175 °C (max Tj) | 7.29 mΩ | 0.364 W | 0.423 W |
 
-At 125 °C: **0.27 W/leg, 1.08 W board typ** (1.23 W max-spec) — down 4× from the 20 A figure, as
-expected (P ∝ I²). **Conduction loss only** — A2 (switching), A3 (dead-time/body-diode), A4
-(reverse recovery) are still open, so this is not yet A6. Assumes all 4 legs run the same
+At 125 °C: **0.58 W/leg, 2.34 W board typ** (2.71 W max-spec) — up from 1.08 W/1.23 W with the
+previous FET (RDS(on) is ~2.2× higher), but still small in absolute terms: confirms the
+"conduction loss isn't the bottleneck" read that justified locking this part in for its
+footprint (OQ-21, resolved). **Conduction loss only** — A2 (switching), A3 (dead-time/body-diode),
+A4 (reverse recovery) are still open, so this is not yet A6. Assumes all 4 legs run the same
 profile as legs A–C (valid for stepper mode); leg D under BLDC brake-chopper duty needs its own
-pass (calc group G, now also informed by D-26 — off-board resistor, bidirectional-supply regen).
-
-**User's own observation, worth carrying forward:** conduction loss is now small enough that the
-FET choice itself may be worth revisiting toward a cheaper/higher-RDS(on) part, since switching
-loss (A2, still uncomputed) is likely to dominate at 100 kHz regardless of RDS(on) — logged as
-OQ-21, explicitly deferred rather than decided.
+pass (calc group G, also informed by D-26 — off-board resistor, bidirectional-supply regen).
 
 ## B. Gate drive
 
@@ -81,36 +73,33 @@ Single external gate resistor per FET (matches the 2EDL8x2x datasheet's own refe
 topology — no separate on/off split network), sized on the half-bridge FET's typical Qgd for a
 5 V/ns turn-on target at the 48 V nominal bus.
 
+**Re-run in full for the locked-in IQE036N08NM6SC (D-29)** — its much smaller gate charge (vs.
+the original ISC016N08NM8SC) changes the resistor value materially, not just a scaled number:
+
 | | HS | LS |
 |---|---|---|
-| Gate resistor | **2.4 Ω** (E24, from 2.34 Ω raw) | **2.4 Ω** (E24, from 2.34 Ω raw) |
-| Achieved turn-on dV/dt | 4.9 V/ns (typ Qgd) / 3.9 V/ns (max Qgd) | 4.9 V/ns (typ Qgd) / 3.9 V/ns (max Qgd) |
-| Achieved turn-off dV/dt | 4.4 V/ns | 4.6 V/ns |
-| Required I_miller | 1.56 A — well inside the driver's 4 A source / 5–6 A sink peak rating (B1: large margin) | |
+| Gate resistor | **8.2 Ω** (E24, from 8.02 Ω raw) — up from 2.4 Ω with the original FET | **8.2 Ω** |
+| Achieved turn-on dV/dt | 4.9 V/ns (typ Qgd) / 3.3 V/ns (max Qgd) | 4.9 V/ns (typ Qgd) / 3.3 V/ns (max Qgd) |
+| Achieved turn-off dV/dt | 3.6 V/ns | 3.6 V/ns |
+| Required I_miller | 0.71 A — well inside the driver's 4 A source / 5–6 A sink peak rating (B1: large margin) | |
 
-Gate-drive power loss (typ Qg = 76 nC; max Qg = 99 nC gives ~30 % more), 8 FETs total:
+Gate-drive power loss (typ Qg = 30 nC; max Qg = 38 nC), 8 FETs total:
 
 | | Per FET (typ) | Board total (typ) | Board total (max Qg) |
 |---|---|---|---|
-| Driver (4 ICs) | 15.6 mW avg | **124.8 mW** | ~163 mW |
-| External Rg (8x) | 54.1 mW avg | **433.3 mW** | ~564 mW |
-| FET-internal R_G (feeds A1, not a driver loss) | 21.4 mW avg | 171.5 mW | ~223 mW |
-| **Driver + Rg total** | | **558.1 mW** | ~727 mW |
+| Driver (4 ICs) | ~2.6 mW avg | **20.5 mW** | ~26 mW |
+| External Rg (8x) | ~29.8 mW avg | **238.5 mW** | ~303 mW |
+| FET-internal R_G (feeds A1, not a driver loss) | ~3.6 mW avg | 29.1 mW | ~37 mW |
+| **Driver + Rg total** | | **258.9 mW** | ~329 mW |
 
-Per driver IC: 31.2 mW → **+1.9 °C** junction rise on VSON-10's 60 °C/W R_thJA (6 cm² copper) —
-negligible on its own against the 125 °C max junction rating. This is gate-drive loss only; B7
-(driver quiescent dissipation) and B8 (UVLO margin) are still open.
+Roughly **half** the previous FET's gate-drive loss (558 mW → 259 mW) — smaller gate charge more
+than offsets the higher gate resistor value. Per driver IC: 5.1 mW → +0.3 °C junction rise,
+negligible. B7 (driver quiescent dissipation) and B8 (UVLO margin) are still open.
 
-**+12 V (VDrv) rail, preview for C2:** 60.8 mA typ / 79.2 mA max from gate-charge current alone
-across 8 FETs — small next to the driver's own quiescent+operating current (≤23.2 mA reference,
-4 ICs × 2 rails at the datasheet's 500 kHz test point, likely lower at our 100 kHz). Not a
+**+12 V (VDrv) rail, preview for C2:** 24.0 mA typ / 30.4 mA max from gate-charge current alone
+across 8 FETs (down from 60.8/79.2 mA) — small next to the driver's own quiescent+operating
+current (≤23.2 mA reference, 4 ICs × 2 rails at the datasheet's 500 kHz test point). Not a
 complete C1/C2 — excludes every other +12 V load.
-
-**Flag:** the dictated inputs for this calc were "gate charge up to 99 nC" (matches the
-datasheet's Qg max exactly) and "switching charge 37 nC" — the datasheet's own Qsw row reads
-27 nC typ, not 37, with no max given. Used 27 nC (Qsw isn't used directly in the resistor/power
-model above, which works from Qgd and Qg total, but flag this discrepancy in case 37 nC was
-meant to come from a different source/revision worth re-checking.
 
 **Open before this is final:** V_BUS_NOM=48 V is used for the dV/dt target; re-run if OQ-01 or
 the bus operating point changes. R_ext values are raw E24 nearest-fit — no derating/tolerance

@@ -32,63 +32,43 @@ switching-node overshoot that A8 worries about for the half-bridge FETs — its 
 exposure is closer to line transients (D8, TVS clamp level) than switching ringing. Still,
 confirm the TVS clamp voltage leaves headroom under 80 V once D8 is computed.
 
-## Half-bridge switching FETs (all 4 legs)
+## Half-bridge switching FETs (all 4 legs) — LOCKED IN
 
-**[Infineon ISC016N08NM8SC](https://www.infineon.com/part/ISC016N08NM8SC)** — OptiMOS™ 8
-Power-MOSFET, 80 V — [datasheet](Datasheets/ISC016N08NM8SC.pdf)
+**[Infineon IQE036N08NM6SC](https://www.infineon.com/assets/row/public/documents/24/49/infineon-iqe036n08nm6sc-datasheet-en.pdf)**
+— OptiMOS™ 6, 80 V, dual-side-cooled **PG-WHSON-8 (3.3×3.3 mm)** —
+[datasheet](Datasheets/IQE036N08NM6SC.pdf) — **D-29, locked in**, chosen for board area
 
 | Parameter | Value |
 |---|---|
 | V_DS | 80 V |
-| R_DS(on), max | 1.64 mΩ |
-| I_D | 269 A |
-| Q_oss | 147 nC |
-| Q_G (0 V..10 V) | 76 nC |
-| Q_rr (100 A/µs) | 162 nC |
-| Package | PG-WSON-8, dual-side cooled |
+| R_DS(on), typ / max (VGS=10 V, ID=30 A) | 3.1 / 3.6 mΩ |
+| I_D | 118 A |
+| Q_oss | 57 nC |
+| Q_G total (0–10 V), typ / max | 30 / 38 nC |
+| Q_gd (Miller), typ / max | 6.8 / 10.2 nC |
+| V_plateau | 4.9 V |
+| R_G (internal), typ | 1.0 Ω |
+| Q_rr (1000 A/µs) | 173 nC |
+| Package | PG-WHSON-8, dual-side cooled, 3.3×3.3 mm |
 
-Explicitly optimized for motor drives and synchronous rectification, soft-recovery body diode
-(relevant to A3/A4 — dead-time and reverse-recovery losses), 175 °C rated, dual-side cooling for
-low junction-to-top thermal resistance — relevant to A7 given the no-heatsink assumption (A-03).
+Supersedes the earlier **ISC016N08NM8SC** (5×6 mm PG-WSON-8, 1.64 mΩ max) — that part's numbers
+are preserved in git history. Chosen specifically for footprint under NEMA17 area pressure
+(D-27): ~30% of the previous part's area, saving 153 mm² across 8 FETs
+([board_area_budget.py](Calculations/board_area_budget.py)).
 
-**Flag, same as Q7:** 80 V device against a 60 V bus leaves the switching-node overshoot budget
-(A8) at roughly 20 V. This is tighter than the datasheet's own "80 V" headline suggests once
-ringing is added — carry this as a hard checkpoint in Phase 2, not an afterthought. If A8 (loop
-inductance / overshoot estimate) comes back over ~15 V, either the gate resistor (B2) needs to
-slow down turn-off, snubbing needs adding, or a 100 V-class part is needed instead.
+**Trade-off, quantified and accepted:** R_DS(on) is ~2.2× higher, but board conduction loss
+(calc A1, re-run with this part's own R_DS(on)-vs-Tj curve, not a borrowed shape) is still only
+**2.34 W typ / 2.71 W max at 125 °C** — up from 1.08/1.23 W, but small enough in absolute terms
+to confirm the "FETs aren't the bottleneck" read that justified the swap.
 
-Q_G at 76 nC (0–10 V) feeds directly into calc A5 (gate-drive loss) and B1 (driver current
-requirement) — 8 FETs (2 per leg × 4 legs) at 100 kHz.
+**Non-obvious consequence, re-run in full rather than assumed:** this part's much smaller gate
+charge (Q_G 30 nC vs. 76 nC) **changed the gate resistor from 2.4 Ω to 8.2 Ω** (calc B1/B2) and
+roughly **halved gate-drive loss** (558 mW → 259 mW board total, calc A5) — a FET footprint swap
+that a schematic-level "just drop in the new part" pass would have missed re-deriving.
 
-### Footprint alternative under consideration: Infineon IQE036N08NM6SC
-
-**[IQE036N08NM6SC](https://www.infineon.com/assets/row/public/documents/24/49/infineon-iqe036n08nm6sc-datasheet-en.pdf)**
-— OptiMOS™ 6, 80 V, dual-side-cooled **PG-WHSON-8 (3×3 mm)** —
-[datasheet](Datasheets/IQE036N08NM6SC.pdf)
-
-| Parameter | ISC016N08NM8SC (current) | IQE036N08NM6SC (candidate) |
-|---|---|---|
-| Package footprint | 5×6 mm (PG-WSON-8) | **3.3×3.3 mm (PG-WHSON-8)** — ~30% of the area |
-| R_DS(on), max | 1.64 mΩ | 3.6 mΩ (**~2.2× higher**) |
-| Q_G (0–10 V) | 76 nC | 30 nC (lower — helps A5/B1) |
-| Q_oss | 147 nC | 57 nC |
-| Q_rr (100 A/µs) | 162 nC | 30 nC |
-| I_D | 269 A | 118 A (still far above our A-01/A-02) |
-
-**Board area (calc: [Calculations/board_area_budget.py](Calculations/board_area_budget.py)):**
-switching to this part saves ~153 mm² across 8 FETs — real, but the output-filter inductors
-(576 mm² across 4, ~45% of the usable NEMA17 area on their own) remain the dominant constraint
-either way. Raw-footprint headroom against the strict 42.3 mm NEMA17 board: **94 mm² with the
-current FET, 247 mm² with this candidate** — both "fit" on paper, but this is footprint only (no
-courtyards/routing channels/creepage), so treat the 94 mm² case as effectively too tight for a
-real layout.
-
-**Conduction-loss trade-off, rough estimate** (borrowing the current part's R_DS(on)-vs-Tj
-*shape* from calc A1, since this part's own curve hasn't been pulled — a real re-run is needed if
-this part is chosen): at 125 °C, ~2.2× the RDS(on) gives roughly **2.4 W board conduction loss
-at max-spec vs. 1.2 W today** — still small in absolute terms (confirms your own read that FETs
-aren't the bottleneck), a reasonable trade for a ~3× smaller footprint. **Not yet a final
-decision** — re-run A1 with this part's real datasheet curve before locking it in.
+**Still open, unchanged by the FET swap:** 80 V device against a 60 V bus leaves the
+switching-node overshoot budget (A8) at roughly 20 V margin — carry as a hard Phase 2 checkpoint.
+Soft-recovery body diode (A3/A4), 175 °C rated.
 
 ## Gate driver (all 4 legs)
 
