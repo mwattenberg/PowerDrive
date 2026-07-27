@@ -18,11 +18,11 @@ reproducible when an input changes. Results are written back into this document.
 | # | Calculation | Why | Depends on | Status |
 |---|---|---|---|---|
 | A1 | **Conduction losses** per FET — I²·RDS(on) at hot junction (RDS(on) rises ~1.5–1.8× at 125 °C) | Sets FET choice and package | A-01, FET candidate | ☑ |
-| A2 | **Switching losses** — turn-on/turn-off energy at 48 V, at f_sw = 100 kHz | Often dominant at 100 kHz | Gate drive current, Q_g, Q_gd | ☐ |
+| A2 | **Switching losses** — turn-on/turn-off energy at 48 V, at f_sw = 100 kHz | Often dominant at 100 kHz | Gate drive current, Q_g, Q_gd | ☑ |
 | A3 | **Body-diode / dead-time losses** — V_SD · I · t_dead · f_sw | Grows with dead time; couples to B3 | Dead time, A-01 | ☐ |
 | A4 | **Reverse-recovery loss** in the complementary FET (Q_rr at the actual di/dt) | Can dominate hard-switched half-bridges | Q_rr, di/dt from B2 | ☐ |
 | A5 | **Gate-drive loss** — Q_g · V_gs · f_sw, per FET; where it dissipates (driver vs. gate resistor) | Feeds the aux power budget (C) and driver thermal limit | Q_g, f_sw | ☑ |
-| A6 | **Total loss per leg and per board**, and resulting efficiency | The headline number | A1–A5 | ☐ |
+| A6 | **Total loss per leg and per board**, and resulting efficiency | The headline number | A1–A5 | ◐ (partial — [Calculations/loss_summary.py](Calculations/loss_summary.py), missing Q7/A3/A4/aux buck) |
 | A7 | **Thermal**: junction temperature at worst case, θ_JA / copper area / heatsink requirement | Decides whether the design is even feasible without cooling | A6, A-03, OQ-03 | ☐ |
 | A8 | **FET voltage margin** — 60 V bus + switching-node overshoot vs. 100 V rating | Ringing can easily add 20–30 V | Loop inductance estimate | ☐ |
 | A9 | **Current rating check** — package, bond wire, and PCB copper (trace/plane width, copper weight) | Board-level, not just FET-level | A-01, A-02 | ☐ |
@@ -53,6 +53,63 @@ footprint (OQ-21, resolved). **Conduction loss only** — A2 (switching), A3 (de
 A4 (reverse recovery) are still open, so this is not yet A6. Assumes all 4 legs run the same
 profile as legs A–C (valid for stepper mode); leg D under BLDC brake-chopper duty needs its own
 pass (calc group G, also informed by D-26 — off-board resistor, bidirectional-supply regen).
+
+### A2 result — [Calculations/switching_loss.py](Calculations/switching_loss.py)
+
+Model: $E_{on} = \tfrac12 V_{bus} I \, t_{on}$, $E_{off} = \tfrac12 V_{bus} I \, t_{off}$ — the
+standard linear-ramp overlap-energy approximation. Datasheet delay times ($t_{d(on)}$,
+$t_{d(off)}$) are excluded on purpose: no simultaneous V×I overlap occurs during those, they
+matter for dead time (B3) not switching energy. Per the user's instruction, uses a flat
+**10 A** for every switching event (not duty/instant-weighted across the sinusoidal phase
+current) — a reasonable single-number estimate, not a cycle-integrated one.
+
+**Critical methodology point:** the datasheet's own $t_r$/$t_f$ (2.3 ns / 4.0 ns) were measured
+at $R_{g,ext}=1.6\,\Omega$ — a fast bench condition, not this design's actual gate circuit.
+Using those numbers directly would have been **wrong**: this design's B2-sized 8.2 Ω gate
+resistor (chosen for a controlled 5 V/ns dV/dt, not for speed) gives transition times **derived
+self-consistently from that same 8.2 Ω**, not copied from the datasheet:
+
+| | Our actual gate circuit (Rg=8.2 Ω) | Datasheet fast-bench (Rg=1.6 Ω) |
+|---|---|---|
+| Turn-on transition | 9.8 ns | 2.3 ns |
+| Turn-off transition | ~13.3 ns | 4.0 ns |
+
+Using the datasheet numbers directly would have understated switching loss by **~3.7×** for
+this design — a direct, quantified cost of the B2 gate-resistor choice.
+
+| | HS | LS |
+|---|---|---|
+| E_on | 2.35 µJ | 2.35 µJ |
+| E_off | 3.23 µJ | 3.18 µJ |
+| **P_sw per FET** | **557 mW** | **552 mW** |
+
+**Board total (A2): 4.44 W** — roughly **2× the conduction loss (A1, 2.34 W)**, confirming the
+"switching loss likely dominates at 100 kHz" expectation flagged back in the critical-path notes.
+Does not include A3 (dead-time/body-diode) or A4 (reverse recovery) — both still need a dead-time
+value (B3, open).
+
+### A6 result (partial) — [Calculations/loss_summary.py](Calculations/loss_summary.py)
+
+Consolidated board-level loss breakdown at 10 A RMS, everything computed so far:
+
+| Component | Mechanism | Board total |
+|---|---|---|
+| Half-bridge FETs (×8) | Conduction (A1) | 2.33 W |
+| | Switching (A2) | 4.44 W |
+| | Internal gate R (A5) | 0.03 W |
+| Gate driver ICs (×4) | Gate-drive delivery (A5) | 0.02 W |
+| External gate resistors (×8) | Rg dissipation (A5) | 0.24 W |
+| Output filter inductors (×4) | DCR (F2) | 2.12 W |
+| DC-link bulk capacitors (×2) | ESR (D1/D3) | 0.62 W |
+| MCU LDO | Dissipation (C4) | 0.26 W |
+| **Total, computed contributors** | | **10.07 W** |
+
+**Not yet computed** — a floor, not a complete A6: Q7 conduction (D9, needs total DC-link input
+current, a different quantity from phase current, not yet derived), A3/A4 (need a dead-time
+value, B3 open), output filter capacitor ESR (no part chosen), current sensor supply current
+(expected small), gate driver quiescent current (referenced as an upper bound only, not
+confirmed), the aux 48 V→12 V buck converter's own loss (part not selected). Real board total
+will be higher than 10.1 W.
 
 ## B. Gate drive
 
