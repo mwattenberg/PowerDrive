@@ -17,6 +17,26 @@ stepper motor. Control is by an on-board Infineon PSOC™ Control C3 M5 MCU.
 | D-05 | **Junction-isolated gate drivers** | Explicitly the cheaper alternative to galvanically isolated drivers. Implies bootstrap high-side supply and a minimum-duty / bootstrap-refresh constraint that must be checked in Phase 2. |
 | D-06 | **Per-phase output EMI filter** | Small LC/RC filter on each phase output to attenuate high-frequency content. Must not meaningfully distort the fundamental or destabilize the current loop. |
 | D-07 | **Switching frequency ≈ 100 kHz, software-adjustable** | Nominal design point 100 kHz; hardware must not hard-constrain a reasonable range around it (see OQ-05). |
+| D-08 | **Input chain order: connector → SMD fuse → TVS → aux buck tap → 7th FET → bulk caps → half-bridges** | The fuse is the last-resort element; the TVS clamps before anything downstream sees the transient. |
+| D-09 | **7th FET, low-side, for inrush control and emergency off** | A single N-channel FET in the DC-link **return** path. Gate referenced to input ground, so no bootstrap and no high-side driver. Inrush is handled by ramping its gate (linear-region SOA event); emergency-off drops the gate in hardware. |
+| D-10 | **Bulk electrolytics and all four half-bridges sit behind the 7th FET** | Everything with stored energy or switching current is inside the disconnect. Consequence: the power-stage return is a *switched* node (`PGND_SW`), distinct from input ground. |
+| D-11 | **Aux buck is tapped ahead of the 7th FET** | 60 V-capable, 48 V nominal, → 12 V. Control electronics stay alive with the power stage disconnected — which is what makes the disconnect useful for fault handling and diagnostics. |
+| D-12 | **Protection set: OCP, OVP, UVLO, OTP** | See the protection table below. All four must have a hardware path to the safe state that does not require firmware to be running. |
+| D-13 | **Sense the +12 V gate-drive rail** | Both as an ADC channel (diagnostics/logging) and as a hard comparator threshold — a sagging gate supply means partially-enhanced FETs, which is a destructive failure mode. |
+| D-14 | **No 5 V rail.** Chain is `48 V → 12 V (VDrv) → 3V3 → LC filter → 3V3A` | `+3V3A` supplies the TMR current sensors and the MCU analog domain. Filtering rather than a separate regulator keeps the analog rail at the same DC level as the digital rail; the LC series element must not drop appreciably at the analog load current. |
+
+## Protection requirements (D-12, D-13)
+
+| Protection | Sensed where | Response | Notes |
+|---|---|---|---|
+| **OCP** — overcurrent | Per-phase TMR sensor (D-04); optionally total DC-link current at the 7th FET | Fast: gates off within the switching period. Two tiers — cycle-by-cycle limit, and a hard trip that latches and opens the 7th FET | The ADC path is too slow on its own; needs a comparator path (see OQ-10) |
+| **OVP** — overvoltage | Bus voltage divider (`VBUS_SENSE`) | Threshold below the 60 V device limit, with the **brake chopper turning on first** so OVP is the backstop, not the normal regulator | Threshold ladder must be explicitly coordinated with the chopper — see calc I8 |
+| **UVLO** — undervoltage lockout | Three rails: `VBUS` (min operating bus), **`+12V` gate drive** (D-13), `+3V3` (MCU BOR) | Gate drivers held disabled and the 7th FET held off below threshold; hysteresis to prevent chatter | Driver-internal UVLO is *additional* to, not a substitute for, board-level +12 V UVLO |
+| **OTP** — overtemperature | NTC(s) on/near the power stage; MCU internal sensor as a secondary | Two thresholds: **warn/derate** (firmware reduces current) and **trip** (hardware-assisted shutdown) | Placement matters more than the part — location must be stated on the schematic |
+
+Common requirement: every trip source feeds the wired-OR `nFAULT` bus and a **hardware latch**
+that both disables the gate drivers and turns off the 7th FET. Firmware may read and clear the
+latch; it must not be required to *cause* the shutdown.
 
 ## Derived / assumed parameters
 
@@ -43,6 +63,12 @@ These are **assumptions made to unblock Phase 2**, not user-supplied. Each must 
 | OQ-07 | Supply source: bench supply, battery, or AC/DC brick? Is reverse-polarity or hot-plug protection required? | Input protection sheet |
 | OQ-08 | Certification/EMC target — informal, or a real conducted-emissions limit (e.g. EN 55011 class A/B)? | Input filter, layout effort |
 | OQ-09 | "Done" definition: prototype, product, or workflow demonstrator? | How much rigor Phases 2–5 deserve |
+| OQ-10 | OCP architecture: comparator per phase, one comparator on a summed/DC-link current, or the gate driver's own cycle-by-cycle limit? | Housekeeping sheet content, phase_leg pin count |
+| OQ-11 | Does the 7th FET also need to provide **reverse-polarity** protection, or is that a separate device? A low-side FET can do both, but only with the correct orientation, which conflicts with using its body diode for inrush | Input sheet topology — decide before Phase 3 |
+| OQ-12 | Inrush method for the 7th FET: gate-ramp (linear region, an SOA event) or PWM/staged precharge with a resistor? | 7th FET package and SOA rating |
+| OQ-13 | How many temperature sensors, and where — one per leg, or one for the board? | Housekeeping ADC channels, OTP granularity |
+| OQ-14 | Fuse rating and breaking capacity — depends on OQ-01 and on the source's short-circuit capability (OQ-07) | Fuse selection |
+| OQ-15 | With the 5 V rail removed (D-14), does anything actually need 5 V — encoder, hall sensors, CAN transceiver? If so it must come from a local regulator or the connector | comms_io sheet, aux budget |
 
 None of these block Phase 1 — the architecture is stable under all plausible answers. **OQ-01
 does block meaningful Phase 2 output**; everything numeric downstream scales with it.

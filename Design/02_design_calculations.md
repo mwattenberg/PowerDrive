@@ -47,8 +47,9 @@ reproducible when an input changes. Results are written back into this document.
 | C1 | **Total auxiliary current budget** per rail (+12 V, +5 V, +3V3, +3V3A), itemized by consumer, with worst-case simultaneity | ☐ |
 | C2 | Gate-drive current contribution to +12 V (from A5, ×8 FETs at f_sw) — usually the largest +12 V load | ☐ |
 | C3 | **48 V → 12 V buck** dimensioning: inductor, output caps, input caps, feedback network, and its own losses; must survive 60 V input | ☐ |
-| C4 | **12 V → 5 V → 3V3** chain: LDO vs. buck decision from the dissipation at C1's current | ☐ |
-| C5 | **Analog rail filtering** (+3V3A) — filter corner vs. the noise being rejected; drop at load | ☐ |
+| C4 | **12 V → 3V3** stage (no 5 V rail, D-14): LDO vs. buck decision from the dissipation at C1's current — an LDO drops 8.7 V, so this hinges entirely on the 3V3 load | ☐ |
+| C5 | **+3V3A LC filter** (D-14): corner frequency vs. the noise being rejected, **DC drop at the analog load**, and the filter's own resonance/damping. If the drop is non-negligible it must be reconciled with the sensor's ratiometric reference (E2) | ☐ |
+| C4b | **5 V demand check** (OQ-15) — confirm nothing on the board or at the connectors needs 5 V now that the rail is gone | ☐ |
 | C6 | **Start-up sequencing / power-good** — that rails come up in an order that never enables a gate driver into an undefined MCU state | ☐ |
 | C7 | **Aux supply behaviour at minimum bus (A-04) and during a bus sag** | ☐ |
 
@@ -61,9 +62,15 @@ reproducible when an input changes. Results are written back into this document.
 | D3 | **Electrolytic selection**: ESR, ripple-current rating at 100 kHz and at temperature, self-heating, **lifetime at the operating temperature** | ☐ |
 | D4 | **Ceramic decoupling split**: per-leg local ceramics vs. central bulk; commutation-loop inductance target | ☐ |
 | D5 | **LC resonance with the supply cable inductance** and whether a damping network is required (a very common 48 V-drive oscillation) | ☐ |
-| D6 | **Inrush current and precharge** — peak current at hot-plug, NTC or active precharge sizing | ☐ |
-| D7 | **Reverse-polarity protection** — device drop and dissipation at full current | ☐ |
-| D8 | **TVS / transient rating** — clamping level below 60 V-rated parts, energy from load dump or contactor opening | ☐ |
+| D6 | **Inrush energy** — ½·C·V² into the bulk bank at hot-plug and at each Q7 turn-on, and the peak current if Q7 switched instantly | ☐ |
+| D7 | **Reverse-polarity protection** — device drop and dissipation at full current; whether Q7 can serve double duty (OQ-11) | ☐ |
+| D8 | **TVS selection** — clamping voltage below the 60 V device limit *with margin*, standoff above the 48 V bus, peak pulse energy from load dump or contactor opening; coordination with the fuse | ☐ |
+| D9 | **Q7 conduction loss** — carries the full DC-link current, so RDS(on) adds straight to the loss budget and to A6/A7 | ☐ |
+| D10 | **Q7 inrush SOA** — the gate-ramp turn-on is a linear-region event: peak power, duration, and the device's transient SOA curve at 48 V. **This is the calculation that most often kills a low-side disconnect design** | ☐ |
+| D11 | **Q7 gate drive and ramp rate** — gate resistor / capacitor that sets the precharge time, and the turn-off speed needed for emergency off (fast off vs. inductive kick from the supply cable) | ☐ |
+| D12 | **Q7 off-state** — voltage across Q7 when open, body-diode orientation, and what `PGND_SW` floats to | ☐ |
+| D13 | **SMD fuse selection** — I²t coordination so the fuse clears *after* the semiconductor protections have had their chance but *before* anything catches fire; rating vs. A-01, breaking capacity vs. source (OQ-07, OQ-14) | ☐ |
+| D14 | **Protection coordination on the input** — the order in which fuse, TVS, OCP and Q7 respond, on one timeline | ☐ |
 
 ## E. Current sensing (TMR, D-04)
 
@@ -118,6 +125,26 @@ reproducible when an input changes. Results are written back into this document.
 | I5 | **Connector ratings** — motor and supply connectors at A-01/A-02, including contact resistance heating | ☐ |
 | I6 | **Conducted-emission estimate** and input filter concept (depends on OQ-08) | ☐ |
 | I7 | **BOM cost and availability sanity check** before committing in Phase 3 | ☐ |
+| I8 | **Protection threshold ladder** — every threshold on one voltage/current axis, proving they cannot fight each other (see J below) | ☐ |
+
+## J. Protection thresholds and fault response (D-12, D-13)
+
+The individual thresholds matter less than their **ordering**. Two protections that trip in the
+wrong order produce either nuisance shutdowns or no protection at all. Produce one table and one
+timeline, and treat that as the deliverable.
+
+| # | Calculation | Why | Status |
+|---|---|---|---|
+| J1 | **OCP thresholds**, two tiers: cycle-by-cycle limit above the A-02 peak, hard trip above that, both below the FET's pulsed limit and the TMR sensor's saturation | ☐ |
+| J2 | **OCP response time** — sensor bandwidth + comparator + driver propagation + FET turn-off, against the di/dt of a shorted phase. This is the number that decides whether the OCP is real | ☐ |
+| J3 | **OVP threshold** — must sit above the brake-chopper turn-on (G3) and below the 60 V device limit, with room for switching overshoot (A8). Three levels to fit in a narrow window | ☐ |
+| J4 | **Bus UVLO** thresholds and hysteresis vs. A-04 and vs. the bus sag under a load step (D2) — must not chatter during normal acceleration | ☐ |
+| J5 | **+12 V (VDrv) UVLO** (D-13) — board-level comparator threshold set *above* the gate drivers' internal UVLO so we trip first and know why; divider ratio and ADC scaling for the same node | ☐ |
+| J6 | **OTP thresholds** — warn/derate and trip, referred back to the *junction* temperature from A7 given the NTC's placement and thermal lag | ☐ |
+| J7 | **Fault latch behaviour** — what is latched vs. auto-recovering, clear conditions, and the power-up state (must be "off" before firmware runs) | ☐ |
+| J8 | **`PWR_EN` / Q7 turn-off path timing** — from latch set to gates off to Q7 open, including what the bulk bank's stored energy does in the meantime | ☐ |
+| J9 | **Sense divider dissipation and accuracy** — `VBUS_SENSE` at 60 V and `VDRV_SENSE`, plus ADC input-impedance and settling constraints (with H4) | ☐ |
+| J10 | **Fault-path integrity** — what happens if a sense line opens or shorts; does the protection fail safe? | ☐ |
 
 ---
 
@@ -129,11 +156,19 @@ Nothing numeric can be finalized until **OQ-01** is answered. The dependency cha
 OQ-01 (phase current)
   → A1/A2 (losses) → A6 → A7 (thermal) → FET + package choice
   → D1 (ripple current) → D3 (electrolytic choice)
-  → E1 (sense range) → TMR sensor choice
-  → A9/I5 (copper + connectors)
+  → D2 (bulk capacitance) → D6 (inrush energy) → D10 (Q7 SOA) → Q7 choice
+  → D9 (Q7 conduction loss) → back into A6
+  → E1 (sense range) → TMR sensor choice → J1/J2 (OCP)
+  → A9/I5/D13 (copper, connectors, fuse)
 B2 (gate resistors) ↔ A2/A4 (switching loss) ↔ F1 (EMI filter) — a three-way trade, iterate
 C2 (gate drive current) → C1 → C3 (buck sizing)
+A8 (overshoot) → J3 (OVP window) ← G3 (chopper thresholds)
 ```
+
+Two loops to watch: **D9 feeds back into A6**, so the total loss budget is not closed until Q7
+is chosen; and **J3 is squeezed from both sides** by the chopper threshold below and the device
+limit minus overshoot above — if that window closes, either the FET voltage class or the
+gate-resistor choice (B2) has to move.
 
 The gate-resistor / switching-loss / EMI trade (B2 ↔ A2/A4 ↔ F1) is genuinely iterative: it
 cannot be solved in one pass and should be run as a small parameter sweep in Python once FET
