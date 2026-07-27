@@ -101,11 +101,12 @@ def mcu_ldo_loss():
     return (v_in - v_out) * i_out
 
 
-def q7_conduction_loss():
-    """D9, from input_stage_losses.py - at P_MAX=500W, nominal 48V bus."""
+def efuse_conduction_loss():
+    """D9, from input_stage_losses.py - XDP720 eFuse (D-33, supersedes discrete
+    Q7), at P_MAX=500W, nominal 48V bus."""
     p_max, v_bus_nom = 500.0, 48.0
     i_bus = p_max / v_bus_nom
-    rds_on_25c_typ = 2.2e-3
+    rds_on_25c_typ = 3.0e-3
     mult_125 = 1.85  # approximate, borrowed shape - see input_stage_losses.py
     return i_bus ** 2 * rds_on_25c_typ * mult_125
 
@@ -127,7 +128,7 @@ def report():
     ind = inductor_dcr_total()
     dclink = dc_link_cap_total()
     mcu_ldo = mcu_ldo_loss()
-    q7 = q7_conduction_loss()
+    q7 = efuse_conduction_loss()
     aux_buck = aux_buck_loss()
 
     fet_total = fet_cond + fet_sw + gd["fet_int"]
@@ -147,7 +148,7 @@ def report():
     print(f"{'Output filter inductors (x' + str(N_LEGS) + ')':<42} {'DCR (F2)':<24} {ind:>8.2f} W")
     print(f"{'DC-link bulk capacitors (x2)':<42} {'ESR (D1/D3)':<24} {dclink:>8.2f} W")
     print(f"{'MCU LDO (12V->3V3)':<42} {'Dissipation (C4)':<24} {mcu_ldo:>8.2f} W")
-    print(f"{'Q7 input disconnect FET':<42} {'Conduction @500W (D9)':<24} {q7:>8.2f} W")
+    print(f"{'Input eFuse (XDP720, D-33)':<42} {'Conduction @500W (D9)':<24} {q7:>8.2f} W")
     print(f"{'Aux 48V->12V buck':<42} {'Conversion loss (C3)':<24} {aux_buck:>8.2f} W")
 
     computed_total = fet_total + gd["driver"] + gd["rg"] + ind + dclink + mcu_ldo + q7 + aux_buck
@@ -164,7 +165,7 @@ def report():
     print("  - Current sensor (TLI5572) supply current - expected small (mA-level)")
     print("  - Housekeeping/comms/LED loads on +12V and +3V3 - C1 still incomplete, so")
     print("    the aux buck loss above is itself a floor (its input load will grow)")
-    print("  - Q7's own RDS(on)-vs-Tj curve was not pulled (unlike the phase FETs) - a")
+    print("  - eFuse's own RDS(on)-vs-Tj curve was not pulled (unlike the phase FETs) - a")
     print("    borrowed multiplier shape was used, rougher than A1's number")
     print("  - Fuse, TVS, protection comparators - expected negligible, not computed")
     print()

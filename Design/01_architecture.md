@@ -129,40 +129,50 @@ requirement expressed in the schematic, and it must be annotated as such.
 ### 4.2 `power_input`
 
 Chain, in order (D-08): connector J101 → SMD fuse → TVS clamp → `VBUS_RAW` → **aux-supply tap
-(ahead of the disconnect)** → Q7 **high-side** FET + charge pump → `VBUS` → DC-link bulk
-electrolytics + ceramics → legs.
+(ahead of the disconnect)** → **U_EFUSE (XDP720, D-33)** → `VBUS` → DC-link bulk electrolytics +
+ceramics → legs.
+
+**Superseded (D-33):** the discrete Q7 high-side FET + charge pump described below is replaced
+by a single integrated part, the Infineon XDP720 digital eFuse — resolving OQ-16 in favor of the
+controller route. It integrates the disconnect FET (~3 mΩ typ RDS(on)), its own gate driver,
+inrush/SOA control, and a full input/output UV/OV/OC/thermal protection stack, with PMBus
+telemetry. The **high-side placement rationale below (D-09) still applies** — the eFuse's
+internal FET is high-side by construction (VIN→VOUT), keeping the same continuous-`PGND`
+argument.
 
 | Pin | Dir | Type | Purpose |
 |---|---|---|---|
-| `VBUS_RAW` | out | power | Fused, clamped, **unswitched** rail — feeds the aux supply |
-| `VBUS` | out | power | Switched DC link behind Q7 — bulk bank and all four legs |
+| `VBUS_RAW` | out | power | Fused, clamped, **unswitched** rail — feeds the aux supply and U_EFUSE's `VIN`/`VDD_VIN` |
+| `VBUS` | out | power | Switched DC link from U_EFUSE's `VOUT` — bulk bank and all four legs |
 | `PGND` | out | power | Power ground, continuous across the whole board |
-| `VBUS_SENSE` | out | analog | Divided bus voltage → housekeeping (OVP, bus UVLO, ADC) |
-| `VBUS_RAW_SENSE` | out | analog | *(optional)* Input-side voltage — the pair straddling Q7 gives its drop, hence precharge-complete and a health check |
-| `PWR_EN` | in | digital | Q7 enable: inrush ramp on, hard off on fault. Driven by the housekeeping hardware latch, *not* directly by the MCU |
-| `PWR_STAT` | out | digital | Disconnect state / precharge-complete indication |
-| `IDC_SENSE` | out | analog | *(optional, OQ-10)* Total DC-link current, sensed at Q7 |
+| `VBUS_SENSE` | out | analog | Divided bus voltage → housekeeping (OVP, bus UVLO, ADC) — **now likely redundant in part with U_EFUSE's own OVIN/OV** (OQ-30) |
+| `EFUSE_SDA`, `EFUSE_SCL` | bidir | digital | PMBus to U_EFUSE — telemetry (V/I/P/E) and fault/threshold configuration. **Needs its own MCU SCB channel**, separate from the Amass connector's CAN/UART/I²C option (OQ-31) |
+| `EFUSE_EN_UV` | in | digital/analog | Enable + primary undervoltage threshold set (resistor divider) |
+| `EFUSE_OV` | in | analog | Input overvoltage threshold set (resistor divider) |
+| `EFUSE_FS` | in | digital | Fail-safe pin, turn-on safety (pull-down per datasheet if unused) |
+| `EFUSE_GPO0/1/2` | out | digital | FAULT/WARN/UV_THN status outputs — candidates to feed the board's `nFAULT`/`FAULT_LATCH` bus directly |
+| `EFUSE_PWRGD` | out | digital | Power-good — disconnect state / precharge-complete, supersedes the earlier `PWR_STAT` concept |
+| `EFUSE_IMON` | out | analog | Analog current monitor — supersedes the earlier optional `IDC_SENSE` concept for OQ-10 |
+| `EFUSE_ADDR` | in | digital | Device address strap (for parallel/multi-eFuse configs — not needed at 1 device, tie per datasheet default) |
 
-**Why high-side (D-09).** A low-side disconnect was considered first and rejected on **signal
-integrity**: putting the FET in the return path makes the power-stage ground a switched node, so
-every signal crossing into the power stage — `PWM_*`, `EN`, `nFAULT`, `ISENSE_*` — acquires a
-reference-domain problem, and the drivers' `COM` floats whenever the disconnect opens. High-side
-keeps **one continuous `PGND`** across the board and confines the switching to the positive rail,
-where the split is between two well-defined DC potentials.
+**Why high-side (D-09), unchanged by D-33.** A low-side disconnect was considered first and
+rejected on **signal integrity**: putting the FET in the return path makes the power-stage
+ground a switched node, so every signal crossing into the power stage — `PWM_*`, `EN`, `nFAULT`,
+`ISENSE_*` — acquires a reference-domain problem, and the drivers' `COM` floats whenever the
+disconnect opens. High-side keeps **one continuous `PGND`** across the board.
 
-What that costs, and what it changes in the schematic:
+What that still costs with the eFuse:
 
-- **Q7's gate must sit above `VBUS_RAW` continuously**, at 100 % duty. A bootstrap cannot do this
-  — it needs a charge pump, or a hot-swap / ideal-diode controller with one built in (OQ-16).
-  This is the single new part the choice adds.
-- `VBUS_RAW` and `VBUS` are **separate nets**. `VBUS_RAW` feeds only the aux supply and the
-  input-side sense; `VBUS` feeds only the bulk bank and the legs. Nothing else bridges them.
-- Q7's body diode points from `VBUS_RAW` to `VBUS` (forward), so **it cannot block reverse
-  polarity** — that needs back-to-back FETs (OQ-11), at double the conduction loss.
-- Q7 carries the **full DC-link current**: its RDS(on) adds directly to the loss budget (D9), and
-  the gate-ramp turn-on is a linear-region SOA event (D10).
-- Emergency-off now means pulling a gate that is referenced to a rail, not to ground — the
-  turn-off path must be fast and must work with the charge pump collapsed.
+- `VBUS_RAW` and `VBUS` are **separate nets** — `VBUS_RAW` feeds only the aux supply and
+  U_EFUSE's own supply pins; `VBUS` feeds only the bulk bank and the legs.
+- U_EFUSE carries the **full DC-link current** (up to its own 20 A rating — see D-33's margin
+  flag against our worst-case 20.83 A): RDS(on) adds directly to the loss budget (D9).
+- Reverse polarity: not yet confirmed whether the eFuse's internal FET orientation blocks it —
+  check the datasheet's body-diode/reverse-current behavior before assuming OQ-11 is resolved.
+- Inrush and emergency-off are now **digital, PMBus-configured functions** of the eFuse (start-up
+  current limiting, `EN_UV` hard disable) rather than an analog gate-ramp circuit — D10/D11/D12's
+  original analog-design concerns are largely superseded, replaced by OQ-32 (getting the
+  programmed thresholds right).
 
 ### 4.3 `aux_supply`
 
@@ -182,13 +192,13 @@ if the drop matters, the sensor's ratiometric reference must track it (see calcs
 
 | Pin | Dir | Type | Purpose |
 |---|---|---|---|
-| `VBUS_RAW`, `PGND` | in | power | Input to the 48 V → 12 V stage, tapped **ahead of Q7** (D-11) |
+| `VBUS_RAW`, `PGND` | in | power | Input to the 48 V → 12 V stage, tapped **ahead of U_EFUSE** (D-11) |
 | `+12V` | out | power | Gate-drive rail (`VDrv`) |
 | `+3V3` | out | power | Digital rail, from the 12 V rail |
 | `+3V3A` | out | power | LC-filtered analog rail, from `+3V3` |
 | `GND`, `AGND` | out | power | Signal and analog grounds |
-| `VDRV_SENSE` | out | analog | Divided +12 V rail → housekeeping (D-13: ADC channel + comparator) |
-| `AUX_PG` | out | digital | Power-good; gates MCU reset release and the `PWR_EN` latch |
+| `VDRV_SENSE` | out | analog | Divided +12 V rail → housekeeping (D-13: ADC channel + comparator, UVLO **and OVP ≤14 V**) |
+| `AUX_PG` | out | digital | Power-good; gates MCU reset release and U_EFUSE's `EN_UV` enable |
 
 ### 4.4 `mcu` — [PSOC Control C3 M5, 48-pin LQFP](Datasheets/Infineon_PSOC_Control_C3_M5_datasheet.pdf) pin budget
 
@@ -241,7 +251,7 @@ Phase 4.
 | Pin | Dir | Type | Purpose |
 |---|---|---|---|
 | `+3V3`, `GND` | in | power | Supplies |
-| `CAN_H`, `CAN_L` | bidir | analog/diff | To an on-board CAN transceiver (DNP unless this protocol is populated) — shares MCU pins with UART, see flag above |
+| `CAN_H`, `CAN_L` | bidir | analog/diff | To the [TLE9371VLE](Datasheets/TLE9371VLE.pdf) CAN FD transceiver (D-32, DNP unless CAN is the populated protocol) — no galvanic isolation, per user's choice. Shares MCU pins with UART, see flag above |
 | `UART_TX`, `UART_RX` | bidir | digital | Direct to MCU (DNP unless populated) — shares MCU pins with CAN |
 | `I2C_SCL`, `I2C_SDA` | bidir | digital | Direct to MCU, with pull-ups (DNP unless populated) — **different MCU pins than CAN/UART**, see flag above |
 | `USB_DP`, `USB_DM` | bidir | digital | Pass-through to the USB-C connector footprint — **not connected to the M5 MCU** (no USB peripheral); provisioned for a future MCU swap only |
@@ -276,6 +286,7 @@ Protection sources feeding the latch:
 | OCP — per phase | `nFAULT` from each leg (driver + comparator) | fast, per-cycle and latched |
 | OCP — DC link | `IDC_SENSE` | latched *(optional)* |
 | OVP — bus | `VBUS_SENSE` | latched; brake chopper acts first (see calc I8) |
+| OVP — gate drive | `VDRV_SENSE` | latched; severe-case-only ceiling, trip ≤14 V (D-13, J3b) |
 | UVLO — bus | `VBUS_SENSE` | inhibit, with hysteresis |
 | UVLO — gate drive | `VDRV_SENSE` | inhibit; **also** relies on driver-internal UVLO as a second layer |
 | UVLO — logic | `+3V3` (MCU BOR/POR) | inhibit |

@@ -102,11 +102,11 @@ Consolidated board-level loss breakdown at 10 A RMS, everything computed so far:
 | Output filter inductors (×4) | DCR (F2) | 2.12 W |
 | DC-link bulk capacitors (×2) | ESR (D1/D3) | 0.62 W |
 | MCU LDO | Dissipation (C4) | 0.26 W |
-| Q7 input disconnect FET | Conduction @500 W (D9) | 0.44 W |
+| Input eFuse (XDP720, D-33) | Conduction @500 W (D9) | 0.60 W |
 | Aux 48 V→12 V buck | Conversion loss, 80% eff. (C3) | 0.23 W |
-| **Total, computed contributors** | | **10.74 W** |
+| **Total, computed contributors** | | **10.90 W** |
 
-At the D-30 power target, 10.74 W of *known* loss against 500 W input is a ~97.9% efficiency
+At the D-30 power target, 10.90 W of *known* loss against 500 W input is a ~97.8% efficiency
 floor — real efficiency will be a little lower once the remaining items below land.
 
 **Not yet computed** — still a floor, not a complete A6: A3/A4 (need a dead-time value, B3
@@ -241,26 +241,29 @@ sizing (inductor, caps, feedback network) hasn't started; this result is loss-on
 | D13 | **SMD fuse selection** — I²t coordination so the fuse clears *after* the semiconductor protections have had their chance but *before* anything catches fire; rating vs. A-01, breaking capacity vs. source (OQ-07, OQ-14) | ☐ |
 | D14 | **Protection coordination on the input** — the order in which fuse, TVS, OCP and Q7 respond, on one timeline | ☐ |
 
-### D9 result — [Calculations/input_stage_losses.py](Calculations/input_stage_losses.py)
+### D9 result (updated for D-33) — [Calculations/input_stage_losses.py](Calculations/input_stage_losses.py)
 
 Unlocked by **D-30 (500 W max drive power)** — the DC-link input current is a different quantity
 from per-phase current, and needed a power ceiling to compute:
 
 $$I_{bus} = \frac{P_{max}}{V_{bus}} = \frac{500}{48} = 10.42\text{ A (nominal)}, \quad \frac{500}{24} = 20.83\text{ A (minimum bus, A-04)}$$
 
-Q7 (ISC025N08NM5LF2) RDS(on) temperature scaling **borrows an approximate multiplier shape**
-(~1.85× at 125 °C) from this session's other OptiMOS parts — this FET's own Diagram
-(RDS(on)-vs-Tj) wasn't pulled, so this is rougher than A1's number.
+**Superseded:** the discrete Q7 FET (ISC025N08NM5LF2) is replaced by the **XDP720 digital eFuse
+(D-33)** — RDS(on) 3.0 mΩ typ / 3.7 mΩ max, still using a **borrowed approximate multiplier
+shape** (~1.85× at 125 °C) since this preliminary datasheet doesn't give its own RDS(on)-vs-Tj
+curve either.
 
 | | Nominal (10.42 A) | Min-bus stress case (20.83 A) |
 |---|---|---|
-| P_Q7, typ | **0.44 W** | 1.77 W (4× higher) |
-| P_Q7, max-spec | 0.51 W | — |
+| P_eFuse, typ | **0.60 W** | 2.41 W (4× higher) |
+| P_eFuse, max-spec | 0.74 W | — |
 
-**Input connector check, finally resolved:** 10.42 A vs. the XT30(2+2)'s 15 A rating clears with
-31% headroom. **But 20.83 A (500 W at the 24 V minimum bus) exceeds the 15 A rating by 39%** —
-whether that combination is a real sustained operating case or just A-04's original
-bootstrap/UVLO reference point is now the open question (OQ-29), not the connector rating.
+**New finding: the eFuse's own 20 A continuous rating is nearly consumed by the same stress
+case.** 10.42 A nominal → 48% headroom, comfortable. **20.83 A at the min-bus stress case
+exceeds the eFuse's own 20 A rating by 4%** — on top of already exceeding the input connector's
+15 A rating by 39%. Both findings point to the same question: **OQ-29** — is sustained 500 W at
+24 V a real design case? If not, both the eFuse and the connector have real margin at the
+10.42 A nominal-bus figure; if so, both need reconsidering.
 
 ### D1/D3 result (updated for D-20) — [Calculations/dc_link.py](Calculations/dc_link.py), [Calculations/input_capacitors.py](Calculations/input_capacitors.py)
 
@@ -414,6 +417,7 @@ timeline, and treat that as the deliverable.
 | J1 | **OCP thresholds**, two tiers: cycle-by-cycle limit above the A-02 peak, hard trip above that, both below the FET's pulsed limit and the TMR sensor's saturation | ☐ |
 | J2 | **OCP response time** — sensor bandwidth + comparator + driver propagation + FET turn-off, against the di/dt of a shorted phase. This is the number that decides whether the OCP is real | ☐ |
 | J3 | **OVP threshold** — must sit above the brake-chopper turn-on (G3) and below the 60 V device limit, with room for switching overshoot (A8). Three levels to fit in a narrow window | ☐ |
+| J3b | **VDrv OVP threshold** (D-13) — user-directed: trip at ≤14 V, severe cases only (not a regulation loop). Check against the 2EDL8024G3C's recommended max VDD (17 V) and absolute max (20 V) for margin, and against the buck's own normal output tolerance so it doesn't nuisance-trip | ☐ |
 | J4 | **Bus UVLO** thresholds and hysteresis vs. A-04 and vs. the bus sag under a load step (D2) — must not chatter during normal acceleration | ☐ |
 | J5 | **+12 V (VDrv) UVLO** (D-13) — board-level comparator threshold set *above* the gate drivers' internal UVLO so we trip first and know why; divider ratio and ADC scaling for the same node | ☐ |
 | J6 | **OTP thresholds** — warn/derate and trip, referred back to the *junction* temperature from A7 given the NTC's placement and thermal lag | ☐ |

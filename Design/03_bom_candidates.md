@@ -8,7 +8,40 @@ Datasheets are stored alongside this file in [`Datasheets/`](Datasheets/).
 
 ---
 
-## Q7 — input disconnect FET (D-09)
+## Input disconnect / eFuse (D-09, D-33) — LOCKED IN
+
+**[Infineon XDP720](https://www.infineon.com/assets/row/public/documents/30/49/infineon-xdp720-001-datasheet-en.pdf)**
+— 20 A Digital eFuse — [datasheet](Datasheets/XDP720.pdf) — **supersedes the discrete Q7
+FET + charge-pump approach** (ISC025N08NM5LF2, preserved below for history)
+
+| Parameter | Value |
+|---|---|
+| VIN / VDD_VIN range | 7–80 V |
+| Max continuous output current | 20 A |
+| R_DS(on), typ / max | 3 / 3.7 mΩ |
+| Quiescent current (VDD_VIN, FET on, telemetry on) | 7.4–9.5 mA |
+| Programmable protections | Input UV/OV (primary + secondary), on-chip OVIN (up to 85 V), output UV, OC + severe OC, thermal |
+| Fault response | Auto-retry or latch-off (programmable) |
+| Telemetry | V/I/P/E via PMBus, 12-bit ADCs, ±0.5–3% accuracy |
+| Interface | PMBus v1.3, up to 1 MHz |
+| Package | PG-LIQFN-23, 6×5 mm |
+
+One IC replaces the discrete FET, its gate-drive/charge-pump circuit, the analog inrush-ramp
+approach, and a meaningful chunk of the board-level OCP/OVP/UVLO/OTP logic that would otherwise
+live in `housekeeping` — a genuine architecture simplification (D-33), not just a part swap.
+
+**Flag: this part's own 20 A continuous rating is only barely above our worst-case 20.83 A**
+(500 W at the 24 V minimum bus, D-30) — comfortable at the nominal-bus 10.42 A (52% of rating),
+tight at the stress case. Same open question as the connector: OQ-29.
+
+**Also open:** reverse-polarity blocking behavior of the internal FET isn't confirmed from the
+pages reviewed (OQ-11 revisited); which board-level protections in the requirements table are
+now redundant vs. still needed as a second layer (OQ-30); PMBus needs its own MCU SCB channel
+(OQ-31); and the default OC/UV/OV thresholds (44 A OC default, for instance) need reprogramming
+to match our actual currents (OQ-32).
+
+<details>
+<summary>Superseded: discrete Q7 approach (ISC025N08NM5LF2 + charge pump)</summary>
 
 **[Infineon ISC025N08NM5LF2](https://www.infineon.com/part/ISC025N08NM5LF2)** — OptiMOS™ 5
 Linear FET 2 — [datasheet](Datasheets/ISC025N08NM5LF2.pdf)
@@ -18,19 +51,14 @@ Linear FET 2 — [datasheet](Datasheets/ISC025N08NM5LF2.pdf)
 | V_DS | 80 V |
 | R_DS(on), max | 2.55 mΩ |
 | I_D (continuous) | 198 A |
-| I(V_DS=40 V, t_p=10 ms) | 6.5 A — **this is the SOA-relevant rating for the inrush ramp, not I_D** |
+| I(V_DS=40 V, t_p=10 ms) | 6.5 A — this was the SOA-relevant rating for the inrush ramp, not I_D |
 | Package | PG-TDSON-8 FL |
 
-Purpose-built for exactly this job — "hot-swap, e-fuse" is the datasheet's own headline
-application. The linear-FET family is explicitly SOA-optimized (as opposed to a normal switching
-FET, which is not characterized for sustained linear-region operation), which matters directly
-for D10 (Q7 inrush SOA).
+Was purpose-built for this job ("hot-swap, e-fuse" is the datasheet's own headline application)
+and SOA-optimized for sustained linear-region operation — the XDP720 does the same job with an
+integrated, digitally-controlled approach instead, per D-33.
 
-**Flag for Phase 2 (D9/D10/A8):** 80 V rating against a 60 V max bus is only ~20 V of margin.
-Since Q7 sits ahead of the bulk bank rather than switching at 100 kHz, it doesn't see the
-switching-node overshoot that A8 worries about for the half-bridge FETs — its overvoltage
-exposure is closer to line transients (D8, TVS clamp level) than switching ringing. Still,
-confirm the TVS clamp voltage leaves headroom under 80 V once D8 is computed.
+</details>
 
 ## Half-bridge switching FETs (all 4 legs) — LOCKED IN
 
@@ -290,13 +318,29 @@ nuance found: CAN and UART share one MCU pin pair (P5.2/P5.3), but I²C needs a 
 (P5.0/P5.1) — affects how flexible the Amass connector's 3-protocol option (D-22) really is in
 hardware; not yet resolved.
 
+## CAN transceiver (D-32, populated only if CAN is the chosen Amass aux-pin protocol)
+
+**[Infineon TLE9371VLE](https://www.infineon.com/cms/en/product/transceivers/automotive-transceivers/can-transceivers/tle9371vle/)**
+— CAN FD signal improvement transceiver — [datasheet](Datasheets/TLE9371VLE.pdf)
+
+| Parameter | Value |
+|---|---|
+| Standards | ISO 11898-2:2024, SAE J2284-4/-5 |
+| Data rate | Up to 8 Mbit/s (CAN FD) |
+| Isolation | **None** — direct transceiver between MCU CAN FD peripheral and bus, per user's choice (D-32) |
+| ESD | ±8 kV HBM |
+| Protections | Overtemperature, bus short-circuit (to GND/battery/VCC/VIO), TxD timeout |
+| Standby | Low quiescent current, wake-on-bus-activity |
+| Package | PG-TSON-8 |
+
+Straightforward, well-specified part for the job — no open flags beyond the general "no
+isolation" design choice already captured in D-32 (acceptable per the user; would need revisiting
+if the CAN bus in the field has a different ground reference than this board).
+
 ## Not yet selected
 
 Everything else the architecture and calc list call for is still open: TVS diode, SMD fuse,
 buck converter IC (48 V → 12 V), the 12 V → 3V3 regulator, ceramic decoupling, gate resistors,
 bootstrap diodes/capacitors, the output-filter capacitor, NTC(s), the PSOC™ Control C3 M5's
-exact orderable part number, the Q7 gate-drive method (charge pump IC vs. hot-swap controller —
-OQ-16), the USB-C connector footprint (D-23, provisioned but DNP — no USB on the M5), CAN
-transceiver (populated only if that protocol is chosen for the Amass aux pins — D-22), and ESD
-protection at both the Amass aux pins and the USB-C
-connector.
+exact orderable part number, the USB-C connector footprint (D-23, provisioned but DNP — no USB
+on the M5), and ESD protection at both the Amass aux pins and the USB-C connector.
