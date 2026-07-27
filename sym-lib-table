@@ -1,0 +1,5 @@
+(sym_lib_table
+  (version 7)
+
+  (lib (name "PowerDrive") (type "KiCad") (uri "C:\Users\Martin\Desktop\ServoMotorDrive\PowerDrive\Library\PowerDrive.kicad_sym") (options "") (descr ""))
+)
