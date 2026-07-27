@@ -1,0 +1,6 @@
+# KiCad lock files and editor-local history
+*.lck
+.history/
+
+# KiCad's own timestamped backup zips (redundant with git history)
+*-backups/
