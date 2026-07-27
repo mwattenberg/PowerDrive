@@ -148,9 +148,9 @@ force that reconsideration.
 
 | # | Calculation | Why | Status |
 |---|---|---|---|
-| D1 | **DC-link RMS ripple current** from the modulation scheme and phase current — this, not capacitance, is what selects electrolytics | ☐ |
+| D1 | **DC-link RMS ripple current** from the modulation scheme and phase current — this, not capacitance, is what selects electrolytics | ☑ |
 | D2 | **Bulk capacitance** for bus sag during load steps and for regen energy absorption | ☐ |
-| D3 | **Electrolytic selection**: ESR, ripple-current rating at 100 kHz and at temperature, self-heating, **lifetime at the operating temperature** | ☐ |
+| D3 | **Electrolytic selection**: ESR, ripple-current rating at 100 kHz and at temperature, self-heating, **lifetime at the operating temperature** | ◐ (ESR-loss check done; real part selection still open) |
 | D4 | **Ceramic decoupling split**: per-leg local ceramics vs. central bulk; commutation-loop inductance target | ☐ |
 | D5 | **LC resonance with the supply cable inductance** and whether a damping network is required (a very common 48 V-drive oscillation) | ☐ |
 | D6 | **Inrush energy** — ½·C·V² into the bulk bank at hot-plug and at each Q7 turn-on, and the peak current if Q7 switched instantly | ☐ |
@@ -162,6 +162,43 @@ force that reconsideration.
 | D12 | **Q7 off-state** — V_DS when open (up to 60 V), body-diode orientation, and what `VBUS` decays to; also the charge pump's start-up behaviour before the gate is up | ☐ |
 | D13 | **SMD fuse selection** — I²t coordination so the fuse clears *after* the semiconductor protections have had their chance but *before* anything catches fire; rating vs. A-01, breaking capacity vs. source (OQ-07, OQ-14) | ☐ |
 | D14 | **Protection coordination on the input** — the order in which fuse, TVS, OCP and Q7 respond, on one timeline | ☐ |
+
+### D1/D3 result — [Calculations/dc_link.py](Calculations/dc_link.py)
+
+Source: [Kolar & Round, "Analytical calculation of the RMS current stress on the DC-link
+capacitor of voltage-PWM converter systems," IEE Proc. 2006](Datasheets/Kolar_DClink_RMS_current_2006.pdf),
+eq. (32) — the paper's own recommended worst-case dimensioning basis for a 3-phase inverter
+driving a PM AC machine (BLDC/PMSM) at near-unity power factor:
+
+$$I_{C,rms,1} \simeq \frac{I_{N,rms}}{\sqrt2}$$
+
+This is a **combined** figure for the whole 3-phase bridge (legs A–C sharing one DC-link current
+waveform, per the paper's derivation) — not a per-leg number, and numerically coincidental with
+(not the same quantity as) the per-switch RMS current in the A1 result. At A-01 = 20 A RMS:
+
+$$I_{C,rms,1} = 20/\sqrt2 = 14.14\text{ A RMS}$$
+
+**Scope, explicitly not covered by this figure:** leg D in brake-chopper mode (non-sinusoidal,
+needs its own derivation under calc group G), 4-phase stepper mode (different pulse geometry
+than the 3-phase case the paper analyses), and any input-rectifier-side ripple (not applicable —
+PowerDrive has no AC-mains rectifier stage, `VBUS_RAW` is assumed a clean DC source).
+
+**Sharing across 2 caps, 100 mΩ ESR each (as proposed):**
+
+| | Value |
+|---|---|
+| Ripple current per cap (equal split) | 7.07 A RMS |
+| **Self-heating per cap** | **5.0 W** |
+| Bank total | 10.0 W |
+
+**Flag — this likely does not clear "don't over-provision."** 5 W of self-heating in a single
+electrolytic is substantial; typical small/medium 105 °C snap-in or radial parts are usually
+rated for well under 7 A RMS ripple before hitting their thermal limit. 100 mΩ ESR alone doesn't
+establish that 2 caps is enough — a real candidate part's datasheet ripple-current rating (at
+~100 kHz, at actual case/ambient temperature) has to clear 7.07 A/cap, which is a large-format
+part. Sensitivity at the same 100 mΩ/cap ESR: **≥5 caps** to hold ≤1 W/cap, **≥4** for ≤2 W/cap,
+**≥3** for ≤3 W/cap. Carrying **4–5 caps** forward as the working assumption until Phase 3 picks
+a real part and this is re-run against its actual rating; 2 is very likely optimistic.
 
 ## E. Current sensing (TMR, D-04)
 
