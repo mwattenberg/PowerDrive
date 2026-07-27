@@ -60,6 +60,36 @@ slow down turn-off, snubbing needs adding, or a 100 V-class part is needed inste
 Q_G at 76 nC (0–10 V) feeds directly into calc A5 (gate-drive loss) and B1 (driver current
 requirement) — 8 FETs (2 per leg × 4 legs) at 100 kHz.
 
+### Footprint alternative under consideration: Infineon IQE036N08NM6SC
+
+**[IQE036N08NM6SC](https://www.infineon.com/assets/row/public/documents/24/49/infineon-iqe036n08nm6sc-datasheet-en.pdf)**
+— OptiMOS™ 6, 80 V, dual-side-cooled **PG-WHSON-8 (3×3 mm)** —
+[datasheet](Datasheets/IQE036N08NM6SC.pdf)
+
+| Parameter | ISC016N08NM8SC (current) | IQE036N08NM6SC (candidate) |
+|---|---|---|
+| Package footprint | 5×6 mm (PG-WSON-8) | **3.3×3.3 mm (PG-WHSON-8)** — ~30% of the area |
+| R_DS(on), max | 1.64 mΩ | 3.6 mΩ (**~2.2× higher**) |
+| Q_G (0–10 V) | 76 nC | 30 nC (lower — helps A5/B1) |
+| Q_oss | 147 nC | 57 nC |
+| Q_rr (100 A/µs) | 162 nC | 30 nC |
+| I_D | 269 A | 118 A (still far above our A-01/A-02) |
+
+**Board area (calc: [Calculations/board_area_budget.py](Calculations/board_area_budget.py)):**
+switching to this part saves ~153 mm² across 8 FETs — real, but the output-filter inductors
+(576 mm² across 4, ~45% of the usable NEMA17 area on their own) remain the dominant constraint
+either way. Raw-footprint headroom against the strict 42.3 mm NEMA17 board: **94 mm² with the
+current FET, 247 mm² with this candidate** — both "fit" on paper, but this is footprint only (no
+courtyards/routing channels/creepage), so treat the 94 mm² case as effectively too tight for a
+real layout.
+
+**Conduction-loss trade-off, rough estimate** (borrowing the current part's R_DS(on)-vs-Tj
+*shape* from calc A1, since this part's own curve hasn't been pulled — a real re-run is needed if
+this part is chosen): at 125 °C, ~2.2× the RDS(on) gives roughly **2.4 W board conduction loss
+at max-spec vs. 1.2 W today** — still small in absolute terms (confirms your own read that FETs
+aren't the bottleneck), a reasonable trade for a ~3× smaller footprint. **Not yet a final
+decision** — re-run A1 with this part's real datasheet curve before locking it in.
+
 ## Gate driver (all 4 legs)
 
 **[Infineon 2EDL8024G3C](https://www.infineon.com/part/2EDL8024G3C)** — EiceDRIVER™ 2EDL8x2x
@@ -254,12 +284,37 @@ but not planned for use here — note as DNP in the schematic rather than leavin
 
 ---
 
+## MCU
+
+**PSOC™ Control C3 M5, 48-pin package (E-LQFP-48 or VQFN-48)** —
+[datasheet](Datasheets/Infineon_PSOC_Control_C3_M5_datasheet.pdf) — exact orderable part number
+(P5xD vs. M5xD variant, package suffix) not yet chosen.
+
+| Parameter | Value (48-pin package) |
+|---|---|
+| Core | Arm Cortex-M33, up to 180 MHz, FPU + DSP |
+| GPIO / dedicated analog | 29 / 10 (39 total usable pins) |
+| PWM | 16×16-bit + 4×32-bit TCPWM, up to 80 ps HRPWM resolution |
+| ADC | 12-bit, 12 Msps SAR, up to 16 channels idle-sampled |
+| Comparators | 5×, <10 ns, built-in 10-bit DAC (HPPASS) — candidate for the OQ-10 fast OCP path |
+| Comms | Up to 2× CAN FD, up to 6× SCB (I²C/UART/SPI) |
+| USB | **None** — corrects an earlier assumption; see D-23 |
+
+**Pin budget check (the reason for this whole exercise): fits comfortably.** 21 GPIO + 8 analog
+= 29 of the 39 usable pins, 8 GPIO / 2 analog spare — see the full breakdown in
+[01_architecture.md](01_architecture.md) §4.4. **48-pin is sufficient; no need for 64- or 80-pin**,
+confirmed against real alternate-function data rather than a rough guess. One real routing
+nuance found: CAN and UART share one MCU pin pair (P5.2/P5.3), but I²C needs a different pair
+(P5.0/P5.1) — affects how flexible the Amass connector's 3-protocol option (D-22) really is in
+hardware; not yet resolved.
+
 ## Not yet selected
 
 Everything else the architecture and calc list call for is still open: TVS diode, SMD fuse,
 buck converter IC (48 V → 12 V), the 12 V → 3V3 regulator, ceramic decoupling, gate resistors,
 bootstrap diodes/capacitors, the output-filter capacitor, NTC(s), the PSOC™ Control C3 M5's
 exact orderable part number, the Q7 gate-drive method (charge pump IC vs. hot-swap controller —
-OQ-16), the USB-C connector (D-23), CAN transceiver (populated only if that protocol is chosen
-for the Amass aux pins — D-22), and ESD protection at both the Amass aux pins and the USB-C
+OQ-16), the USB-C connector footprint (D-23, provisioned but DNP — no USB on the M5), CAN
+transceiver (populated only if that protocol is chosen for the Amass aux pins — D-22), and ESD
+protection at both the Amass aux pins and the USB-C
 connector.

@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 130" font-family="Arial, sans-serif">
+  <style>
+    .board { fill:#0b3d2e; stroke:#0a2e22; stroke-width:0.5; }
+    .flange { fill:none; stroke:#999; stroke-width:0.4; stroke-dasharray:2,1; }
+    .bore { fill:none; stroke:#cc3333; stroke-width:0.4; stroke-dasharray:1.5,1; }
+    .hole { fill:#1a1a1a; stroke:#666; stroke-width:0.2; }
+    .fet { fill:#3a6ea5; stroke:#1f3f5c; stroke-width:0.2; }
+    .ind { fill:#c98a2c; stroke:#7a5518; stroke-width:0.2; }
+    .drv { fill:#7a4fa0; stroke:#4d3266; stroke-width:0.2; }
+    .sen { fill:#2e9e6b; stroke:#1c6244; stroke-width:0.2; }
+    .cap { fill:#d4a017; stroke:#7a5c0d; stroke-width:0.2; }
+    .bulk { fill:#e0b030; stroke:#7a5c0d; stroke-width:0.2; }
+    .q7 { fill:#c0524a; stroke:#742f2a; stroke-width:0.2; }
+    .aux { fill:#8a8a8a; stroke:#4a4a4a; stroke-width:0.2; }
+    .conn { fill:#555; stroke:#222; stroke-width:0.2; }
+    .mcu { fill:#3a6ea5; stroke:#1f3f5c; stroke-width:0.2; }
+    .ang { fill:#2e9e6b; stroke:#1c6244; stroke-width:0.2; }
+    .lbl { fill:#eee; font-size:1.6px; text-anchor:middle; }
+    .lbl-dark { fill:#111; font-size:1.6px; text-anchor:middle; }
+    .title { fill:#111; font-size:4px; font-weight:bold; text-anchor:middle; }
+    .note { fill:#333; font-size:2.6px; }
+    .legend-sw { stroke-width:0.2; }
+  </style>
+
+  <rect width="220" height="130" fill="#ffffff"/>
+
+  <!-- ============ PANEL 1: TOP SIDE (power stage) ============ -->
+  <g transform="translate(42,60)">
+    <text x="0" y="-40" class="title">TOP SIDE — power stage</text>
+
+    <!-- board outline: larger than strict NEMA17 flange -->
+    <rect x="-32" y="-32" width="64" height="64" rx="4" class="board"/>
+    <!-- strict NEMA17 flange reference (42.3mm max square) -->
+    <rect x="-21.15" y="-21.15" width="42.3" height="42.3" class="flange"/>
+    <!-- motor shaft/pilot clearance bore -->
+    <circle r="12" class="bore"/>
+    <!-- 4x M3 mounting holes, NEMA17 31mm pattern -->
+    <circle cx="15.5" cy="15.5" r="1.6" class="hole"/>
+    <circle cx="-15.5" cy="15.5" r="1.6" class="hole"/>
+    <circle cx="15.5" cy="-15.5" r="1.6" class="hole"/>
+    <circle cx="-15.5" cy="-15.5" r="1.6" class="hole"/>
+
+    <!-- Leg A: top-right -->
+    <g transform="translate(19,-19)">
+      <rect x="-6" y="-6" width="12" height="12" class="ind"/>
+      <text y="0.6" class="lbl-dark">L_A</text>
+      <rect x="7" y="-8" width="5" height="6" class="fet"/>
+      <text x="9.5" y="-4.5" class="lbl">QH</text>
+      <rect x="7" y="2" width="5" height="6" class="fet"/>
+      <text x="9.5" y="5.5" class="lbl">QL</text>
+      <rect x="-9.5" y="-8" width="3" height="3" class="drv"/>
+      <rect x="-9.5" y="-3.5" width="3" height="3" class="sen"/>
+      <rect x="-9.5" y="1" width="3.2" height="2.5" class="cap"/>
+    </g>
+
+    <!-- Leg B: top-left -->
+    <g transform="translate(-19,-19) scale(-1,1)">
+      <rect x="-6" y="-6" width="12" height="12" class="ind"/>
+      <text y="0.6" class="lbl-dark" transform="scale(-1,1)">L_B</text>
+      <rect x="7" y="-8" width="5" height="6" class="fet"/>
+      <rect x="7" y="2" width="5" height="6" class="fet"/>
+      <rect x="-9.5" y="-8" width="3" height="3" class="drv"/>
+      <rect x="-9.5" y="-3.5" width="3" height="3" class="sen"/>
+      <rect x="-9.5" y="1" width="3.2" height="2.5" class="cap"/>
+    </g>
+
+    <!-- Leg C: bottom-left -->
+    <g transform="translate(-19,19) scale(-1,-1)">
+      <rect x="-6" y="-6" width="12" height="12" class="ind"/>
+      <text y="0.6" class="lbl-dark" transform="scale(-1,-1)">L_C</text>
+      <rect x="7" y="-8" width="5" height="6" class="fet"/>
+      <rect x="7" y="2" width="5" height="6" class="fet"/>
+      <rect x="-9.5" y="-8" width="3" height="3" class="drv"/>
+      <rect x="-9.5" y="-3.5" width="3" height="3" class="sen"/>
+      <rect x="-9.5" y="1" width="3.2" height="2.5" class="cap"/>
+    </g>
+
+    <!-- Leg D: bottom-right (brake chopper / 4th phase) -->
+    <g transform="translate(19,19) scale(1,-1)">
+      <rect x="-6" y="-6" width="12" height="12" class="ind"/>
+      <text y="0.6" class="lbl-dark" transform="scale(1,-1)">L_D</text>
+      <rect x="7" y="-8" width="5" height="6" class="fet"/>
+      <rect x="7" y="2" width="5" height="6" class="fet"/>
+      <rect x="-9.5" y="-8" width="3" height="3" class="drv"/>
+      <rect x="-9.5" y="-3.5" width="3" height="3" class="sen"/>
+      <rect x="-9.5" y="1" width="3.2" height="2.5" class="cap"/>
+    </g>
+
+    <!-- DC-link bulk caps, x2, near top edge between legs A/B -->
+    <circle cx="-6" cy="-27" r="5" class="bulk"/>
+    <text x="-6" y="-26.4" class="lbl-dark">C1</text>
+    <circle cx="6" cy="-27" r="5" class="bulk"/>
+    <text x="6" y="-26.4" class="lbl-dark">C2</text>
+
+    <!-- Q7 disconnect FET, near bottom edge -->
+    <rect x="-2.5" y="25" width="5" height="6" class="q7"/>
+    <text x="0" y="34.5" class="lbl-dark">Q7</text>
+
+    <!-- Aux supply block, left edge -->
+    <rect x="-31" y="-4" width="9" height="8" class="aux"/>
+    <text x="-26.5" y="9" class="lbl-dark">AUX 12→3V3</text>
+
+    <!-- Amass connector, bottom-left of board edge -->
+    <rect x="-30" y="27" width="16" height="6" class="conn"/>
+    <text x="-22" y="36" class="lbl-dark">XT30(2+2)</text>
+
+    <!-- USB-C connector, bottom-right of board edge -->
+    <rect x="18" y="27" width="9" height="6" class="conn"/>
+    <text x="22.5" y="36" class="lbl-dark">USB-C</text>
+
+    <!-- Fuse + TVS near input connector -->
+    <rect x="-30" y="18" width="6" height="3" class="aux"/>
+    <text x="-27" y="24" class="lbl-dark" font-size="1.3px">fuse</text>
+    <rect x="-22" y="18" width="4" height="3" class="aux"/>
+    <text x="-20" y="24" class="lbl-dark" font-size="1.3px">TVS</text>
+  </g>
+
+  <!-- ============ PANEL 2: BOTTOM SIDE (MCU + sensing) ============ -->
+  <g transform="translate(170,60)">
+    <text x="0" y="-40" class="title">BOTTOM SIDE — MCU + position sensing</text>
+
+    <rect x="-32" y="-32" width="64" height="64" rx="4" class="board"/>
+    <rect x="-21.15" y="-21.15" width="42.3" height="42.3" class="flange"/>
+    <circle r="12" class="bore"/>
+    <circle cx="15.5" cy="15.5" r="1.6" class="hole"/>
+    <circle cx="-15.5" cy="15.5" r="1.6" class="hole"/>
+    <circle cx="15.5" cy="-15.5" r="1.6" class="hole"/>
+    <circle cx="-15.5" cy="-15.5" r="1.6" class="hole"/>
+
+    <!-- Angle sensor: dead centre, on the shaft axis (End-of-Shaft) -->
+    <rect x="-1.5" y="-1.5" width="3" height="3" class="ang"/>
+    <text x="7" y="-3" class="lbl-dark" font-size="1.8px">TLI49012 (on shaft axis)</text>
+    <line x1="1.5" y1="-1.5" x2="6" y2="-4" stroke="#333" stroke-width="0.15"/>
+
+    <!-- MCU: offset from centre, LQFP-48 7x7mm -->
+    <rect x="-10.5" y="10" width="7" height="7" class="mcu"/>
+    <text x="-7" y="20" class="lbl-dark">PSOC</text>
+    <text x="-7" y="22" class="lbl-dark" font-size="1.3px">48-LQFP</text>
+
+    <!-- short SPI run from MCU to angle sensor -->
+    <line x1="-7" y1="10" x2="0" y2="1.5" stroke="#2e9e6b" stroke-width="0.3" stroke-dasharray="0.8,0.6"/>
+    <text x="-6" y="6" class="lbl-dark" font-size="1.3px">SPI</text>
+  </g>
+
+  <!-- ============ Legend ============ -->
+  <g transform="translate(6,118)" font-size="2.4px">
+    <rect x="0" y="-2.2" width="3" height="2" class="ind"/><text x="4" y="-0.4" class="note">Output filter inductor 12×12</text>
+    <rect x="42" y="-2.2" width="3" height="2" class="fet"/><text x="46" y="-0.4" class="note">Phase FET 5×6</text>
+    <rect x="70" y="-2.2" width="3" height="2" class="drv"/><text x="74" y="-0.4" class="note">Gate driver</text>
+    <rect x="94" y="-2.2" width="3" height="2" class="sen"/><text x="98" y="-0.4" class="note">TMR current sensor</text>
+    <rect x="124" y="-2.2" width="3" height="2" class="bulk"/><text x="128" y="-0.4" class="note">DC-link bulk cap ⌀10</text>
+    <rect x="160" y="-2.2" width="3" height="2" class="q7"/><text x="164" y="-0.4" class="note">Q7 / MCU / angle sensor</text>
+  </g>
+
+  <text x="110" y="4" class="note" text-anchor="middle" font-size="3px" font-weight="bold">
+    PowerDrive — rough NEMA17 placement estimate (not to routing precision — component footprints approximate)
+  </text>
+</svg>

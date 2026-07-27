@@ -190,38 +190,61 @@ if the drop matters, the sensor's ratiometric reference must track it (see calcs
 | `VDRV_SENSE` | out | analog | Divided +12 V rail → housekeeping (D-13: ADC channel + comparator) |
 | `AUX_PG` | out | digital | Power-good; gates MCU reset release and the `PWR_EN` latch |
 
-### 4.4 `mcu`
+### 4.4 `mcu` — [PSOC Control C3 M5, 48-pin LQFP](Datasheets/Infineon_PSOC_Control_C3_M5_datasheet.pdf) pin budget
 
-| Pin | Dir | Type | Purpose |
-|---|---|---|---|
-| `+3V3`, `+3V3A`, `GND`, `AGND` | in | power | Supplies |
-| `PWM_AH/AL … PWM_DH/DL` | out | digital | 8 PWM outputs, 4 complementary pairs |
-| `EN_GD` | out | digital | Global gate-driver enable |
-| `nFAULT` | in | digital | Aggregated fault input (also usable as a hardware PWM trip) |
-| `ISENSE_A…D` | in | analog | 4 phase-current channels |
-| `VBUS_ADC`, `VDRV_ADC`, `TEMP_ADC` | in | analog | Housekeeping analog (bus, +12 V rail, temperature) |
-| `FAULT_LATCH` | in | digital | Latched trip — also wired to a hardware PWM-trip input |
-| `FAULT_CLR` | out | digital | Latch clear |
-| `PSNS_SCLK/MOSI/MISO/nCS` | bidir | digital | SPI to the [TLI49012-E0001](Datasheets/TLI49012-E0001.pdf) angle sensor (D-24) — direct to MCU, not routed through `comms_io`; sensor and MCU are co-located on the board's bottom side (D-25) |
-| `USB_DP`, `USB_DM` | bidir | digital | Native USB (PSOC C3 M5), to the board's USB-C connector (D-23) |
-| `CAN_TX/RX`, `UART_TX/RX`, `I2C_SCL/SDA` | bidir | digital | Comms — all three available; exactly one is populated per build via the Amass connector's aux pins (D-22) |
-| `SWD/JTAG`, `nRST`, boot pins | bidir | digital | Debug/programming |
-| `LED_RUN` | out | digital | Firmware heartbeat (D-15) |
+The 48-pin LQFP has **29 GPIO + 10 dedicated analog pins (39 total)**. The budget below uses
+**21 GPIO + 8 analog = 29 pins**, leaving 8 GPIO / 2 analog spare — comfortable margin, no need
+to move to 64- or 80-pin (per real alternate-function data, not just a pin count guess).
+
+| Pin | Dir | Type | Purpose | Real MCU pin (48-LQFP) |
+|---|---|---|---|---|
+| `+3V3`, `+3V3A`, `GND`, `AGND` | in | power | Supplies | VDDD/VDDIO/VDDA/VSS pins (not GPIO) |
+| `PWM_AH/AL … PWM_DH/DL` | out | digital | 8 PWM outputs, 4 complementary pairs | any GPIO — all are PWM/TCPWM-capable |
+| `EN_GD` | out | digital | Global gate-driver enable | any GPIO |
+| `FAULT_HW` | in | digital | **Hardware** fault trip — the datasheet exposes a dedicated `cpuss.fault[0]` alternate function (P6.3) that can disable PWM outputs without CPU involvement. Consolidates the earlier separate `nFAULT`/`FAULT_LATCH` concept into one real hardware-trip pin | P6.3 (`cpuss.fault[0]`) |
+| `FAULT_CLR` | out | digital | Latch clear (software-readable/clearable, separate from the hardware trip path) | any GPIO |
+| `ISENSE_A…D` | in | analog | 4 phase-current channels | `AN_A0…AN_A3` (dedicated analog) |
+| `VBUS_ADC`, `VDRV_ADC` | in | analog | Bus and +12 V rail sense | `AN_A4`, `AN_A5` |
+| `TEMP_ADC` ×1–2 | in | analog | Temperature sense (count TBD, OQ-13) | `AN_B1`, `AN_B2` |
+| `PSNS_SCLK/MOSI/MISO/nCS` | bidir | digital | SPI to the [TLI49012-E0001](Datasheets/TLI49012-E0001.pdf) angle sensor (D-24) — direct to MCU, co-located on the bottom side (D-25) | any SCB's SPI pins, e.g. `scb4.spi` on P3.0–P3.3 |
+| `CAN_TX/RX` **or** `UART_TX/RX` | bidir | digital | Comms, exactly one populated (D-22) | **P5.2/P5.3 — these two pins carry both `can1.rx/tx` AND `scb3.uart.rx/tx` as alternate functions on the same physical pins**, so CAN and UART genuinely share one footprint |
+| `I2C_SCL/SDA` | bidir | digital | Comms, if I²C is the populated option instead (D-22) | **P5.0/P5.1 — a *different* pin pair from the CAN/UART option above.** See the flag under `comms_io`. |
+| `SWD/JTAG`, `nRST` | bidir | digital | Debug/programming | P1.2 (`swj.swclk`), P1.3 (`swj.swdio`), `XRES` (dedicated reset pin, not GPIO) |
+| `LED_RUN` | out | digital | Firmware heartbeat (D-15) | any GPIO |
+| `USB_DP`, `USB_DM` | — | — | **Not applicable to the M5** — see correction below | — |
+
+**USB correction:** the real datasheet's block diagram lists CAN FD, SCB (I²C/UART/SPI), TCPWM,
+and HPPASS as communication/control peripherals — **no USB**. D-23's USB-C connector is still
+worth placing (for a drop-in upgrade once an M6 with USB ships, per the user), but has no MCU
+pins to connect to on this build — leave `USB_DP`/`USB_DM` unrouted/DNP for now.
+
+**Bonus finding, not yet used:** the HPPASS block includes **five hardware comparators with a
+built-in 10-bit DAC and <10 ns response** — a strong candidate for the fast OCP comparator path
+that OQ-10 flagged as needed (ADC alone is too slow for cycle-by-cycle overcurrent). Worth
+revisiting when OQ-10 is picked up.
 
 ### 4.5 `comms_io`
 
 Carries the Amass connector's 2 auxiliary pins (D-22) — populated for exactly one of CAN, UART,
-or I²C per build, all sharing the same 2-signal + GND footprint — plus the board's separate
-USB-C connector (D-23), which connects the MCU's native USB directly and does not otherwise
-touch this sheet's other signals.
+or I²C per build — plus the board's separate USB-C connector (D-23, unpopulated/DNP on the M5,
+see above).
+
+⚠️ **Real pin-sharing nuance for D-22:** CAN and UART genuinely share one MCU pin pair
+(P5.2/P5.3), so those two protocols are free alternatives on the same connector traces. **I²C
+does not** — it needs a different pin pair (P5.0/P5.1) on this MCU. If all three protocols must
+remain build-time options on the *same* 2 connector pins, the board needs either a jumper/DNP-
+resistor option to route those 2 pins to whichever MCU pin pair matches the chosen protocol, or
+I²C needs to be accepted as requiring different PCB traces (and thus effectively a different
+board variant, not just a different BOM population) than CAN/UART. Not resolved — flagged for
+Phase 4.
 
 | Pin | Dir | Type | Purpose |
 |---|---|---|---|
 | `+3V3`, `GND` | in | power | Supplies |
-| `CAN_H`, `CAN_L` | bidir | analog/diff | To an on-board CAN transceiver (DNP unless this protocol is populated) |
-| `UART_TX`, `UART_RX` | bidir | digital | Direct to MCU (DNP unless populated) |
-| `I2C_SCL`, `I2C_SDA` | bidir | digital | Direct to MCU, with pull-ups (DNP unless populated) — D-22 |
-| `USB_DP`, `USB_DM` | bidir | digital | Pass-through to the USB-C connector, ESD protection at the connector |
+| `CAN_H`, `CAN_L` | bidir | analog/diff | To an on-board CAN transceiver (DNP unless this protocol is populated) — shares MCU pins with UART, see flag above |
+| `UART_TX`, `UART_RX` | bidir | digital | Direct to MCU (DNP unless populated) — shares MCU pins with CAN |
+| `I2C_SCL`, `I2C_SDA` | bidir | digital | Direct to MCU, with pull-ups (DNP unless populated) — **different MCU pins than CAN/UART**, see flag above |
+| `USB_DP`, `USB_DM` | bidir | digital | Pass-through to the USB-C connector footprint — **not connected to the M5 MCU** (no USB peripheral); provisioned for a future MCU swap only |
 | `SWD/JTAG`, `nRST` | bidir | digital | Debug header |
 
 ### 4.6 `housekeeping` — sensing and protection (D-12, D-13)

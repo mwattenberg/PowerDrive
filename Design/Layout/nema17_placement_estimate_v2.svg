@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 130" font-family="Arial, sans-serif">
+  <style>
+    .board { fill:#0b3d2e; stroke:#0a2e22; stroke-width:0.5; }
+    .bore { fill:none; stroke:#cc3333; stroke-width:0.4; stroke-dasharray:1.5,1; }
+    .hole { fill:#1a1a1a; stroke:#666; stroke-width:0.2; }
+    .conflict { fill:none; stroke:#ff3b3b; stroke-width:0.5; }
+    .fet { fill:#3a6ea5; stroke:#1f3f5c; stroke-width:0.15; }
+    .ind { fill:#c98a2c; stroke:#7a5518; stroke-width:0.2; }
+    .drv { fill:#7a4fa0; stroke:#4d3266; stroke-width:0.15; }
+    .sen { fill:#2e9e6b; stroke:#1c6244; stroke-width:0.15; }
+    .cap { fill:#d4a017; stroke:#7a5c0d; stroke-width:0.15; }
+    .bulk { fill:#e0b030; stroke:#7a5c0d; stroke-width:0.2; }
+    .q7 { fill:#c0524a; stroke:#742f2a; stroke-width:0.2; }
+    .aux { fill:#8a8a8a; stroke:#4a4a4a; stroke-width:0.2; }
+    .conn { fill:#555; stroke:#222; stroke-width:0.2; }
+    .mcu { fill:#3a6ea5; stroke:#1f3f5c; stroke-width:0.2; }
+    .ang { fill:#2e9e6b; stroke:#1c6244; stroke-width:0.2; }
+    .lbl { fill:#eee; font-size:1.3px; text-anchor:middle; }
+    .lbl-dark { fill:#111; font-size:1.4px; text-anchor:middle; }
+    .title { fill:#111; font-size:4px; font-weight:bold; text-anchor:middle; }
+    .note { fill:#333; font-size:2.6px; }
+    .warn { fill:#b8002e; font-size:1.6px; font-weight:bold; }
+  </style>
+
+  <rect width="220" height="130" fill="#ffffff"/>
+
+  <!-- ============ PANEL 1: TOP SIDE ============ -->
+  <g transform="translate(42,63)">
+    <text x="0" y="-45" class="title">TOP SIDE — strict NEMA17 (42.3×42.3mm), IQE036N08NM6SC FETs</text>
+
+    <!-- strict NEMA17 board outline, no oversize -->
+    <rect x="-21.15" y="-21.15" width="42.3" height="42.3" rx="3" class="board"/>
+
+    <!-- rear shaft-stub / sensor-magnet clearance (assumed, NOT the front pilot bore) -->
+    <circle r="7" class="bore"/>
+
+    <!-- 4x M3 mounting holes, NEMA17 31mm pattern -->
+    <circle cx="15.5" cy="15.5" r="1.6" class="hole"/>
+    <circle cx="-15.5" cy="15.5" r="1.6" class="hole"/>
+    <circle cx="15.5" cy="-15.5" r="1.6" class="hole"/>
+    <circle cx="-15.5" cy="-15.5" r="1.6" class="hole"/>
+
+    <!-- Inductor 2x2 cluster, upper-left, per user's "all toward one side" -->
+    <g transform="translate(-8,-8)">
+      <rect x="-19" y="-19" width="12" height="12" class="ind"/><text x="-13" y="-12.4" class="lbl-dark">L_A</text>
+      <rect x="-6" y="-19" width="12" height="12" class="ind"/><text x="0" y="-12.4" class="lbl-dark">L_B</text>
+      <rect x="-19" y="-6" width="12" height="12" class="ind"/><text x="-13" y="0.6" class="lbl-dark">L_C</text>
+      <rect x="-6" y="-6" width="12" height="12" class="ind"/><text x="0" y="0.6" class="lbl-dark">L_D</text>
+    </g>
+    <!-- conflict flag: the top-left mounting hole sits inside this cluster's footprint -->
+    <circle cx="-15.5" cy="-15.5" r="3.5" class="conflict"/>
+    <text x="-15.5" y="-19.5" class="warn" text-anchor="middle">⚠ hole conflict</text>
+
+    <!-- FETs, gate drivers, sensors, filter caps tucked next to each inductor -->
+    <!-- Leg A -->
+    <rect x="-20.5" y="-8.5" width="3.3" height="3.3" class="fet"/>
+    <rect x="-16.7" y="-8.5" width="3.3" height="3.3" class="fet"/>
+    <rect x="-20.5" y="-4.8" width="3" height="3" class="drv"/>
+    <rect x="-16.7" y="-4.8" width="3" height="3" class="sen"/>
+    <!-- Leg B -->
+    <rect x="-4.5" y="-8.5" width="3.3" height="3.3" class="fet"/>
+    <rect x="-0.7" y="-8.5" width="3.3" height="3.3" class="fet"/>
+    <rect x="-4.5" y="-4.8" width="3" height="3" class="drv"/>
+    <rect x="-0.7" y="-4.8" width="3" height="3" class="sen"/>
+    <!-- Leg C -->
+    <rect x="-20.5" y="7.5" width="3.3" height="3.3" class="fet"/>
+    <rect x="-16.7" y="7.5" width="3.3" height="3.3" class="fet"/>
+    <rect x="-20.5" y="11.2" width="3" height="3" class="drv"/>
+    <rect x="-16.7" y="11.2" width="3" height="3" class="sen"/>
+    <!-- Leg D -->
+    <rect x="-4.5" y="7.5" width="3.3" height="3.3" class="fet"/>
+    <rect x="-0.7" y="7.5" width="3.3" height="3.3" class="fet"/>
+    <rect x="-4.5" y="11.2" width="3" height="3" class="drv"/>
+    <rect x="-0.7" y="11.2" width="3" height="3" class="sen"/>
+
+    <!-- filter caps, one strip -->
+    <rect x="-4" y="15.5" width="3.2" height="2.5" class="cap"/>
+    <rect x="0" y="15.5" width="3.2" height="2.5" class="cap"/>
+    <rect x="-16" y="15.5" width="3.2" height="2.5" class="cap"/>
+    <rect x="-12" y="15.5" width="3.2" height="2.5" class="cap"/>
+
+    <!-- Right-hand strip: bulk caps, Q7, aux supply -->
+    <circle cx="12" cy="-13" r="5" class="bulk"/><text x="12" y="-12.4" class="lbl-dark">C1</text>
+    <circle cx="12" cy="-2" r="5" class="bulk"/><text x="12" y="-1.4" class="lbl-dark">C2</text>
+    <rect x="9" y="6" width="5" height="6" class="q7"/><text x="11.5" y="13.5" class="lbl-dark">Q7</text>
+    <rect x="5" y="14" width="9" height="6" class="aux"/><text x="9.5" y="21.5" class="lbl-dark" font-size="1.1px">AUX 12→3V3</text>
+
+    <!-- Bottom edge: connectors -->
+    <rect x="-19" y="17.5" width="14" height="3" class="conn"/><text x="-12" y="20" class="lbl-dark" font-size="1.1px">fuse/TVS</text>
+    <rect x="14.5" y="16" width="5" height="4" class="conn"/><text x="17" y="21.5" class="lbl-dark" font-size="1.1px">USB-C</text>
+  </g>
+
+  <!-- ============ PANEL 2: BOTTOM SIDE ============ -->
+  <g transform="translate(175,63)">
+    <text x="0" y="-45" class="title">BOTTOM SIDE — MCU + angle sensor</text>
+
+    <rect x="-21.15" y="-21.15" width="42.3" height="42.3" rx="3" class="board"/>
+    <circle r="7" class="bore"/>
+    <circle cx="15.5" cy="15.5" r="1.6" class="hole"/>
+    <circle cx="-15.5" cy="15.5" r="1.6" class="hole"/>
+    <circle cx="15.5" cy="-15.5" r="1.6" class="hole"/>
+    <circle cx="-15.5" cy="-15.5" r="1.6" class="hole"/>
+
+    <rect x="-1.5" y="-1.5" width="3" height="3" class="ang"/>
+    <text x="8" y="-3" class="lbl-dark" font-size="1.5px">TLI49012 (on shaft axis)</text>
+    <line x1="1.5" y1="-1.5" x2="6" y2="-4" stroke="#333" stroke-width="0.15"/>
+
+    <rect x="8" y="8" width="7" height="7" class="mcu"/>
+    <text x="11.5" y="17.5" class="lbl-dark">PSOC 48-LQFP</text>
+    <line x1="8" y1="8" x2="1.5" y2="1.5" stroke="#2e9e6b" stroke-width="0.3" stroke-dasharray="0.6,0.5"/>
+    <text x="7" y="6" class="lbl-dark" font-size="1.2px">SPI</text>
+  </g>
+
+  <!-- ============ Legend + note ============ -->
+  <g transform="translate(6,118)" font-size="2.2px">
+    <rect x="0" y="-2" width="3" height="1.8" class="ind"/><text x="4" y="-0.4" class="note">Inductor 12×12 (×4, dominant term)</text>
+    <rect x="46" y="-2" width="3" height="1.8" class="fet"/><text x="50" y="-0.4" class="note">FET 3.3×3.3 (IQE036N08NM6SC)</text>
+    <rect x="90" y="-2" width="3" height="1.8" class="bulk"/><text x="94" y="-0.4" class="note">DC-link cap ⌀10</text>
+    <rect x="120" y="-2" width="3" height="1.8" class="aux"/><text x="124" y="-0.4" class="note">Q7 / aux / connectors</text>
+    <circle cx="152" cy="-1.1" r="1.3" class="conflict"/><text x="156" y="-0.4" class="note">unresolved keepout conflict</text>
+  </g>
+
+  <text x="110" y="4" class="note" text-anchor="middle" font-size="3px" font-weight="bold">
+    Board held to the strict NEMA17 flange (42.3mm) — inductor cluster still conflicts with one mounting hole; ~94–247mm² routing headroom (see board_area_budget.py)
+  </text>
+</svg>
