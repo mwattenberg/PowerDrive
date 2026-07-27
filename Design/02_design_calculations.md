@@ -173,7 +173,7 @@ shoot-through margin (B3) but hasn't been checked against EMI (F1).
 |---|---|---|---|
 | C1 | **Total auxiliary current budget** per rail (+12 V, +5 V, +3V3, +3V3A), itemized by consumer, with worst-case simultaneity | ☐ (still incomplete — see C3 result for what's itemized so far) |
 | C2 | Gate-drive current contribution to +12 V (from A5, ×8 FETs at f_sw) — usually the largest +12 V load | ☑ (24 mA typ — see gate_drive.py; smaller than expected, not actually the largest known +12 V load) |
-| C3 | **48 V → 12 V buck** dimensioning: inductor, output caps, input caps, feedback network, and its own losses; must survive 60 V input | ◐ (loss only, at an assumed 80% efficiency — see result below; component sizing not started) |
+| C3 | **48 V → 12 V buck** dimensioning: inductor, output caps, input caps, feedback network, and its own losses; must survive 60 V input | ☑ (LM5013 + WE 7447789222 locked in, D-35 — see result below; Schottky diode still open) |
 | C4 | **12 V → 3V3** stage (no 5 V rail, D-14): LDO vs. buck decision from the dissipation at C1's current — an LDO drops 8.7 V, so this hinges entirely on the 3V3 load | ☑ (MCU only — see result below; other +3V3 loads not yet itemized) |
 | C5 | **+3V3A LC filter** (D-14): corner frequency vs. the noise being rejected, **DC drop at the analog load**, and the filter's own resonance/damping. If the drop is non-negligible it must be reconciled with the sensor's ratiometric reference (E2) | ☐ |
 | C4b | **5 V demand check** (OQ-15) — confirm nothing on the board or at the connectors needs 5 V now that the rail is gone | ☐ |
@@ -221,6 +221,44 @@ quiescent draw**:
 **This is a floor, not C1.** Housekeeping comparators/logic, status LEDs, and comms transceivers
 aren't itemized yet — the buck's real loss will grow once C1 closes. Component-level buck
 sizing (inductor, caps, feedback network) hasn't started; this result is loss-only.
+
+### C3 result (component sizing, LM5013 + WE 7447789222) — [Calculations/aux_buck.py](Calculations/aux_buck.py)
+
+**Locked in (D-35):** [TI LM5013](Datasheets/LM5013.pdf) (100 V, 3.5 A non-synchronous COT buck,
+SO PowerPAD-8) + [Würth 7447789222](Datasheets/WE_7447789222.pdf) inductor — user-directed picks.
+**Flag:** the inductor's own marking ("221") and datasheet spec give **220 µH, not the 300 µH**
+originally cited from experience — used the real datasheet value throughout, not the recalled one.
+
+Operating point (Vin_nom=48 V, Vout=12 V, Fsw=300 kHz) matches the LM5013 datasheet's own worked
+example almost exactly, so the feedback divider and Type III ripple-injection network are reused
+directly from it (Eq 16–18 depend only on Vin/Vout/Fsw/R_FB, not on load current or inductance):
+
+| Parameter | Value |
+|---|---|
+| R_RON | 100 kΩ (Eq 7, exact) |
+| R_FB1 / R_FB2 | 453 kΩ / 49.9 kΩ → V_OUT = 12.09 V (+0.8%) |
+| R_A / C_A / C_B (Type III network) | 453 kΩ / 3.3 nF / 56 pF |
+| C_IN | 2× 2.2 µF X7R (datasheet flat recommendation) |
+| C_OUT | 10–22 µF X7R 25 V (Eq 13 minimum is <1 µF at this light load; sized for transient response, not ripple) |
+| C_BST | 2.2 nF, 50 V X7R (datasheet-mandated) |
+
+**Ripple/peak current at the provisional 150 mA design point** (real load is still incomplete —
+C1 — 77.5 mA known floor; 150 mA is ~2× that as a placeholder, not a locked spec):
+
+| Bus | Ripple ΔI_L | Peak I_L |
+|---|---|---|
+| 24 V (min) | 90.9 mA | 195.5 mA |
+| 48 V (nom) | 136.4 mA | 218.2 mA |
+| 60 V (max) | 145.5 mA | 222.7 mA |
+
+Worst-case peak (222.7 mA) clears the inductor's 420/430 mA sat/rated current with ~47-48%
+headroom **at this provisional load** — but that headroom shrinks fast if C1 pushes the real
++12 V total load much past ~250-300 mA; re-run this calc once C1 closes (same pattern as the
+OQ-28 output-inductor flag).
+
+**Still open:** Schottky diode (D_SW) — needs ≥75 V rating (1.25× the 60 V max bus) and current
+rating clearing the 4.2 A typ peak-current-limit threshold, not just the ~150 mA normal load.
+Not yet a specific part — same bucket as the fuse/TVS "not yet selected" items.
 
 ## D. DC-link / input
 

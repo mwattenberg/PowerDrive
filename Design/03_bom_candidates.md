@@ -350,10 +350,49 @@ Straightforward, well-specified part for the job — no open flags beyond the ge
 isolation" design choice already captured in D-32 (acceptable per the user; would need revisiting
 if the CAN bus in the field has a different ground reference than this board).
 
+## Aux buck converter (D-35) — LOCKED IN
+
+**[Texas Instruments LM5013](https://www.ti.com/lit/ds/symlink/lm5013.pdf)** — 100 V, 3.5 A
+non-synchronous COT buck DC/DC converter — [datasheet](Datasheets/LM5013.pdf) — user-directed pick
+
+| Parameter | Value |
+|---|---|
+| Input voltage range | 6–100 V |
+| Output current | up to 3.5 A (board uses well under this — see below) |
+| Control | Constant on-time (COT), no loop compensation components needed |
+| Integrated high-side FET R_DS(on) | 0.25 Ω typ |
+| FB reference | 1.2 V typ |
+| Package | SO PowerPAD-8 (DDA), 4.89×3.90 mm — stock KiCad `Package_SO:TI_SO-PowerPAD-8` footprint |
+
+Operating point (48 V nom → 12 V, 300 kHz) matches the datasheet's own worked example almost
+exactly, so the feedback divider (R_FB1=453 kΩ/R_FB2=49.9 kΩ) and Type III ripple-injection
+network (R_A=453 kΩ/C_A=3.3 nF/C_B=56 pF) are reused directly rather than re-derived — see calc
+[Calculations/aux_buck.py](Calculations/aux_buck.py).
+
+**Inductor: [Würth Elektronik 7447789222](https://www.we-online.com/components/products/datasheet/7447789222.pdf)**
+— WE-PD 7332 shielded power inductor — [datasheet](Datasheets/WE_7447789222.pdf) — user-directed pick
+
+| Parameter | Value |
+|---|---|
+| Inductance | **220 µH ±20%** — ⚠️ marking code "221" and the datasheet's own spec confirm 220 µH, not the 300 µH figure originally cited from experience; used the real value |
+| Rated current (ΔT=40K) | 0.43 A max |
+| Saturation current @10%/30% ΔL/L | 0.42 A / 0.53 A typ |
+| Package | 7.3×7.3 mm, 2-pad shielded SMD |
+
+At the provisional 150 mA design point (real +12 V total load is still incomplete — C1),
+worst-case peak inductor current is 222.7 mA — 47-48% headroom against the inductor's sat/rated
+current. **This headroom shrinks fast if C1 pushes the real load past ~250-300 mA** — flagged the
+same way as the OQ-28 output-inductor concern, not yet a closed question.
+
+**Still open:** the Schottky freewheeling diode (D_SW) — needs ≥75 V rating (1.25× the 60 V max
+bus) and current rating clearing the LM5013's 4.2 A typ peak-current-limit threshold rather than
+just the normal load current. No specific part chosen yet.
+
 ## Not yet selected
 
 Everything else the architecture and calc list call for is still open: TVS diode, SMD fuse,
-buck converter IC (48 V → 12 V), the 12 V → 3V3 regulator, ceramic decoupling, gate resistors,
-bootstrap diodes/capacitors, the output-filter capacitor, NTC(s), the PSOC™ Control C3 M5's
-exact orderable part number, the USB-C connector footprint (D-23, provisioned but DNP — no USB
-on the M5), and ESD protection at both the Amass aux pins and the USB-C connector.
+the aux buck's Schottky diode (D_SW, see above), the 12 V → 3V3 regulator, ceramic decoupling,
+gate resistors, bootstrap diodes/capacitors, the output-filter capacitor, NTC(s), the PSOC™
+Control C3 M5's exact orderable part number, the USB-C connector footprint (D-23, provisioned
+but DNP — no USB on the M5), and ESD protection at both the Amass aux pins and the USB-C
+connector.
