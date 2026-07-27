@@ -200,6 +200,43 @@ part. Sensitivity at the same 100 mΩ/cap ESR: **≥5 caps** to hold ≤1 W/cap,
 **≥3** for ≤3 W/cap. Carrying **4–5 caps** forward as the working assumption until Phase 3 picks
 a real part and this is re-run against its actual rating; 2 is very likely optimistic.
 
+### D1/D3 update — real part: Panasonic OS-CON 63SXE120M — [Calculations/input_capacitors.py](Calculations/input_capacitors.py)
+
+Real part changes the picture from the generic 100 mΩ estimate above: this part's ESR is **25 mΩ
+max**, and its datasheet gives an explicit two-tier ripple-current rating rather than a bare ESR
+figure to hand-calculate against — the actual design constraint. At the frequency correction
+table's own 100 kHz–500 kHz band, the coefficient is 1 (no further derating on that count).
+
+| N caps | C total | I/cap | vs. 3.28 A "cool" tier | vs. 1.03 A "hot" tier | P/cap (max ESR) |
+|---|---|---|---|---|---|
+| **2 (your proposal)** | **240 µF** | **7.07 A** | **2.16×** | **6.87×** | **1.25 W** |
+| 3 | 360 µF | 4.71 A | 1.44× | 4.58× | 0.56 W |
+| 4 | 480 µF | 3.54 A | 1.08× | 3.43× | 0.31 W |
+| 5 | 600 µF | 2.83 A | 0.86× | 2.75× | 0.20 W |
+
+At N=2: your own "~2×" figure matches exactly (2.16× over the 3.28 A "allowable" tier). Absolute
+self-heating is modest (1.25 W/cap, 2.5 W bank) — this part's low ESR is exactly what makes
+over-driving it a *defensible* lifetime trade-off, unlike the earlier generic 100 mΩ estimate.
+
+**Unresolved before treating N=2 as a deliberate, quantified trade-off rather than a guess:**
+the datasheet's 3.28 A figure only holds if the case stays ≤105 °C — above that, the rating
+drops to 1.03 A (6.87× over at N=2). No case-to-ambient thermal resistance is given in this
+datasheet to close that loop by hand; needs a bench thermal check (or a derating curve if one
+exists elsewhere) to know which tier actually applies once self-heating and ambient (A-03) are
+combined.
+
+**Also flag:**
+- **63 V rated vs. 60 V max bus (D-03) is only 4.8% margin** — tight for an electrolytic,
+  especially since the endurance rating is specified "at rated voltage applied." Worth a second
+  look against normal derating guidance (commonly 80–90% of rated V for electrolytics).
+- **This is a separate check from D2** (bulk capacitance for bus sag / regen-energy absorption).
+  N=2 (240 µF) has only been verified against the ripple-current requirement here — D2 could
+  independently push the count higher regardless of how the thermal-tier question resolves.
+- **Datasheet banner: "This series is not a recommended product. Not recommended for new
+  design."** A real sourcing/obsolescence risk, separate from the electrical numbers. Acceptable
+  for a workflow/prototype build (see OQ-09 — "done" definition); revisit before any production
+  BOM.
+
 ## E. Current sensing (TMR, D-04)
 
 | # | Calculation | Why | Status |

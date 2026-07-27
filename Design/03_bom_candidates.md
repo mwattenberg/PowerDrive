@@ -188,12 +188,45 @@ flag: A-02's 40 A peak placeholder already exceeds this part's 34 A (10% droop) 
 point — re-check once A-02 is confirmed. See [02_design_calculations.md](02_design_calculations.md)
 F1/F2 and OQ-18 — **the cutoff target, not this inductor, is the thing likely to change.**
 
+## DC-link bulk capacitor (×2, D-17)
+
+**[Panasonic OS-CON 63SXE120M](https://mediap.industry.panasonic.eu/assets/imported/industrial.panasonic.com/cdbs/www-data/pdf/AAB8000/AAB8000C262.pdf)**
+— SXE series conductive polymer aluminum solid capacitor —
+[datasheet](Datasheets/Panasonic_OSCON_AAB8000C262.pdf)
+
+| Parameter | Value |
+|---|---|
+| Capacitance | 120 µF ±20% |
+| Rated voltage | 63 V |
+| ESR | 25 mΩ max (100–300 kHz, 20 °C) |
+| Ripple current, "allowable" (case ≤105 °C) | 3.28 A rms |
+| Ripple current, "hot" (105 °C < case ≤125 °C) | 1.03 A rms |
+| Frequency correction @ 100–500 kHz | ×1 (no derating) |
+| Package | F13, ⌀10×13 mm radial |
+
+⚠️ **Datasheet banner: "This series is not a recommended product. Not recommended for new
+design."** Real obsolescence/sourcing risk — acceptable for a prototype/workflow build, not for
+production (OQ-09).
+
+**Deliberate over-rating (D-17):** 2 caps in parallel (240 µF total) against the Kolar-derived
+14.14 A RMS ripple requirement (calc D1) puts each cap at 7.07 A — **2.16× the "cool" tier
+rating**, matching your own estimate. Accepted as a lifetime trade-off on the reasoning that
+actual duty won't sit at continuous full-current motoring. Self-heating itself is modest (1.25 W/
+cap at max ESR) thanks to this part's low ESR — the real open question is **which rating tier
+governs**, since that depends on case temperature under self-heating + ambient, which isn't
+computable from this datasheet alone (OQ-19). If the hotter 1.03 A tier turns out to apply, the
+over-rating is 6.87×, not 2.16× — worth a bench check before this is final.
+
+Also flag: 63 V rated vs. 60 V max bus (D-03) is only 4.8% margin, tight for an electrolytic.
+This only verifies ripple-current capability — D2 (bulk capacitance for bus sag / regen energy)
+is a separate, still-open check that could independently push the cap count higher.
+
 ---
 
 ## Not yet selected
 
 Everything else the architecture and calc list call for is still open: TVS diode, SMD fuse,
-buck converter IC (48 V → 12 V), the 12 V → 3V3 regulator, bulk electrolytics, ceramic
-decoupling, gate resistors, bootstrap diodes/capacitors, the output-filter capacitor, NTC(s),
-the PSOC™ Control C3 M5's exact orderable part number, and the Q7 gate-drive method (charge pump
-IC vs. hot-swap controller — OQ-16).
+buck converter IC (48 V → 12 V), the 12 V → 3V3 regulator, ceramic decoupling, gate resistors,
+bootstrap diodes/capacitors, the output-filter capacitor, NTC(s), the PSOC™ Control C3 M5's
+exact orderable part number, and the Q7 gate-drive method (charge pump IC vs. hot-swap
+controller — OQ-16).
