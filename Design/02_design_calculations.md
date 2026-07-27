@@ -52,6 +52,7 @@ reproducible when an input changes. Results are written back into this document.
 | C4b | **5 V demand check** (OQ-15) — confirm nothing on the board or at the connectors needs 5 V now that the rail is gone | ☐ |
 | C6 | **Start-up sequencing / power-good** — that rails come up in an order that never enables a gate driver into an undefined MCU state | ☐ |
 | C7 | **Aux supply behaviour at minimum bus (A-04) and during a bus sag** | ☐ |
+| C8 | **Q7 charge-pump supply** — which rail it runs from and its current draw, added to C1. Note the aux supply is fed from `VBUS_RAW` (ahead of Q7), so it is alive before Q7 turns on — confirm the start-up order actually works in that direction | ☐ |
 
 ## D. DC-link / input
 
@@ -63,12 +64,12 @@ reproducible when an input changes. Results are written back into this document.
 | D4 | **Ceramic decoupling split**: per-leg local ceramics vs. central bulk; commutation-loop inductance target | ☐ |
 | D5 | **LC resonance with the supply cable inductance** and whether a damping network is required (a very common 48 V-drive oscillation) | ☐ |
 | D6 | **Inrush energy** — ½·C·V² into the bulk bank at hot-plug and at each Q7 turn-on, and the peak current if Q7 switched instantly | ☐ |
-| D7 | **Reverse-polarity protection** — device drop and dissipation at full current; whether Q7 can serve double duty (OQ-11) | ☐ |
+| D7 | **Reverse-polarity protection** — device drop and dissipation at full current. A single high-side Q7 cannot block reverse polarity; if required, back-to-back FETs double the conduction loss and D9 must be recomputed (OQ-11) | ☐ |
 | D8 | **TVS selection** — clamping voltage below the 60 V device limit *with margin*, standoff above the 48 V bus, peak pulse energy from load dump or contactor opening; coordination with the fuse | ☐ |
 | D9 | **Q7 conduction loss** — carries the full DC-link current, so RDS(on) adds straight to the loss budget and to A6/A7 | ☐ |
-| D10 | **Q7 inrush SOA** — the gate-ramp turn-on is a linear-region event: peak power, duration, and the device's transient SOA curve at 48 V. **This is the calculation that most often kills a low-side disconnect design** | ☐ |
-| D11 | **Q7 gate drive and ramp rate** — gate resistor / capacitor that sets the precharge time, and the turn-off speed needed for emergency off (fast off vs. inductive kick from the supply cable) | ☐ |
-| D12 | **Q7 off-state** — voltage across Q7 when open, body-diode orientation, and what `PGND_SW` floats to | ☐ |
+| D10 | **Q7 inrush SOA** — the gate-ramp turn-on is a linear-region event: peak power, duration, and the device's transient SOA curve at 48 V (and at 60 V worst case). **This is the calculation that most often kills a FET-disconnect design**, high- or low-side | ☐ |
+| D11 | **Q7 gate drive and ramp rate** — charge-pump output voltage and current (must sustain V_GS above `VBUS_RAW` at 100 % duty, at 60 V input), the gate resistor/capacitor that sets the precharge ramp, and the turn-off speed for emergency off (fast off vs. inductive kick from the supply cable) — OQ-16 | ☐ |
+| D12 | **Q7 off-state** — V_DS when open (up to 60 V), body-diode orientation, and what `VBUS` decays to; also the charge pump's start-up behaviour before the gate is up | ☐ |
 | D13 | **SMD fuse selection** — I²t coordination so the fuse clears *after* the semiconductor protections have had their chance but *before* anything catches fire; rating vs. A-01, breaking capacity vs. source (OQ-07, OQ-14) | ☐ |
 | D14 | **Protection coordination on the input** — the order in which fuse, TVS, OCP and Q7 respond, on one timeline | ☐ |
 
