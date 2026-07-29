@@ -436,6 +436,10 @@
     [
       "b54e10b6-e0ae-46ff-a5a2-f30ba0add07f",
       "Root"
+    ],
+    [
+      "fb3db2a5-42cb-42d6-b88c-2befb0eceb20",
+      "power_input"
     ]
   ],
   "text_variables": {},

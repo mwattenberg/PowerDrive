@@ -2,4 +2,6 @@
   (version 7)
 
   (lib (name "PowerDrive") (type "KiCad") (uri "C:\Users\Martin\Desktop\ServoMotorDrive\PowerDrive\Library\PowerDrive.kicad_sym") (options "") (descr ""))
+
+  (lib (name "Device") (type "KiCad") (uri "C:\Program Files\KiCad\10.0\share\kicad\symbols\Device.kicad_sym") (options "") (descr ""))
 )

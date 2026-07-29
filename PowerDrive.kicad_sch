@@ -1,14 +1,88 @@
 (kicad_sch
-	(version 20260306)
-	(generator "eeschema")
-	(generator_version "10.0")
-	(uuid "b54e10b6-e0ae-46ff-a5a2-f30ba0add07f")
-	(paper "A4")
-	(lib_symbols)
-	(sheet_instances
-		(path "/"
-			(page "1")
-		)
-	)
-	(embedded_fonts no)
+  (version 20260306)
+  (generator "eeschema")
+  (generator_version "10.0")
+  (uuid "b54e10b6-e0ae-46ff-a5a2-f30ba0add07f")
+  (paper "A4")
+
+  (lib_symbols)
+
+  (sheet
+    (at 20 20)
+    (size 60 80)
+    (fields_autoplaced)
+    (stroke
+      (width 0.1524)
+      (type solid))
+    (fill
+      (color 0 0 0 0))
+    (uuid "fb3db2a5-42cb-42d6-b88c-2befb0eceb20")
+    (property "Sheetname" "power_input"
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Sheetfile" "power_input.kicad_sch"
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (pin "VBUS_RAW" output
+      (at 80 22.54 0)
+      (uuid "846534c6-ca12-41cf-a9b0-acde0c9de6a9"))
+    (pin "VBUS" output
+      (at 80 25.08 0)
+      (uuid "becabba8-1b85-4bf0-bcbc-7e54b922890c"))
+    (pin "PGND" output
+      (at 80 27.62 0)
+      (uuid "adb933eb-3846-41b5-a9e5-94391cddb157"))
+    (pin "EFUSE_FS" input
+      (at 80 30.16 0)
+      (uuid "b813fd9c-04b5-4dda-9f79-a747a4d930f1"))
+    (pin "EFUSE_EN_UV" input
+      (at 80 32.7 0)
+      (uuid "6f1c711e-7933-47ce-92fc-0f9c8bbe6619"))
+    (pin "EFUSE_OV" input
+      (at 80 35.24 0)
+      (uuid "b6532e33-208d-4dd0-ad20-9c9454862b1e"))
+    (pin "EFUSE_SDA" bidirectional
+      (at 80 37.78 0)
+      (uuid "359aaee5-8840-4db4-b77d-5778867ff87e"))
+    (pin "EFUSE_IMON" output
+      (at 80 40.32 0)
+      (uuid "0f10caaa-054a-4c84-b918-e59fa24ff0bc"))
+    (pin "VBUS_SENSE" output
+      (at 80 42.86 0)
+      (uuid "1d819cc9-79eb-4573-a8af-43e704c07616"))
+    (pin "EFUSE_SCL" bidirectional
+      (at 80 45.4 0)
+      (uuid "cf92151e-53eb-49e6-8928-64e3461fc184"))
+    (pin "EFUSE_GPO0" output
+      (at 80 47.94 0)
+      (uuid "1c31fce2-0d5c-4480-89cb-43b8f6088878"))
+    (pin "EFUSE_GPO1" output
+      (at 80 50.48 0)
+      (uuid "d32eb408-53f9-4daf-89f7-266450d6a588"))
+    (pin "EFUSE_GPO2" output
+      (at 80 53.02 0)
+      (uuid "fb4e2094-a37e-454b-8d57-35ed49d697a0"))
+    (pin "EFUSE_PWRGD" output
+      (at 80 55.56 0)
+      (uuid "948ca127-ff60-47da-b950-0297462418ed"))
+    (pin "EFUSE_ADDR" input
+      (at 80 58.1 0)
+      (uuid "c354fa4e-36f2-4ed5-87f9-c322ed8dd5a2"))
+    (instances
+      (project "PowerDrive"
+        (path "/b54e10b6-e0ae-46ff-a5a2-f30ba0add07f"
+          (page "2")))))
+  (embedded_fonts no)
+
+  (sheet_instances
+    (path "/"
+      (page "1")))
 )
