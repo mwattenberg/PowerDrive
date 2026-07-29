@@ -4,3 +4,7 @@
 
 # KiCad's own timestamped backup zips (redundant with git history)
 *-backups/
+
+# KiCad autosave/backup files (transient editor state, not source)
+_autosave-*
+*.bak
