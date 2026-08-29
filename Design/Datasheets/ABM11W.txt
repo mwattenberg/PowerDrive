@@ -1,0 +1,269 @@
+IoT OPTIMIZED LOW PROFILE QUARTZ CRYSTAL
+
+        ABM11W SERIES                                                                                               2.0 x 1.6 x 0.5mm
+                                                                                                       Pb RoHS/RoHS II Compliant
+FEATURES                                                                                        MSL = N/A: NOT APPLICABLE
+
+                                                                 APPLICATIONS
+
+· Optimized for energy saving wearables, and IoT                 · Wearables
+   applications                                                  · Internet of Things (IoT)
+                                                                 · Bluetooth/Bluetooth Low Energy (BLE)
+· Plated at exceptionally low plating capacitance,               · Wireless modules
+   as low as 4pF, with optimized ESR                             · Machine-to-machine (M2M) connectivity
+                                                                 · Ultra-low power MCU
+· 0.5 mm max height ideally suited for height                    · Near Field Communication (NFC)
+   constrained designs                                           · ISM Band
+
+· Seam sealed for longterm reliability
+
+STANDARD SPECIFICATIONS
+
+                 Parameters             Minimum       Typical    Maximum   Units                              Notes
+Frequency Range                          16.0000                  50.0000  MHz
+Operation Mode                                      Fundamental                                            See options
+Operating Temperature Range                 -40                     +125    ºC
+Storage Temperature                         -55        < 150        +125    ºC                             See options
+Frequency Tolerance @ +25°C                 -10         < 80        +10    ppm                             See options
+Frequency Stability over the Operating      -10         < 60               ppm                      16.0000 ­ 17.9999MHz
+Temperature ( ref. to +25°C)                            < 50        +10                             18.0000 ­ 20.9999MHz
+                                            -2          < 30                                        21.0000 ­ 29.9999MHz
+Equivalent series resistance "R1"          500         < 120         200                            30.0000 ­ 37.9999MHz
+(over Operating Temperature Range)                      < 80         120                            38.0000 ­ 50.0000MHz
+(CL=4pF)                                                < 60         100                            16.0000 ­ 17.9999MHz
+                                                        < 30         80     pF                      18.0000 ­ 20.9999MHz
+Equivalent series resistance "R1"                       < 30         60     pF                      21.0000 ­ 23.9999MHz
+(over Operating Temperature Range)                      < 30         150    µW                      24.0000 ­ 29.9999MHz
+(CL=6pF, 7pF, 8pF)                                     < 1.0         120   ppm                      30.0000 ­ 37.9999MHz
+                                                         4.0         100   M                        38.0000 ­ 50.0000MHz
+Shunt capacitance (C0)                                   10          50
+Load capacitance (CL)                                                50                                    See options
+Drive Level                                                          40
+Aging (1 year)                                                       2.0                                  @ 25°C±3°C
+Insulation Resistance                                                                                  @ 100Vdc ± 15V
+                                                                     100
+                                                                     +2
+
+                                                  5101 Hidden Creek Ln Spicewood TX 78669           REVISED: 10.06.2020
+                                                  Phone: 512-371-6159 | Fax: 512-351-8858
+                                                  For terms and conditions of sales, please visit:          ABRACON IS
+                                                  www.abracon.com                                           ISO9001-2015
+                                                                                                             CERTIFIED
+IoT OPTIMIZED LOW PROFILE QUARTZ CRYSTAL
+
+         ABM11W SERIES                                                                                             2.0 x 1.6 x 0.5mm
+                                                                                                     Pb RoHS/RoHS II Compliant
+OPTIONS AND PART IDENTIFICATION (NOTE 1)
+                                                                                                MSL = N/A: NOT APPLICABLE
+
+Note 1: Contact Abracon for part number requests with carrier frequency callouts up to 5 & 6 digit accuracy after the decimal.
+
+ABM11W-                                       MHz - -                                      -                   -
+
+   Frequency in MHz                Load            Custom ESR                                                        Packaging
+                            Capacitance (pF)  if other than standard                                                Blank: Bulk
+    Please specify the                                                                                            T3: 3kpcs / reel
+Frequency in MHz out to           8: 8pF      R : Specify a value
+4 digit accuracy after the        7: 7pF         in  (e.g.: R40)                              Freq. Tolerance          Freq. Stability
+                                  6: 6pF                                                        1: ± 10 ppm           U: ± 10 ppm (*)
+          decimal.                4: 4pF                 Operating Temp.                        7: ± 15 ppm          G: ± 15 ppm (**)
+   (e.g. 16.0000MHz)                                       I: 0°C ~ 50°C                        2: ± 20 ppm          X: ± 20 ppm (**)
+                                                          E: 0°C ~ +70°C                        3: ± 25 ppm          W: ± 25 ppm (**)
+                                                                                                4: ± 30 ppm          Y: ± 30 ppm (**)
+                                                        B: -20°C ~ +70°C                        5: ± 50 ppm          H: ± 35 ppm (**)
+                                                        C: -30°C ~ +70°C
+                                                        N: -30°C ~ +85°C                                                Z: ± 50 ppm
+                                                        D: -40°C ~ +85°C                                               Q: ± 100 ppm
+                                                      J: -40°C ~ +105°C (*)
+                                                     K: -40°C ~ +125°C (*)                                        (*) Only offered @ Operating
+                                                                                                                  Temp. Range options: I, E, & B
+                                                       (*) Only offered @ Freq. Stability
+                                                       options: Z & Q.                                            (**) Only offered @ Operating
+                                                                                                                  Temp. Range options: I, E, B,
+                                                       Contact ABRACONfor tighter                                 C, N, & D
+                                                       Frequency Stability.
+                                                                                                                  Contact ABRACON for wider
+                                                                                                                  Operating Temp. Range.
+
+                                              5101 Hidden Creek Ln Spicewood TX 78669                             REVISED: 10.06.2020
+                                              Phone: 512-371-6159 | Fax: 512-351-8858
+                                              For terms and conditions of sales, please visit:                            ABRACON IS
+                                              www.abracon.com                                                             ISO9001-2015
+                                                                                                                           CERTIFIED
+                           IoT OPTIMIZED LOW PROFILE QUARTZ CRYSTAL
+
+         ABM11W SERIES                                                                                                                                                                                               2.0 x 1.6 x 0.5mm
+                                                                                                                                                                                                       Pb RoHS/RoHS II Compliant
+TYPICAL FREQUENCY Vs. TEMPERATURE CHARACTERISTICS
+                                                                                                                                                                                                  MSL = N/A: NOT APPLICABLE
+
+                                Frequency Stability vs. Temperature (ABM11W Package)                                                                                             Frequency Stability vs. Temperature (ABM11W Package)
+
+                           100                                                                                                                                100
+
+                           90   16.0000MHZ Unit 1                                                                                                             90        16.0000MHZ Unit 1
+
+                           80   16.0000MHZ Unit 2  Part # Configuration of tested samples:                                                                    80        16.0000MHZ Unit 2         Part # Configuration of tested samples:
+
+                           70   27.0000MHz Unit 1    ABM11W-16.0000MHz-4-K2Q-T                                                                                70        27.0000MHz Unit 1           ABM11W-16.0000MHz-4-K2Q-T
+                                                     ABM11W-27.0000MHz-4-K2Q-T                                                                                                                      ABM11W-27.0000MHz-4-K2Q-T
+                           60   27.0000MHz Unit 2    ABM11W-50.0000MHz-4-K2Q-T                                                                                60        27.0000MHz Unit 2           ABM11W-50.0000MHz-4-K2Q-T
+
+Frequency Stability (ppm)  50   50.0000MHz Unit 1                                                                                  Frequency Stability (ppm)  50        50.0000MHz Unit 1
+
+                           40   50.0000MHz Unit 2                                                                                                             40        50.0000MHz Unit 2
+
+                           30                                                                                                                                 30
+
+                           20                                                                                                                                 20
+
+                           10                                                                                                                                 10
+
+                           0                                                                                                                                  0
+
+                           -10                                                                                                                                -10
+
+                           -20                                                                                                                                -20
+
+                           -30                                                                                                                                -30
+
+                           -40                                                                                                                                -40
+
+                           -50                                                                                                                                -50
+                               -40 -35 -30 -25 -20 -15 -10 -5 0 5 10 15 20 25 30 35 40 45 50 55 60 65 70 75 80 85
+                                                                                                                                                                   -40  -25  -10           5  20  35            50  65  80                 95  110  125
+
+                                                   Temperature (ºC)                                                                                                                               Temperature (ºC)
+
+TYPICAL ESR (EQUIVALENT SERIES RESISTANCE) Vs. TEMPERATURE CHARACTERISTICS
+
+                                      ESR (Equivalent Series Resistance) vs. Operating Temperature                                                            100       ESR (Equivalent Series Resistance) vs. Operating Temperature
+                                                    (ABM11W Package plated @ 4.0pF Load)                                                                       90                     (ABM11W Package plated @ 4.0pF Load)
+                                                                                                                                                               80
+                           100                                                                                                                                 70                                                                                                      16.0000MHz Unit 1
+                                                                                                                                                               60                                                                                                      16.0000MHz Unit 2
+                           90                                                                                                                                  50                                                                                                      16.0000MHz Unit 3
+                                                                                                                                                               40                                                                                                      27.0000MHz Unit 1
+                           80                                                                                   16.0000MHz Unit 1                              30                                                                                                      27.0000MHz Unit 2
+                                                                                                                                                               20                                                                                                      27.0000MHz Unit 3
+                           70                                                                                   16.0000MHz Unit 2                              10                                                                                                      50.0000MHz Unit 1
+                                                                                                                                                                 0                                                                                                     50.0000MHz Unit 2
+ESR in                                                                                                          16.0000MHz Unit 3  ESR in                          -40                                                                                                 50.0000MHz Unit 3
+
+                           60                                                                                   27.0000MHz Unit 1                                       -25 -10 5 20 35 50 65 80 95 110 125
+
+                           50                                                                                   27.0000MHz Unit 2
+
+                           40                                                                                   27.0000MHz Unit 3
+
+                           30                                                                                   50.0000MHz Unit 1
+
+                                                                                                                50.0000MHz Unit 2
+
+                           20                                                                                   50.0000MHz Unit 3
+
+                           10
+
+                                0
+                                  -40-35-30-25-20-15-10 -5 0 5 10 15 20 25 30 35 40 45 50 55 60 65 70 75 80 85
+
+                                                   Temperature (ºC)                                                                                                                           Temperature (ºC)
+
+                           (*) Plating Load = Load Capacitance (CL)
+
+                                                                                                                5101 Hidden Creek Ln Spicewood TX 78669                                                             REVISED: 10.06.2020
+                                                                                                                Phone: 512-371-6159 | Fax: 512-351-8858
+                                                                                                                For terms and conditions of sales, please visit:                                                            ABRACON IS
+                                                                                                                www.abracon.com                                                                                             ISO9001-2015
+                                                                                                                                                                                                                             CERTIFIED
+IoT OPTIMIZED LOW PROFILE QUARTZ CRYSTAL
+
+        ABM11W SERIES                                                                                        2.0 x 1.6 x 0.5mm
+                                                                                               Pb RoHS/RoHS II Compliant
+TYPICAL FREQUENCY TOLERANCE DISTRIBUTION (AT 25°C ± 3°C)
+                                                                                          MSL = N/A: NOT APPLICABLE
+                                           Frequency Tolerance Distribution
+
+                                                                        100 samples
+                                                               16.0000MHz-50.0000MHz
+
+-20 -18 -15 -13 -10  -8      -5  -3         0           3      5      8               10  13   15      18      20
+
+                                            ppm
+
+TYPICAL ESR DISTRIBUTION (AT 25°C ± 3°C)                       ESR Distribution @ 27.0000MHz
+
+        ESR Distribution @ 16.0000MHz                                            100 samples
+
+                            100 samples                                       MAX ESR = 28.3 
+
+                           MAX ESR = 89.5 
+
+5 10 15 20 25 30 35 40 45 50 55 60 65 70 75 80 85 90 5     10         15              20  25       30      35      40
+
+ESR in                                                                                ESR in 
+
+                         ESR Distribution @ 50.0000MHz
+
+                                           100 samples
+
+                                         MAX ESR = 13.4 
+
+5                        10      15              20               25                  30
+
+                                     ESR in 
+
+                                 5101 Hidden Creek Ln Spicewood TX 78669                       REVISED: 10.06.2020
+                                 Phone: 512-371-6159 | Fax: 512-351-8858
+                                 For terms and conditions of sales, please visit:                      ABRACON IS
+                                 www.abracon.com                                                       ISO9001-2015
+                                                                                                        CERTIFIED
+IoT OPTIMIZED LOW PROFILE QUARTZ CRYSTAL
+
+       ABM11W SERIES                                                                        2.0 x 1.6 x 0.5mm
+                                                                              Pb RoHS/RoHS II Compliant
+SPICE MODELS (BASED ON TYPICAL VALUES AT 25°C ± 3°C)
+                                                                         MSL = N/A: NOT APPLICABLE
+
+MECHANICAL DIMENSIONS
+
+Note:
+Due to material availability the Chamfer could be located on pin #1, 2 or 4. Be advised that the Chamfer location has no impact on the
+electrical performance of the device.
+
+DIMENSIONS: MM
+
+                       5101 Hidden Creek Ln Spicewood TX 78669           REVISED: 10.06.2020
+                       Phone: 512-371-6159 | Fax: 512-351-8858
+                       For terms and conditions of sales, please visit:          ABRACON IS
+                       www.abracon.com                                           ISO9001-2015
+                                                                                  CERTIFIED
+IoT OPTIMIZED LOW PROFILE QUARTZ CRYSTAL
+
+        ABM11W SERIES                                                                                    2.0 x 1.6 x 0.5mm
+                                                                                           Pb RoHS/RoHS II Compliant
+REFLOW PROFILE
+                                                                                      MSL = N/A: NOT APPLICABLE
+
+Zone                                Description  Temperature         Time
+
+   1                                    Preheat    TSMIN ~ TSMAX  60 ~ 120 sec.
+   2                                    Reflow   150°C ~ 180°C    45 ~ 90 sec.
+   3                                  Peak Heat
+                                                         TL          10 sec.
+                                                       217°C
+
+                                                         TP
+                                                   260°C MAX
+
+PACKAGING
+T3: Tape and reel (3,000 pcs/reel)
+
+                                                                  DIMENSIONS: mm
+
+                                    5101 Hidden Creek Ln Spicewood TX 78669           REVISED: 10.06.2020
+                                    Phone: 512-371-6159 | Fax: 512-351-8858
+                                    For terms and conditions of sales, please visit:          ABRACON IS
+                                    www.abracon.com                                           ISO9001-2015
+                                                                                               CERTIFIED
+

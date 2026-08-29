@@ -1,0 +1,940 @@
+OPTIREGTM linear voltage regulator
+TLS202B1MBV33
+
+Fixed linear voltage post regulator
+
+Features
+
+· Output voltage 3.3 V
+· Output voltage accuracy of ± 3%
+· Output currents up to 150 mA
+· Extended input voltage operating range of 2.7 V to 18 V
+· Enable functionality
+· Low dropout voltage, typically 290 mV
+· Very low current consumption, typically 50 µA
+· Very low shutdown current, typically 0.01 µA
+· Very high PSRR, typically 63 dB at 10 kHz
+· Output current limitation
+· Shortcircuit protected
+· Overtemperature shutdown
+· Wide temperature range from -40°C up to 150°C
+· Suitable for use in automotive electronics as post regulator
+· Green Product (RoHS-compliant)
+
+Potential applications
+
+Suitable for use in automotive electronics as post regulator.
+
+Product validation
+
+Qualified for automotive applications. Product validation according to AEC-Q100.
+
+Description
+
+The OPTIREGTM linear TLS202B1MBV33 is a monolithic integrated fixed linear voltage post regulator for load
+currents up to 150 mA. The IC regulates an input voltage VI up to 18 V to a fixed output voltage of 3.3 V with a
+precision of ± 3%. The TLS202B1MBV33 is especially designed for applications requiring very low standby
+currents, for example, with a permanent connection to the preregulators like DCDC converters. The regulator
+is not designed to operate with a direct connection to the battery. The component can be enabled/disabled
+via the Enable input. The device is available in a very small surface-mounted PG-SCT595 package. The device
+is designed for the harsh environment of automotive applications. Therefore, it is protected against overload,
+
+Datasheet                                                                           Rev. 1.01
+                                                                                  2023-12-06
+www.infineon.com/OPTIREG-linear  1
+OPTIREGTM linear voltage regulator TLS202B1MBV33
+
+Fixed linear voltage post regulator
+
+short circuit, and overtemperature conditions by the implemented output current limitation and the
+overtemperature shutdown circuit. The TLS202B1MBV33 can be also used in all other applications requiring a
+stabilized 3.3 V voltage.
+
+The input capacitor CI is recommended for compensating line influences. The output capacitor CQ is necessary
+for the stability of the regulating circuit. Stability is guaranteed at values specified in Table 3 within the whole
+operating temperature range.
+
+Type           Package                            Marking
+TLS202B1MBV33  PG-SCT595                          21
+
+Datasheet                 2                                Rev. 1.01
+
+                                                           2023-12-06
+OPTIREGTM linear voltage regulator TLS202B1MBV33
+
+Fixed linear voltage post regulator
+
+Table of contents
+
+           Features . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1
+
+           Potential applications . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1
+
+           Product validation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1
+
+           Description . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1
+
+           Table of contents . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+
+1          Block diagram . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+
+2          Pin configuration . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+
+2.1        Pin assignment . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+
+2.2        Pin definitions and functions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+
+3          General product characteristics . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+
+3.1        Absolute maximum ratings . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+
+3.2        Functional range . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+
+3.3        Thermal resistance . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+
+4          Voltage regulator . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+
+4.1        Description voltage regulator . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+
+4.2        Electrical characteristics voltage regulator . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+
+4.3        Typical performance characteristics voltage regulator . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+
+5          Current consumption . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+
+5.1        Description current consumption . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+
+5.2        Electrical characteristics current consumption . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+
+5.3        Typical performance characteristics current consumption . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+
+6          Enable function . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+
+6.1        Description of the enable function . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+
+6.2        Electrical characteristics enable function . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+
+6.3        Typical performance characteristics enable function . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15
+
+7          Application information . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
+
+7.1        Further application information . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
+
+8          Package outlines . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17
+
+9          Revision history . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18
+
+Datasheet          3                              Rev. 1.01
+
+                                                  2023-12-06
+OPTIREGTM linear voltage regulator TLS202B1MBV33
+
+Fixed linear voltage post regulator
+
+Block diagram
+
+1          Block diagram
+
+           I                                                   Q
+
+                                Current Limitation
+
+                        Driver
+
+                  Temperature   Internal            Bandgap
+                   Shutdown     Supply              Reference
+
+           EN
+
+                                                               GND
+
+Figure 1 Block diagram
+
+Datasheet                       4                                   Rev. 1.01
+
+                                                                    2023-12-06
+OPTIREGTM linear voltage regulator TLS202B1MBV33
+
+Fixed linear voltage post regulator
+
+Pin configuration
+
+2          Pin configuration
+
+2.1        Pin assignment
+
+                                          5     4
+
+                                                 12 3
+
+                                                                                  SCT595.vsd
+
+Figure 2 Pin configuration package PG-SCT595-5
+
+2.2        Pin definitions and functions
+
+Table 1 Pin definitions and functions
+
+Pin Symbol Function
+
+1I         Input
+           IC supply. For compensating line influences, a capacitor of 220 nF close to the IC pin is
+           recommended
+
+2 GND      Ground reference
+           Internally connected to pin 5. Connect to heatsink area.
+           For thermal reasons, both ground pins 2 and 5 have to be soldered
+
+3Q         Output
+           Block to GND with a capacitor close to the IC terminals, respecting capacitance and ESR
+           requirements given in Table 3
+
+4 EN       Enable
+           A low signal disables the IC. A high signal switches it on.
+           Connect to the input I if the enable functionality is not required
+
+5 GND      Ground reference
+           Internally connected to pin 2. Connect to heatsink area.
+           For thermal reasons, both ground pins 2 and 5 have to be soldered
+
+Datasheet                                    5                                                Rev. 1.01
+
+                                                                                              2023-12-06
+OPTIREGTM linear voltage regulator TLS202B1MBV33
+
+Fixed linear voltage post regulator
+
+General product characteristics
+
+3          General product characteristics
+
+3.1        Absolute maximum ratings
+
+Table 2 Absolute maximum ratings 1)
+
+Tj = -40°C to +150°C; all voltages with respect to ground (unless otherwise specified).
+
+Parameter             Symbol         Values     Unit Note or Test Condition Number
+
+                              Min. Typ. Max.
+
+Input I
+
+Voltage               VI      -0.3 ­         20 V   ­                                    P_4.1.1
+Output Q
+
+Voltage               VQ      -0.3 ­         5.5 V  ­                                    P_4.1.2
+Enable EN
+
+Voltage               VEN     -0.3 ­         20 V   ­                                    P_4.1.3
+Temperature
+
+Junction temperature  Tj      -40 ­          150 °C ­                                    P_4.1.4
+Storage temperature                          150 °C ­                                    P_4.1.5
+ESD susceptibility    Tstg    -50 ­
+ESD absorption
+                      VESD,HBM -4    ­       4  kV  2) Human body model P_4.1.6
+ESD absorption                                      (HBM)
+                      VESD,CDM -750 ­        750 V  3) Charged-device model P_4.1.7
+                                                    (CDM) at all pins
+
+1) Not subject to production test, specified by design.
+2) ESD susceptibility, HBM according to ANSI/ESDA/JEDEC JS001 (1.5 k, 100 pF).
+3) ESD susceptibility, charged-device model "CDM" ESDA STM5.3.1 or ANSI/ESD S.5.3.1.
+
+Notes
+
+1. Stresses above the ones listed here may cause permanent damage to the device. Exposure to absolute
+    maximum rating conditions for extended periods may affect device reliability.
+
+2. Integrated protection functions are designed to prevent IC destruction under fault conditions described in the
+    datasheet. Fault conditions are considered as "outside" normal operating range. Protection functions are not
+    designed for continuous repetitive operation.
+
+Datasheet                               6                                                Rev. 1.01
+
+                                                                                         2023-12-06
+OPTIREGTM linear voltage regulator TLS202B1MBV33
+
+Fixed linear voltage post regulator
+
+General product characteristics
+
+3.2            Functional range
+
+Table 3 Functional range
+
+Parameter                             Symbol          Values     Unit Note or                            Number
+
+                                                 Min. Typ. Max.      Test Condition
+
+Input voltage                         VI         2.7 ­        18 V   ­                                   P_4.2.1
+                                                                                                         P_4.2.2
+Output capacitor requirements CQ                 1    ­       ­  µF  1)
+for stability                                                                                            P_4.2.3
+
+Output capacitor requirements ESR(CQ) ­               ­       10     2)
+
+for stability
+
+Junction temperature                  Tj         -40 ­        150 °C ­                                   P_4.2.4
+
+1) The minimum output capacitance requirement is applicable for a worst-case capacitance tolerance of 30%.
+
+2) Relevant ESR value at f = 10 kHz.
+
+Note:          Within the functional or operating range, the IC operates as described in the circuit description. The
+               electrical characteristics are specified within the conditions given in the electrical characteristics
+               table.
+
+3.3            Thermal resistance
+
+Note:          This thermal data was generated in accordance with JEDEC JESD51 standards. For more
+               information, go to www.jedec.org.
+
+Table 4 Thermal resistance
+
+Parameter                 Symbol                    Values       Unit Note or Test Condition Number
+
+                                              Min. Typ. Max.
+
+Junction to ambient       RthJA               ­       81 ­       K/W 1) 2s2p board                       P_4.3.1
+Junction to ambient
+Junction to ambient       RthJA               ­       217 ­      K/W 2) Footprint only                   P_4.3.2
+
+Junction to ambient       RthJA               ­       117 ­      K/W 2) 300 mm2 PCB heatsink P_4.3.3
+
+                                                                     area
+
+                          RthJA               ­       103 ­      K/W 2) 600 mm2 PCB heatsink P_4.3.4
+
+                                                                     area
+
+Junction to soldering point RthJSP ­                  30 ­       K/W Pins 2, 5 fixed to TA               P_4.3.5
+
+1) The specified RthJA value is according to JESD51-2,-5,-7 at natural convection on FR4 2s2p board. The product (chip
+    and package) was simulated on a 76.2 × 114.3 × 1.5 mm3 board with 2 inner copper layers (2 × 70 µm Cu,
+
+2 × 35 µm Cu). Where applicable, a thermal via array next to the package contacted to the first inner copper layer.
+
+2) Package mounted on PCB FR4; 80 × 80 × 1.5 mm3; 35 µm Cu, 5 µm Sn; horizontal position; zero airflow.
+
+Not subject to production test; specified by design.
+
+Datasheet                                                7                                                  Rev. 1.01
+
+                                                                                                         2023-12-06
+OPTIREGTM linear voltage regulator TLS202B1MBV33
+
+Fixed linear voltage post regulator
+
+Voltage regulator
+
+4          Voltage regulator
+
+4.1        Description voltage regulator
+
+The output voltage VQ is controlled as follows: It is divided by the resistor divider. This fraction is then
+compared to an internal reference and drives the pass transistor accordingly.
+
+The control loop stability depends on the output capacitor CQ, the load current, the chip temperature, and the
+circuit design. To ensure stable operation, the requirements for output capacitance and equivalent series
+
+resistance ESR, given in Table 3, have to be maintained. For details see also the typical stability graph of
+
+Output capacitor series resistance ESR(CQ) versus output current IQ. As the output capacitor also has to
+buffer load steps, it should be sized according to the needs of the application.
+
+An input capacitor CI is recommended to compensate line influences. Connect the capacitors close to the
+terminals of the component.
+
+In case the load current is above the specified limit, for example, in case of a short circuit, the output current
+limitation limits the current. The output voltage is therefore decreasing at the same time.
+
+The overtemperature shutdown circuit prevents the IC from immediate destruction under fault conditions (for
+example, output continuously short-circuited) by switching off the power stage. After the chip has cooled
+down, the regulator restarts. This leads to an oscillatory behavior of the output voltage until the fault is
+removed. However, junction temperatures above 150°C are outside the maximum ratings and therefore
+significantly reduce the IC's lifetime.
+
+                                                                                   Regulated
+                                                                          IQ       Output Voltage
+           Supply II  I                                              Q
+
+                                      Current Limitation
+
+                         Driver                                               C
+
+           CI  VI                                                             ESR             VQ   LOAD
+
+                                                                                   CQ
+
+                         Temperature                      Bandgap
+                          Shutdown                        Reference
+
+                                                                     GND
+
+Figure 3 Block diagram voltage regulator circuit
+
+Datasheet                                 8                                                        Rev. 1.01
+
+                                                                                                   2023-12-06
+OPTIREGTM linear voltage regulator TLS202B1MBV33
+
+Fixed linear voltage post regulator
+
+Voltage regulator
+
+4.2        Electrical characteristics voltage regulator
+
+Table 5 Electrical characteristics
+
+VI = 4.3 V; Tj = -40°C to +150°C; all voltages with respect to ground (unless otherwise specified)
+
+Parameter                  Symbol      Values       Unit Note or Test Condition Number
+
+                                    Min. Typ. Max.
+
+Output voltage             VQ       3.2 3.3 3.4 V        IQ = 10 mA; Tj = 25°C                      P_5.2.1
+                                                                                                    P_5.2.2
+Output voltage             VQ       3.17 3.3 3.43 V      IQ = 10 mA                                 P_5.2.3
+                                                         1) IQ = 150 mA                             P_5.2.4
+Dropout voltage            Vdr      ­  290 570 mV                                                   P_5.2.5
+                                                         IQ = 1 mA to 150 mA
+Load regulation            VQ       -80 -25 ­       mV                                              P_5.2.6
+                                                         VI = 4.3 V to 10 V;                        P_5.2.7
+Line regulation            VQ       ­  1.88 37.6 mV      IQ = 1 mA
+
+Output current limitation  IQ       151 300 ­       mA   0 V  VQ  3.0 V
+                                                         2) ff = 10 kHz; IQ = 50 mA;
+Power supply ripple rejection PSRR  ­  63 ­         dB   Tj = 25°C; Vin = 4.3 V;
+                                                         VI = 1 Vpp; Cout = 1 µF
+                                                         (ceramic capacitor)
+
+Overtemperature shutdown Tj,sd      151 170 190 °C       2)                                         P_5.2.8
+threshold
+
+1) Dropout voltage is defined as the difference between input and output voltage when the output voltage decreases
+    100 mV from output voltage measured at VI = VQ,nom + 1 V, ILoad = 150 mA.
+
+2) Parameter is not subject to production test, specified by design.
+
+Datasheet                              9                                                            Rev. 1.01
+
+                                                                                                    2023-12-06
+OPTIREGTM linear voltage regulator TLS202B1MBV33
+
+Fixed linear voltage post regulator
+
+Voltage regulator
+
+4.3           Typical performance characteristics voltage regulator
+
+VEN = 5 V (unless otherwise noted)
+
+Output voltage VQ versus                                                      Output voltage VQ versus
+input voltage VI (                                                            junction temperature Tj
+
+       4                                                                                                    3.32
+                                                                                                                    VI = 4.3V
+                                                               IQ = 100 mA .
+     3.5                                                                                                    3.31
+
+     3                                                                                                      3.3
+
+     2.5
+
+                                                                                                            3.29
+
+VQ [V]2
+                                                                                                    VQ [V]
+
+                                                                                                            3.28
+
+     1.5
+
+                                                                                                            3.27
+
+     1
+
+                                    Tj = -40 °C                                                             3.26                                    IQ = 1 mA
+                                                                                                            3.25                                    IQ = 10 mA
+     0.5                            Tj = 25 °C                                                                                                      IQ = 150 mA
+                                                                                                               -50
+                                    Tj = 150 °C
+
+     0    0      1  2          3    4            5                                                                             0      50            100  150
+
+                       VI [V]                                                                                                         Tj [°C]
+
+Line regulation output voltage VQ versus                                      Load regulation output voltage VQ versus
+input voltage VI                                                              load current IQ
+
+     3.32
+
+                                    IQ = 10 mA                                                                                                           VI = 4.3 V
+
+     3.31                                                                                               3.31
+                                                                                                         3.3
+     3.3
+                                                                                                        3.29
+     3.29                                                                                               3.28
+                                                                                                        3.27
+VQ [V]                                                                                                  3.26
+                                                                                                VQ [V]  3.25
+                                                                                                        3.24
+     3.28
+                                                                                                              0
+     3.27
+
+     3.26                           Tj = -40 °C                                                                                                     Tj = -40 °C
+                                    Tj = 25 °C                                                                                                      Tj = 25 °C
+                                                                                                                                                    Tj = 125 °C
+                                    Tj = 150 °C                                                                                                     Tj = 150 °C
+
+     3.25  4  6     8 10 12 14 16 18                                                                                              50           100               150
+
+                       VI [V]                                                                                                         IQ [mA]
+
+Datasheet                                                                     10                                                                                     Rev. 1.01
+
+                                                                                                                                                         2023-12-06
+OPTIREGTM linear voltage regulator TLS202B1MBV33
+
+Fixed linear voltage post regulator
+
+Voltage regulator
+
+Dropout voltage Vdr versus                                             Output current limitation IQ,max versus
+load current IQ                                                        junction temperature Tj
+
+550                                                                                                          400
+                                                       VQ,nom = 3.3 V
+                                                                                                             380                    VQ = 0 V (forced) .
+500
+
+450                                                                                                          360
+
+400                                                                                                          340
+
+350
+
+Vdr [mV]                                                                                                     320
+                                                                                                IQ,max [mA]
+300
+
+                                                                                                             300
+
+250
+
+                                                                                                             280
+
+200
+
+150                                                                                                          260
+
+100                                   Tj = -40 qC                                                            240
+                                      Tj = 25 qC
+50                                    Tj = 125 qC                                                            220
+                                      Tj = 150 qC                                                            200
+                                                                                                                                              VI = 4.3 V
+                                                                                                               -50
+0    0          50               100         150                                                                    0      50            100           150
+
+                        IQ [mA]                                                                                            Tj [°C]
+
+PSRR vs. frequency                                                     Output capacitor series resistance ESR(CQ) versus
+                                                                       output current IQ
+
+100                                                                                                          50
+
+                                 IL = 50 mA
+                                 Tj = 25 °C
+90                               CQ = 1 F Ceramic .                                                          45
+
+80                                                                                                           40
+
+70                                                                                                           35
+
+60                                                                                                           30
+PSRR [dB]
+50                                                                                               ESR(CQ) []  25                               Max ESR
+
+                                                                                                                                              Min ESR
+
+40                                                                                                           20
+
+30                                                                                                           15
+
+20                                                                                                           10
+
+10                                                                                                           5                      CQ = 1 F
+                                                                                                                                    Min ESR is equal to
+
+                                                                                                                                    built-in ESR of Cap. .
+
+0          100      1k          10k                1M                                                            0     50           100                150
+10                                    100k
+
+                        f [Hz]                                                                                             IQ [mA]
+
+Datasheet                                                              11                                                                                 Rev. 1.01
+
+                                                                                                                                              2023-12-06
+OPTIREGTM linear voltage regulator TLS202B1MBV33
+
+Fixed linear voltage post regulator
+
+Current consumption
+
+5          Current consumption
+
+5.1        Description current consumption
+
+The current consumption of the device is characterizing the current the device needs to operate. The
+quiescent current is describing the current consumption in a very low load condition (for example, if the
+supplied microcontroller is in sleep mode). The TLS202B1MBV33 has an enable functionality to shutdown the
+device, in case it is not needed. During shutdown the device has a very low current consumption. The current
+consumption of the device can be determined by measuring the current flowing out of the GND pin and is
+defined as the delta between II and (IQ + IEN).
+
+                          II       I                    Q  IQ
+
+                                          TLS202B1
+
+                          IEN      EN
+
+                                                               C
+
+           VI         CI  VEN                                  ESR      VQ          LOAD
+
+                                                                    CQ
+
+                                          GND
+
+                                           Iq+IEN
+
+Figure 4 Parameter definitions of the current consumption
+
+5.2        Electrical characteristics current consumption
+
+Table 6 Electrical characteristics
+
+VI = 4.3 V; Tj = -40°C to +150°C; all voltages with respect to ground (unless otherwise specified)
+
+Parameter                      Symbol     Values           Unit Note or Test Condition Number
+
+                                       Min. Typ. Max.
+
+Quiescent current              Iq      ­  50 75 µA IQ = 10 µA; Tj = 25°C                            P_6.2.1
+Iq = II ­ IQ
+Quiescent current              Iq      ­  ­             100 µA IQ = 10 µA; Tj  125°C                P_6.2.2
+Iq = II ­ IQ
+Current consumption            Iq      ­  150 200 µA IQ = 50 mA                                     P_6.2.3
+Iq = II ­ IQ
+Quiescent current in           Iq,off  ­  0.01 1           µA VI = 6 V; VEN = 0 V;                  P_6.2.4
+shutdown
+                                                                  Tj  125°C; VQ = 0 V
+
+Datasheet                                           12                                              Rev. 1.01
+
+                                                                                                    2023-12-06
+OPTIREGTM linear voltage regulator TLS202B1MBV33
+
+Fixed linear voltage post regulator
+
+Current consumption
+
+5.3             Typical performance characteristics current consumption
+
+VEN = 5 V (unless otherwise noted)
+
+Quiescent current Iq versus                                             Current consumption Iq versus
+input voltage VI                                                        junction temperature Tj
+
+        200                                                                                                 160
+                                                                                                            140
+                                                      Tj = -40 °C                                           120                VI = 4.3 V
+                                                                                                            100
+        180                                           Tj = 25 °C
+                                                                                                             80
+        160                                           Tj = 150 °C                                            60
+                                                                                                             40
+        140                                                                                                  20
+
+        120                                                                                                    0
+                                                                                                              -50
+Iq [A]  100
+                                                                                                    Iq [A]
+
+        80
+
+        60
+
+        40
+
+          20                                             IQ = 10 A                                                             IQ = 10 A
+                                                      14 16 18                                                                 IQ = 50 mA
+            0
+              2 4 6 8 10 12                                                                                        0  50       100         150
+                                              VI [V]
+                                                                                                                      Tj [°C]
+Current consumption Iq versus
+load current IQ
+
+        180
+        160 VI = 4.3 V
+
+        140
+
+        120
+
+Iq [A]  100
+
+        80
+
+        60
+
+        40
+
+                                                      Tj = -40 °C
+
+        20                                            Tj = 25 °C
+
+                                                      Tj = 150 °C
+
+        0    0          50           100                           150
+
+                            IQ [mA]
+
+Datasheet                                                               13                                                                 Rev. 1.01
+
+                                                                                                                                           2023-12-06
+OPTIREGTM linear voltage regulator TLS202B1MBV33
+
+Fixed linear voltage post regulator
+
+Enable function
+
+6          Enable function
+
+6.1        Description of the enable function
+
+The TLS202B1MBV33 can be turned on or turned off by the EN input. The parameter VEN is the voltage provided
+to the EN pin as shown in Figure 4.
+
+With voltage levels lower than VEN,Lo applied to the EN input, the device will be turned off. During this state, the
+device is in shutdown with a very low current consumption Iq,off.
+
+Changing the voltage at the EN input from VEN,Hi to VEN,Lo will trigger the start-up of the device. For voltages
+higher than VEN,Hi, the device will regulate the output voltage to the nominal value as described in Chapter 4.
+
+6.2        Electrical characteristics enable function
+
+Table 7 Electrical characteristics
+
+VI = 4.3 V; Tj = -40°C to +150°C; all voltages with respect to ground (unless otherwise specified)
+
+Parameter                  Symbol                Values       Unit Note or                          Number
+
+                                              Min. Typ. Max.      Test Condition                    P_7.2.1
+                                                                                                    P_7.2.2
+Enable high voltage level  VEN,Hi             2  ­       ­    V   VQ,on  3.135 V                    P_7.2.3
+
+Enable low voltage level   VEN,Lo             ­  ­       0.4 V    VQ,off  200 mV
+
+Enable pin current         IEN                ­  ­       5    µA  1) VEN = 5 V
+
+1) Enable pin current flows into the EN pin.
+
+Datasheet                                           14                                              Rev. 1.01
+
+                                                                                                    2023-12-06
+OPTIREGTM linear voltage regulator TLS202B1MBV33
+
+Fixed linear voltage post regulator
+
+Enable function
+
+6.3         Typical performance characteristics enable function
+
+Power-up timing                                                        Enable thresholds VEN versus
+                                                                       junction temperature Tj
+       5                                                          VEN
+     4.5                                                          VQ            2
+                                                                                                                  VEN increasing (Off-to-On)
+       4                                                    IQ = 1mA                                              VEN decreasing (On-to-Off) .
+     3.5    50 100 150 200 250 300 350
+                                                                             1.8
+       3                           t [s]
+     2.5                                                                                                   1.6
+
+V [V]  2                                                                                                   1.4
+                                                                                               VEN,th [V]1.5
+
+       1                                                                                                   1.2
+     0.5
+                                                                                                           1
+       0
+         0                                                                                                 0.8   0  50       100  150
+                                                                                                            -50
+
+                                                                                                                    Tj [°C]
+
+Datasheet                                                              15                                                         Rev. 1.01
+
+                                                                                                                                  2023-12-06
+OPTIREGTM linear voltage regulator TLS202B1MBV33
+
+Fixed linear voltage post regulator
+
+Application information
+
+7          Application information
+
+Note:      The following information is given as a hint for the implementation of the device only and shall not
+           be regarded as a description or warranty of a certain functionality, condition or quality of the device.
+
+           Vin                    I                      GND
+           e.g. 220nF                      1    5
+
+                              GND                           EN
+                                           2
+                                                4
+           VQ                 Q
+                    1µF                 3                      From µC
+
+                                            APPLICATION_DIAGRAM_EN - PACKAGE.VSD
+
+Figure 5 Application diagram
+
+Note:      This is a very simplified example of an application circuit. The function must be verified in the real
+           application.
+
+A typical application circuit of the TLS202B1MBV33 is shown in Figure 5. It shows a generic configuration of
+the voltage regulator, with the recommendable minimum number of components one should use.
+Theoretically, if there is no risk of high frequency noise at all, even the small input filter capacitor can be
+omitted. For a normal operation mode of the device only an output capacitor and a small ceramic input
+capacitor are needed. Depending on the application's environment, additional components like an input
+buffer capacitor or a reverse polarity protection diode can be considered as well.
+
+Input filter capacitor CI
+A small ceramic capacitor (for example, 220 nF in Figure 5) at the device input helps filtering high frequency
+noise. To reach the best filter effect, this capacitor should be placed as close as possible to the input pin. The
+input filter capacitor does not have an influence on the stability of the regulation loop of the device, but in case
+of fast load changes an input capacitor can buffer the input voltage. Otherwise the parasitic inductance of the
+input line length can drop the input voltage at the IC terminals and influence the output voltage.
+
+Output capacitor CQ
+The output capacitor is the external component that is required in any case as it is a part of the device's
+regulation loop. To maintain stability of this loop, the TLS202B1MBV33 requires at least an output capacitor
+respecting the values given in Table 3. The given parameters ensure a stable regulation loop in general, in
+case of fast load changes in the application, the output capacitance may have to be increased according to the
+requirements for load responses.
+
+7.1        Further application information
+
+For further information you may contact https://www.infineon.com.
+
+Datasheet                                   16                                    Rev. 1.01
+
+                                                                                  2023-12-06
+OPTIREGTM linear voltage regulator TLS202B1MBV33
+
+Fixed linear voltage post regulator
+
+Package outlines
+
+8          Package outlines
+
+                                            2.9 ±0.2       B
+
+                                            (2.2)
+
+                                  +0.1      (1.45)
+                                  -0.05
+                             1.2                                                   1.1 MAX.
+                                                                                       0.1 MAX.
+                                (0.4)1)               (0.3)
+
+                                               54
+                     (0.13)
+                          (0.23)1)
+
+                                                                           2.5 ±0.1
+                                                                                0.25 ±0.1
+                                                                                                           1.6 ±0.1
+                                            1  23          +0.1
+                                                           -0.05
+                                     +0.1             0.3                                   +0.1   A
+                                     -0.05                                                  -0.06
+                     0.25 M  B  0.6                                                0.15
+
+                                                      0.95                         0.2 M A
+                                                      1.9
+
+                     1) Contour of slot depends on profile of gull-wing lead form
+
+                                                                                            SCT595-PO V05
+
+Figure 6 PG-SCT595 1)
+
+Green Product (RoHS-compliant)
+To meet the world-wide customer requirements for environmentally friendly products and to be compliant
+with government regulations the device is available as a Green Product. Green Products are RoHS-compliant
+(Pb-free finish on leads and suitable for Pb-free soldering according to IPC/JEDEC J-STD-020).
+
+Further information on packages
+https://www.infineon.com/packages
+
+1) Dimensions in mm
+
+Datasheet                                                         17                                                   Rev. 1.01
+                                                                                                                     2023-12-06
+OPTIREGTM linear voltage regulator TLS202B1MBV33
+
+Fixed linear voltage post regulator
+
+Revision history
+
+9          Revision history
+
+Revision   Date        Changes
+1.01       2023-12-06  Editorial changes and template update
+1.0        2015-06-23  Initial datasheet
+
+Datasheet                    18                               1.01
+
+                                                              2023-12-06
+Trademarks
+All referenced product or service names and trademarks are the property of their respective owners.
+
+Edition 2023-12-06                IMPORTANT NOTICE                                          For further information on technology, delivery terms
+Published by                                                                                and conditions and prices, please contact the nearest
+Infineon Technologies AG          The information given in this document shall in no        Infineon Technologies Office (www.infineon.com).
+81726 Munich, Germany             event be regarded as a guarantee of conditions or
+                                  characteristics ("Beschaffenheitsgarantie").              WARNINGS
+© 2023 Infineon Technologies AG.                                                            Due to technical requirements products may contain
+All Rights Reserved.              With respect to any examples, hints or any typical        dangerous substances. For information on the types
+                                  values stated herein and/or any information regarding     in question please contact your nearest Infineon
+Do you have a question about any  the application of the product, Infineon Technologies     Technologies office.
+aspect of this document?          hereby disclaims any and all warranties and liabilities
+Email: erratum@infineon.com       of any kind, including without limitation warranties of   Except as otherwise explicitly approved by Infineon
+                                  non-infringement of intellectual property rights of any   Technologies in a written document signed by
+Document reference                third party.                                              authorized representatives of Infineon Technologies,
+Z8F53680069                                                                                 Infineon Technologies' products may not be used in
+                                  In addition, any information given in this document is    any applications where a failure of the product or any
+                                  subject to customer's compliance with its obligations     consequences of the use thereof can reasonably be
+                                  stated in this document and any applicable legal          expected to result in personal injury.
+                                  requirements, norms and standards concerning
+                                  customer's products and any use of the product of
+                                  Infineon Technologies in customer's applications.
+
+                                  The data contained in this document is exclusively
+                                  intended for technically trained staff. It is the
+                                  responsibility of customer's technical departments to
+                                  evaluate the suitability of the product for the intended
+                                  application and the completeness of the product
+                                  information given in this document with respect to
+                                  such application.
+

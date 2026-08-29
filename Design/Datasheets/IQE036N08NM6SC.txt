@@ -1,0 +1,565 @@
+IQE036N08NM6SC
+
+MOSFET                                                                          PG-WHSON-8
+
+OptiMOSTM6Power-Transistor,80V                                                                                  5
+                                                                                                                     6
+Features                                                                                                                   7
+                                                                                                                                8
+·N-channel,normallevel
+·Verylowon-resistanceRDS(on)                                    1               4
+·ExcellentgatechargexRDS(on)product(FOM)                            2                3
+·Verylowreverserecoverycharge(Qrr)                                      3                 2
+·Highavalancheenergyrating                                                   4                  1
+·175°Coperatingtemperature
+·Optimizedforhighfrequencyswitchingandsynchronousrectification
+·Pb-freeleadplating;RoHScompliant
+·Halogen-freeaccordingtoIEC61249-2-21
+·MSL1classifiedaccordingtoJ-STD-020
+
+                                                                                                   Drain
+                                                                                                   Pin 5-8
+
+Productvalidation                                                               Gate               *1
+
+FullyqualifiedaccordingtoJEDECforIndustrialApplications
+
+                                                                                Pin 4
+
+Table1KeyPerformanceParameters                                                                        Source
+                                                                                *1: Internal body diode Pin 1-3
+
+Parameter          Value  Unit
+
+VDS                80     V
+
+RDS(on),max        3.6    m
+
+ID                 118    A
+
+Qoss               57     nC
+
+QG(0V...10V)       30     nC
+
+Qrr(100A/µs)       30     nC
+
+Type/OrderingCode         Package                               Marking         RelatedLinks
+IQE036N08NM6SC            PG-WHSON-8                                U                    -
+
+Final Data Sheet                1                                               Rev.2.0,2023-09-22
+OptiMOSTM6Power-Transistor,80V
+
+IQE036N08NM6SC
+
+TableofContents
+
+    Description . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1
+    Maximum ratings . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+    Thermal characteristics . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+    Electrical characteristics . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+    Electrical characteristics diagrams . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+    Package Outlines . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+    Revision History . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+    Trademarks . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+    Disclaimer . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+
+Final Data Sheet  2  Rev.2.0,2023-09-22
+OptiMOSTM6Power-Transistor,80V
+
+IQE036N08NM6SC
+
+1Maximumratings
+
+atTA=25°C,unlessotherwisespecified
+
+Table2Maximumratings                     Symbol          Values        Unit Note/TestCondition
+
+Parameter                                          Min.  Typ. Max.
+
+                                                   -     -       118      VGS=10V,TC=25°C
+                                                   -
+Continuous drain current1)               ID        -     -       84    A  VGS=10V,TC=100°C
+                                                   -                      VGS=8V,TC=100°C
+                                                         -       70       VGS=10V,TA=25°C,RthJA=60°C/W2)
+                                                   -
+                                                         -       16.7
+                                                   -
+Pulsed drain current3)                   ID,pulse        -       472   A TC=25°C
+Avalanche energy, single pulse4)         EAS       -20                 mJ ID=20A,RGS=25
+Gate source voltage                      VGS             -       195
+                                                   -
+Power dissipation                        Ptot      -     -       20    V-
+
+Operating and storage temperature        Tj,Tstg   -55   -       125   W  TC=25°C
+                                                                          TA=25°C,RthJA=60°C/W2)
+                                                         -       2.5
+
+                                                         -       175   °C -
+
+2Thermalcharacteristics
+
+Table3Thermalcharacteristics
+
+Parameter                                Symbol              Values
+                                                                                   Unit Note/TestCondition
+
+                                                   Min. Typ. Max.
+
+Thermal resistance, junction - case,     RthJC     -     -       1.2 °C/W -
+bottom
+
+Thermal resistance, junction - case,     RthJC     -     -       1.4 °C/W -
+top
+
+Thermal resistance, junction - ambient,  RthJA     -     -       60 °C/W -
+6 cm² cooling area2)
+
+1) Rating refers to the product only with datasheet specified absolute maximum values, maintaining case temperature
+as specified. For other case temperatures please refer to Diagram 2. De-rating will be required based on the actual
+environmental conditions.
+2) Device on 40 mm x 40 mm x 1.5 mm epoxy PCB FR4 with 6 cm2 (one layer, 70 µm thick) copper area for drain
+connection. PCB is vertical in still air.
+3) See Diagram 3 for more detailed information
+4) See Diagram 13 for more detailed information
+
+Final Data Sheet                                      3                      Rev.2.0,2023-09-22
+OptiMOSTM6Power-Transistor,80V
+
+IQE036N08NM6SC
+
+3Electricalcharacteristics
+
+atTj=25°C,unlessotherwisespecified
+
+Table4Staticcharacteristics
+
+Parameter                         Symbol                     Values     Unit Note/TestCondition
+
+                                                       Min.  Typ. Max.
+                                                       80
+Drain-source breakdown voltage    V(BR)DSS             2.4   -       -  V VGS=0V,ID=1mA
+Gate threshold voltage            VGS(th)              -
+Zero gate voltage drain current   IDSS                 -     3.0 3.5    V   VDS=VGS,ID=49.8µA
+Gate-source leakage current       IGSS                 -
+Drain-source on-state resistance  RDS(on)              -     0.1 1      µA  VDS=64V,VGS=0V,Tj=25°C
+Gate resistance                   RG                   -     10 100         VDS=64V,VGS=0V,Tj=125°C
+Transconductance                  gfs                  0.4
+                                                       29    10 100     nA VGS=20V,VDS=0V
+
+                                                             3.1 3.6    m   VGS=10V,ID=30A
+                                                             3.8 4.4        VGS=8V,ID=15A
+
+                                                             1.0 1.7    -
+
+                                                             58 -       S   |VDS|2|ID|RDS(on)max,ID=30A
+
+Table5Dynamiccharacteristics
+
+Parameter                         Symbol               Min.  Values     Unit Note/TestCondition
+                                                       -     Typ. Max.
+Input capacitance                 Ciss                 -     2000 2600  pF VGS=0V,VDS=40V,f=1MHz
+                                                       -     700 910
+Output capacitance1)              Coss                 -     41 72      pF VGS=0V,VDS=40V,f=1MHz
+                                                             6.5 -
+Reverse transfer capacitance1)    Crss                 -                pF VGS=0V,VDS=40V,f=1MHz
+                                                             2.3 -
+Turn-on delay time                td(on)               -                ns  VDD=40V,VGS=10V,ID=15A,
+                                                             11.4 -         RG,ext=1.6
+                                                       -
+Rise time                         tr                         4.0 -      ns  VDD=40V,VGS=10V,ID=15A,
+                                                                            RG,ext=1.6
+
+Turn-off delay time               td(off)                               ns  VDD=40V,VGS=10V,ID=15A,
+                                                                            RG,ext=1.6
+
+Fall time                         tf                                    ns  VDD=40V,VGS=10V,ID=15A,
+                                                                            RG,ext=1.6
+
+Table6Gatechargecharacteristics2)
+
+Parameter                         Symbol               Min.  Values     Unit Note/TestCondition
+                                                       -     Typ. Max.
+Gate to source charge             Qgs                  -     10 -       nC VDD=40V,ID=15A,VGS=0to10V
+Gate charge at threshold          Qg(th)               -     6.1 -      nC VDD=40V,ID=15A,VGS=0to10V
+Gate to drain charge1)            Qgd                  -     6.8 10.2   nC VDD=40V,ID=15A,VGS=0to10V
+Switching charge                  Qsw                  -     10.7 -     nC VDD=40V,ID=15A,VGS=0to10V
+Gate charge total1)               Qg                   -     30 38      nC VDD=40V,ID=15A,VGS=0to10V
+Gate plateau voltage              Vplateau             -     4.9 -      V VDD=40V,ID=15A,VGS=0to10V
+Gate charge total, sync. FET      Qg(sync)             -     25 -       nC VDS=0.1V,VGS=0to10V
+Output charge1)                   Qoss                       57 76      nC VDS=40V,VGS=0V
+
+1) Defined by design. Not subject to production test.
+2) See Gate charge waveforms for parameter definition
+
+Final Data Sheet                                       4                    Rev.2.0,2023-09-22
+OptiMOSTM6Power-Transistor,80V
+
+IQE036N08NM6SC
+
+Table7Reversediode                Symbol                     Values       Unit Note/TestCondition
+
+Parameter                         IS                   Min.  Typ. Max.    A TC=25°C
+                                  IS,pulse             -                  A TC=25°C
+Diode continuous forward current  VSD                  -     -       118  V VGS=0V,IF=30A,Tj=25°C
+Diode pulse current               trr                  -                  ns VR=40V,IF=15A,diF/dt=100A/µs
+Diode forward voltage             Qrr                  -     -       472  nC VR=40V,IF=15A,diF/dt=100A/µs
+Reverse recovery time1)           trr                  -                  ns VR=40V,IF=15A,diF/dt=1000A/µs
+Reverse recovery charge1)         Qrr                  -     0.81 1.0     nC VR=40V,IF=15A,diF/dt=1000A/µs
+Reverse recovery time1)                                -
+Reverse recovery charge1)                                    32 64
+
+                                                             30 60
+
+                                                             21 42
+
+                                                             173 346
+
+1) Defined by design. Not subject to production test.
+
+Final Data Sheet                                       5                  Rev.2.0,2023-09-22
+OptiMOSTM6Power-Transistor,80V
+
+IQE036N08NM6SC
+
+4Electricalcharacteristicsdiagrams
+
+Diagram1:Powerdissipation                                   Diagram2:Draincurrent
+      140                                                         125
+
+120
+                                                                                                      100
+
+100
+
+                                                                                                       75
+ 80
+Ptot[W]
+                                                                                          ID[A]
+60
+                                                                                                      50
+
+40
+                                                                                                      25
+
+20
+
+         0        25 50 75 100 125 150 175 200                                                        0
+            0                             TC[°C]                                                        0 25 50 75 100 125 150 175 200
+                                                                                                                                         TC[°C]
+Ptot=f(TC)
+                                                            ID=f(TC);VGS10V
+
+Diagram3:Safeoperatingarea                                  Diagram4:Max.transientthermalimpedance
+      103
+      102                                                                                             102
+      101
+      100                                          1 µs                                                           single pulse
+     10-1                                   10 µs
+                                         100 µs                                                                   0.01
+
+                                                                                                                  0.02
+
+                                                                                                                  0.05
+
+                                                                                                      101         0.1
+
+                                                                                                                  0.2
+
+                                                                                                                  0.5
+
+                                         1 ms                                                         100
+ID[A]
+                                                                                          ZthJC[K/W]
+                                           10 ms
+                                                                             10-1
+
+                                         DC
+
+                                                                             10-2
+
+10-2              100               101        102                                                    10-3  10-6  10-5  10-4    10-3   10-2  10-1  100
+     10-1
+
+                           VDS[V]                                                                                               tp[s]
+
+ID=f(VDS);TC=25°C;D=0;parameter:tp                          ZthJC=f(tp);parameter:D=tp/T
+
+Final Data Sheet                                         6                                                                             Rev.2.0,2023-09-22
+OptiMOSTM6Power-Transistor,80V
+
+IQE036N08NM6SC
+
+Diagram5:Typ.outputcharacteristics                               Diagram6:Typ.drain-sourceonresistance
+      500                                                                  10
+                                     10 V                                                         6V
+                                                                                                                                            7V
+      400
+                                                                             8
+                                                     8V
+
+300                                                                                                                       6
+ID[A]
+                                                                                          RDS(on)[m]7V                                                              8V
+200                                                                                                                       4                                        10 V
+
+100                                                  6V
+                                                                           2
+
+                                                     5V
+
+0                                                                                                       0
+
+     0            1  2           3            4                                                     5                        0     40     80     120     160  200     240
+
+                        VDS[V]                                                                                                                   ID[A]
+
+ID=f(VDS),Tj=25°C;parameter:VGS                                                                         RDS(on)=f(ID),Tj=25°C;parameter:VGS
+
+Diagram7:Typ.transfercharacteristics                                                                    Diagram8:Typ.drain-sourceonresistance
+      500                                                                                                        8
+
+                                              25 °C                                                     7
+
+400                                                                                                                                                           175 °C
+                                                                                                         6
+
+                                                                                                         5
+300
+
+                                                                            175 °C
+                                                                                                         4
+
+200
+                                                                                                         3
+ID[A]
+                                                                                          RDS(on)[m]
+
+                                                                                                        2                                                     25 °C
+
+100
+
+                                                                                                        1
+
+0                                                                                                       0
+
+     0            2  4           6            8                                                     10                       0  2      4      6  8 10 12 14 16
+
+                        VGS[V]                                                                                                                   VGS[V]
+
+ID=f(VGS),|VDS|>2|ID|RDS(on)max;parameter:Tj                                                            RDS(on)=f(VGS),ID=30A;parameter:Tj
+
+Final Data Sheet                                                                                    7                                                 Rev.2.0,2023-09-22
+OptiMOSTM6Power-Transistor,80V
+
+IQE036N08NM6SC
+
+Diagram9:Normalizeddrain-sourceonresistance               Diagram10:Typ.gatethresholdvoltage
+       2.4                                                       4.0
+
+                                                                                                      3.5
+2.0
+
+                                                                                                                                                                       498 µA
+                                                                                                      3.0
+
+1.6
+                                                                                                      2.5
+RDS(on)(normalizedto25°C)
+                                                                                          VGS(th)[V]          49.8 µA
+
+1.2                                                                                                   2.0
+
+                                                                                                      1.5
+0.8
+
+                                                                                                      1.0
+
+0.4
+                                                                                                      0.5
+
+       0.0                                                       0.0                                          100 125 150 175 200
+           -75 -50 -25 0 25 50 75 100 125 150 175 200                -75 -50 -25 0 25 50 75
+                                            Tj[°C]                                                    Tj[°C]
+
+RDS(on)=f(Tj),ID=30A,VGS=10V                              VGS(th=f(Tj),VGS=VDS;parameter:ID
+
+Diagram11:Typ.capacitances                   Ciss         Diagram12:Forwardcharacteristicsofreversediode
+      104                                        Coss           103
+                                                                                 25 °C
+      103                                                                        25 °C, max
+                                                                                 175 °C
+      102                                                                        175 °C, max
+
+      101                                                       102
+
+C[pF]
+                                                                                          IF[A]
+
+                                                                      101
+                                             Crss
+
+100               10 20 30 40 50 60 70 80                                                             100
+      0                                  VDS[V]                                                            0.0 0.2 0.4 0.6 0.8 1.0 1.2 1.4 1.6
+                                                                                                                                           VSD[V]
+
+C=f(VDS);VGS=0V;f=1MHz                                    IF=f(VSD);parameter:Tj
+
+Final Data Sheet                                       8                                                   Rev.2.0,2023-09-22
+OptiMOSTM6Power-Transistor,80V
+
+IQE036N08NM6SC
+
+Diagram13:Avalanchecharacteristics                             Diagram14:Typ.gatecharge
+      102                                                                10
+                                                                                        16 V
+      101                                                                               40 V
+                                                                                        64 V
+      100                                                                  8
+IAV[A]
+                                                                                          VGS[V]25 °C
+                                                                           6
+
+                                                     100 °C
+                                                                           4
+
+                                                     150 °C
+                                                                           2
+
+             10-1         101           102  103                                                  0
+                  100
+                                                                                                     0  4  8  12  16     20  24  28
+
+                               tAV[µs]                                                                        Qgate[nC]
+
+IAS=f(tAV);RGS=25;parameter:Tj,start                    VGS=f(Qgate),ID=15Apulsed,Tj=25°C;parameter:VDD
+
+Diagram15:Drain-sourcebreakdownvoltage                  Diagram Gate charge waveforms
+       90
+
+             88
+
+             86
+
+VBR(DSS)[V]  84
+
+             82
+
+             80
+
+             78
+
+       76                 25 50 75 100 125 150 175 200
+           -75 -50 -25 0         Tj[°C]
+
+VBR(DSS)=f(Tj);ID=1mA
+
+Final Data Sheet                             9                                                                    Rev.2.0,2023-09-22
+OptiMOSTM6Power-Transistor,80V
+
+IQE036N08NM6SC
+
+5PackageOutlines
+
+PACKAGE - GROUP   PG-WHSON-8-U01
+NUMBER:
+                       MILLIMETERS
+DIMENSIONS
+                  MIN.         MAX.
+       A
+       A1         ---          0.75
+       b
+       c          0            0.05
+       D
+      D1          0.20         0.40
+      D2
+      D3          0.10         0.30
+       E
+      E1          3.20         3.40
+      E2
+      E3          2.31         2.51
+       e
+       e1         1.95         2.25
+       L
+      L1          0.20         0.40
+      L2
+                  3.20         3.40
+
+                  0.84         1.04
+
+                  1.93         2.23
+
+                  1.35         1.55
+
+                        0.65
+
+                        0.975
+
+                  0.40         0.60
+
+                  0.35         0.55
+
+                  0.77         0.97
+
+Figure1OutlinePG-WHSON-8,dimensionsinmm
+
+Final Data Sheet                     10  Rev.2.0,2023-09-22
+OptiMOSTM6Power-Transistor,80V
+
+IQE036N08NM6SC
+
+RevisionHistory
+
+IQE036N08NM6SC
+
+Revision:2023-09-22,Rev.2.0
+
+Previous Revision
+
+Revision Date      Subjects (major changes since last revision)
+
+2.0  2023-09-22 Release of final version
+
+Trademarks
+Allreferencedproductorservicenamesandtrademarksarethepropertyoftheirrespectiveowners.
+
+WeListentoYourComments
+Anyinformationwithinthisdocumentthatyoufeeliswrong,unclearormissingatall?Yourfeedbackwillhelpustocontinuously
+improvethequalityofthisdocument.Pleasesendyourproposal(includingareferencetothisdocument)to:
+erratum@infineon.com
+
+Publishedby
+InfineonTechnologiesAG
+81726München,Germany
+©2023InfineonTechnologiesAG
+AllRightsReserved.
+
+LegalDisclaimer
+Theinformationgiveninthisdocumentshallinnoeventberegardedasaguaranteeofconditionsorcharacteristics
+("Beschaffenheitsgarantie").
+
+Withrespecttoanyexamples,hintsoranytypicalvaluesstatedhereinand/oranyinformationregardingtheapplicationofthe
+product,InfineonTechnologiesherebydisclaimsanyandallwarrantiesandliabilitiesofanykind,includingwithoutlimitation
+warrantiesofnon-infringementofintellectualpropertyrightsofanythirdparty.
+Inaddition,anyinformationgiveninthisdocumentissubjecttocustomer'scompliancewithitsobligationsstatedinthis
+documentandanyapplicablelegalrequirements,normsandstandardsconcerningcustomer'sproductsandanyuseofthe
+productofInfineonTechnologiesincustomer'sapplications.
+Thedatacontainedinthisdocumentisexclusivelyintendedfortechnicallytrainedstaff.Itistheresponsibilityofcustomer's
+technicaldepartmentstoevaluatethesuitabilityoftheproductfortheintendedapplicationandthecompletenessoftheproduct
+informationgiveninthisdocumentwithrespecttosuchapplication.
+
+Information
+Forfurtherinformationontechnology,deliverytermsandconditionsandpricespleasecontactyournearestInfineon
+TechnologiesOffice(www.infineon.com).
+
+Warnings
+Duetotechnicalrequirements,componentsmaycontaindangeroussubstances.Forinformationonthetypesinquestion,
+pleasecontactthenearestInfineonTechnologiesOffice.
+TheInfineonTechnologiescomponentdescribedinthisDataSheetmaybeusedinlife-supportdevicesorsystemsand/or
+automotive,aviationandaerospaceapplicationsorsystemsonlywiththeexpresswrittenapprovalofInfineonTechnologies,ifa
+failureofsuchcomponentscanreasonablybeexpectedtocausethefailureofthatlife-support,automotive,aviationand
+aerospacedeviceorsystemortoaffectthesafetyoreffectivenessofthatdeviceorsystem.Lifesupportdevicesorsystemsare
+intendedtobeimplantedinthehumanbodyortosupportand/ormaintainandsustainand/orprotecthumanlife.Iftheyfail,itis
+reasonabletoassumethatthehealthoftheuserorotherpersonsmaybeendangered.
+
+Final Data Sheet                          11                                           Rev.2.0,2023-09-22
+

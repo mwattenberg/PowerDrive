@@ -8,3 +8,11 @@
 # KiCad autosave/backup files (transient editor state, not source)
 _autosave-*
 *.bak
+
+# Full third-party vendor library packs (thousands of parts/models we don't
+# use, multiple GB) — only the specific footprints/symbols/models actually
+# referenced by this project matter, not the whole catalog. These need to be
+# downloaded and placed here locally (see Library/ for the vendor's own
+# download links) rather than tracked in git.
+Library/KiCad_WR-TBL (rev26b)/
+Library/KiCad_WE-HCC (rev26b)/

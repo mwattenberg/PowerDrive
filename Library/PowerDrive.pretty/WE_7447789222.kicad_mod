@@ -2,7 +2,7 @@
   (version 20240108)
   (generator "konnect")
   (layer "F.Cu")
-  (descr "Wurth 7447789222 WE-PD 7332 shielded power inductor, 220uH (marking "221" - datasheet value, differs from the 300uH figure originally requested). Land pattern per datasheet p.1: first-pass approximation, 2 pads ~3.2x2.0mm at x=+-2.7mm. Verify against WE's real Fig. before fab.")
+  (descr "Wurth 7447789222 WE-PD 7332 shielded power inductor, 220uH (marking \"221\" - datasheet value, differs from the 300uH figure originally requested). Land pattern per datasheet p.1: first-pass approximation, 2 pads ~3.2x2.0mm at x=+-2.7mm. Verify against WE's real Fig. before fab.")
   (attr smd)
   (pad "1" smd rect (at -2.7 0) (size 3.2 2) (layers "F.Cu" "F.Paste" "F.Mask") )
   (pad "2" smd rect (at 2.7 0) (size 3.2 2) (layers "F.Cu" "F.Paste" "F.Mask") )

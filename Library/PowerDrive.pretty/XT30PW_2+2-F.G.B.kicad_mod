@@ -1,0 +1,131 @@
+(footprint "XT30PW_2+2-F.G.B"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Amass XT30(2+2)-F.G.B right-angle THT connector (female). Power pins 1/2: Dia1.6mm pin, 1.8mm drill, 5.00mm pitch. Signal pins 3/4: 0.6x0.6mm pin, 1.0mm drill, 2.00mm pitch, offset 3.85mm from power row. Housing 15.5x11.3mm (bounding box per XT30PB.step). Corrected from user-supplied mechanical drawing + STEP measurement; drill sizes were previously oversized (2.7mm instead of 1.8mm) and outline was ~3mm too narrow.")
+	(property "Reference" "REF**"
+		(at 0 -3.4 0)
+		(layer "F.SilkS")
+		(uuid "d23cdf06-66fc-43ad-b10e-ec9ed8a395ec")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "XT30PW_2+2-F.G.B"
+		(at 0 4.025 0)
+		(layer "F.Fab")
+		(uuid "ca9c7cd7-e235-424f-89dc-91f6ba7b00b6")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "33d33368-bcdd-4ca2-a8ca-690a765235dd")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "27b0fc38-01a2-4eb7-9442-f50fdd712621")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -7.85 -2.6)
+		(end 7.85 2.6)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "16a4f0ed-0a59-4534-9590-8c4e6bf93c99")
+	)
+	(fp_rect
+		(start -8 -2.8)
+		(end 8 2.8)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "cb64dfae-8d5a-419a-ae59-c269e6270dcd")
+	)
+	(fp_poly
+		(pts
+			(xy -7.75 -2.6) (xy 7.75 -2.6) (xy 7.75 2.6) (xy -7.75 2.6)
+		)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "f68a6d02-a014-4393-8f98-e0779e8c060e")
+	)
+	(pad "1" thru_hole circle
+		(at -5 0)
+		(size 2.8 2.8)
+		(drill 1.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "68a0e0f5-377a-4803-8f43-57efe09b16ba")
+	)
+	(pad "2" thru_hole circle
+		(at 0 0)
+		(size 2.8 2.8)
+		(drill 1.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "170c33fe-cc4f-4a60-aeb9-ec0d90fbac56")
+	)
+	(pad "3" thru_hole circle
+		(at 3.9 -1)
+		(size 1.6 1.6)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "677422b1-0f91-45b5-a167-1aaf08aae353")
+	)
+	(pad "4" thru_hole circle
+		(at 3.9 1)
+		(size 1.6 1.6)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "172b9800-7927-415d-ac76-f97238af5ba5")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/Library/PowerDrive.3dshapes/XT30PB.step"
+		(offset
+			(xyz -0.6 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz -90 -0 -0)
+		)
+	)
+)

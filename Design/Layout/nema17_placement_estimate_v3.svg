@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 170" font-family="Arial, sans-serif">
+  <style>
+    .board { fill:#0b3d2e; stroke:#0a2e22; stroke-width:0.5; }
+    .flange { fill:none; stroke:#999; stroke-width:0.4; stroke-dasharray:2,1; }
+    .bore { fill:none; stroke:#cc3333; stroke-width:0.4; stroke-dasharray:1.5,1; }
+    .hole { fill:#1a1a1a; stroke:#666; stroke-width:0.2; }
+    .hole-unused { fill:none; stroke:#999; stroke-width:0.3; stroke-dasharray:0.6,0.6; }
+    .fet { fill:#3a6ea5; stroke:#1f3f5c; stroke-width:0.15; }
+    .ind { fill:#c98a2c; stroke:#7a5518; stroke-width:0.2; }
+    .drv { fill:#7a4fa0; stroke:#4d3266; stroke-width:0.15; }
+    .sen { fill:#2e9e6b; stroke:#1c6244; stroke-width:0.15; }
+    .cap { fill:#d4a017; stroke:#7a5c0d; stroke-width:0.15; }
+    .bulk { fill:#e0b030; stroke:#7a5c0d; stroke-width:0.2; }
+    .q7 { fill:#c0524a; stroke:#742f2a; stroke-width:0.2; }
+    .aux { fill:#8a8a8a; stroke:#4a4a4a; stroke-width:0.2; }
+    .conn { fill:#555; stroke:#222; stroke-width:0.2; }
+    .xt30 { fill:#444; stroke:#111; stroke-width:0.25; }
+    .chain { stroke:#0a7d3d; stroke-width:0.4; stroke-dasharray:1,0.8; fill:none; }
+    .mcu { fill:#3a6ea5; stroke:#1f3f5c; stroke-width:0.2; }
+    .ang { fill:#2e9e6b; stroke:#1c6244; stroke-width:0.2; }
+    .lbl { fill:#eee; font-size:1.2px; text-anchor:middle; }
+    .lbl-dark { fill:#111; font-size:1.3px; text-anchor:middle; }
+    .title { fill:#111; font-size:4px; font-weight:bold; text-anchor:middle; }
+    .note { fill:#333; font-size:2.4px; }
+    .good { fill:#0a7d3d; font-size:1.8px; font-weight:bold; }
+    .warn { fill:#b8002e; font-size:1.6px; font-weight:bold; }
+  </style>
+
+  <rect width="260" height="170" fill="#ffffff"/>
+
+  <!-- ============ PANEL 1: TOP SIDE ============ -->
+  <g transform="translate(46,86)">
+    <text x="0" y="-70" class="title">TOP SIDE — 42.3mm width held; XT30 pair on the FLANGE edges</text>
+
+    <!-- board: fixed 42.3mm width throughout (flange-constrained). Only the
+         length grows, by a 24mm tail below the flange. -->
+    <rect x="-21.15" y="-21.15" width="42.3" height="66.3" rx="3" class="board"/>
+    <rect x="-21.15" y="-21.15" width="42.3" height="42.3" class="flange"/>
+    <text x="0" y="19.5" class="good" text-anchor="middle">+24mm tail (caps/Q7/aux/fuse/USB-C live here now)</text>
+
+    <!-- shaft/pilot clearance bore, centred on the flange -->
+    <circle r="7" class="bore"/>
+
+    <!-- NEMA17 31mm hole pattern: diagonal pair used (top-right + bottom-left) -->
+    <circle cx="15.5" cy="-15.5" r="1.6" class="hole"/>
+    <text x="15.5" y="-19.5" class="lbl-dark" font-size="1.1px">used</text>
+    <circle cx="-15.5" cy="15.5" r="1.6" class="hole"/>
+    <text x="-15.5" y="19.8" class="lbl-dark" font-size="1.1px">used</text>
+    <circle cx="-15.5" cy="-15.5" r="1.6" class="hole-unused"/>
+    <text x="-15.5" y="-19.5" class="lbl-dark" font-size="1.1px">unused</text>
+    <circle cx="15.5" cy="15.5" r="1.6" class="hole-unused"/>
+    <text x="15.5" y="19.8" class="lbl-dark" font-size="1.1px">unused</text>
+
+    <!-- All 4 legs in one row, inductors rotated 90° (now 7.2 wide x 8.4 tall),
+         packed at a tight 7.6mm pitch, shifted left to clear the top-right
+         hole. Per-leg filter cap moved out (to the tail) to buy vertical
+         clearance for the XT30 connectors below. -->
+    <g transform="translate(-15.4,-14)">
+      <rect x="-3.6" y="-4.2" width="7.2" height="8.4" class="ind"/><text y="0.6" class="lbl-dark">L_A</text>
+      <rect x="-3.6" y="4.5" width="3.3" height="3.3" class="fet"/>
+      <rect x="0" y="4.5" width="3.3" height="3.3" class="fet"/>
+      <rect x="-3.6" y="8" width="3" height="3" class="drv"/>
+      <rect x="-0.3" y="8" width="3" height="3" class="sen"/>
+    </g>
+    <g transform="translate(-7.8,-14)">
+      <rect x="-3.6" y="-4.2" width="7.2" height="8.4" class="ind"/><text y="0.6" class="lbl-dark">L_B</text>
+      <rect x="-3.6" y="4.5" width="3.3" height="3.3" class="fet"/>
+      <rect x="0" y="4.5" width="3.3" height="3.3" class="fet"/>
+      <rect x="-3.6" y="8" width="3" height="3" class="drv"/>
+      <rect x="-0.3" y="8" width="3" height="3" class="sen"/>
+    </g>
+    <g transform="translate(-0.2,-14)">
+      <rect x="-3.6" y="-4.2" width="7.2" height="8.4" class="ind"/><text y="0.6" class="lbl-dark">L_C</text>
+      <rect x="-3.6" y="4.5" width="3.3" height="3.3" class="fet"/>
+      <rect x="0" y="4.5" width="3.3" height="3.3" class="fet"/>
+      <rect x="-3.6" y="8" width="3" height="3" class="drv"/>
+      <rect x="-0.3" y="8" width="3" height="3" class="sen"/>
+    </g>
+    <g transform="translate(7.4,-14)">
+      <rect x="-3.6" y="-4.2" width="7.2" height="8.4" class="ind"/><text y="0.6" class="lbl-dark">L_D</text>
+      <rect x="-3.6" y="4.5" width="3.3" height="3.3" class="fet"/>
+      <rect x="0" y="4.5" width="3.3" height="3.3" class="fet"/>
+      <rect x="-3.6" y="8" width="3" height="3" class="drv"/>
+      <rect x="-0.3" y="8" width="3" height="3" class="sen"/>
+    </g>
+    <text x="-3.6" y="-19" class="note" font-size="1.5px" text-anchor="middle">row shifted left, clears top-right hole (~1.5mm margin)</text>
+    <text x="0" y="-3" class="warn" text-anchor="middle" font-size="1.3px">approx: L_B/L_C sub-parts sit close to the bore edge — needs a real check</text>
+
+    <!-- XT30(2+2) pair, rotated 90° (pins face left/right for chaining),
+         mounted on the FLANGE's own left/right edges - not the tail. Vertical
+         band chosen to clear both the leg row above and the diagonal holes
+         below; ~2mm margin to the used holes, flagged as tight. -->
+    <rect x="-21.15" y="-2.5" width="6" height="16" class="xt30"/>
+    <text x="-18.15" y="5.9" class="lbl" font-size="1.3px" transform="rotate(-90,-18.15,5.9)">XT30 IN</text>
+    <rect x="15.15" y="-2.5" width="6" height="16" class="xt30"/>
+    <text x="18.15" y="5.9" class="lbl" font-size="1.3px" transform="rotate(-90,18.15,5.9)">XT30 OUT</text>
+    <line x1="-25" y1="5.5" x2="-21.15" y2="5.5" class="chain"/>
+    <line x1="21.15" y1="5.5" x2="25" y2="5.5" class="chain"/>
+    <text x="-23" y="3.8" class="note" font-size="1.3px" text-anchor="middle">← prev board</text>
+    <text x="23" y="3.8" class="note" font-size="1.3px" text-anchor="middle">next board →</text>
+    <text x="0" y="16.5" class="warn" text-anchor="middle" font-size="1.3px">tight: only ~2mm clearance to each used mounting hole below</text>
+
+    <!-- Tail (42.3mm wide, 24mm long): everything the connectors' new spot
+         displaced - Q7, aux supply, the 4 per-leg filter caps, DC-link bulk
+         caps, fuse/TVS, USB-C. -->
+    <rect x="3" y="24" width="5" height="6" class="q7"/><text x="5.5" y="31.3" class="lbl-dark" font-size="1.1px">Q7</text>
+    <rect x="10" y="23.5" width="4.5" height="7" class="aux"/><text x="12.2" y="31.8" class="lbl-dark" font-size="0.9px">AUX</text>
+
+    <circle cx="-15" cy="27" r="4.2" class="bulk"/><text x="-15" y="27.6" class="lbl-dark">C1</text>
+    <circle cx="-5" cy="27" r="4.2" class="bulk"/><text x="-5" y="27.6" class="lbl-dark">C2</text>
+
+    <rect x="-19" y="34" width="3.2" height="2.5" class="cap"/>
+    <rect x="-14.5" y="34" width="3.2" height="2.5" class="cap"/>
+    <rect x="-10" y="34" width="3.2" height="2.5" class="cap"/>
+    <rect x="-5.5" y="34" width="3.2" height="2.5" class="cap"/>
+    <text x="-11.4" y="38.5" class="lbl-dark" font-size="1.1px">4× filter cap</text>
+
+    <rect x="2" y="34" width="10" height="3" class="conn"/><text x="7" y="39.3" class="lbl-dark" font-size="1.1px">fuse/TVS</text>
+    <rect x="14" y="33" width="5" height="4" class="conn"/><text x="16.5" y="39.3" class="lbl-dark" font-size="1.1px">USB-C</text>
+  </g>
+
+  <!-- ============ PANEL 2: BOTTOM SIDE ============ -->
+  <g transform="translate(172,86)">
+    <text x="0" y="-70" class="title">BOTTOM SIDE — MCU + angle sensor</text>
+
+    <rect x="-21.15" y="-21.15" width="42.3" height="66.3" rx="3" class="board"/>
+    <rect x="-21.15" y="-21.15" width="42.3" height="42.3" class="flange"/>
+    <circle r="7" class="bore"/>
+    <circle cx="15.5" cy="-15.5" r="1.6" class="hole"/>
+    <circle cx="-15.5" cy="15.5" r="1.6" class="hole"/>
+    <circle cx="-15.5" cy="-15.5" r="1.6" class="hole-unused"/>
+    <circle cx="15.5" cy="15.5" r="1.6" class="hole-unused"/>
+
+    <rect x="-1.5" y="-1.5" width="3" height="3" class="ang"/>
+    <text x="8" y="-3" class="lbl-dark" font-size="1.4px">TLI49012 (on shaft axis)</text>
+    <line x1="1.5" y1="-1.5" x2="6" y2="-4" stroke="#333" stroke-width="0.15"/>
+
+    <!-- MCU has the whole tail to itself on this side -->
+    <rect x="-5" y="26" width="10" height="10" class="mcu"/>
+    <text x="0" y="38" class="lbl-dark">PSOC 64-LQFP</text>
+    <line x1="0" y1="26" x2="0" y2="1.5" stroke="#2e9e6b" stroke-width="0.3" stroke-dasharray="0.6,0.5"/>
+    <text x="3" y="14" class="lbl-dark" font-size="1.2px">SPI</text>
+  </g>
+
+  <!-- ============ Legend + note ============ -->
+  <g transform="translate(6,152)" font-size="2.2px">
+    <rect x="0" y="-2" width="3" height="1.8" class="ind"/><text x="4" y="-0.4" class="note">Inductor 7.2×8.4 (rotated 90°, ×4)</text>
+    <rect x="42" y="-2" width="3" height="1.8" class="fet"/><text x="46" y="-0.4" class="note">FET 3.3×3.3</text>
+    <rect x="72" y="-2" width="3" height="1.8" class="bulk"/><text x="76" y="-0.4" class="note">DC-link cap ⌀8.4</text>
+    <rect x="108" y="-2" width="3" height="1.8" class="xt30"/><text x="112" y="-0.4" class="note">XT30(2+2), rotated 90° — now on the FLANGE</text>
+    <rect x="160" y="-2" width="3" height="1.8" class="aux"/><text x="164" y="-0.4" class="note">Q7 / aux (moved to tail)</text>
+  </g>
+
+  <text x="130" y="4" class="note" text-anchor="middle" font-size="3px" font-weight="bold">
+    XT30 chain pair moved onto the flange's own left/right edges (fixing the earlier mistake of placing them inside the tail)
+  </text>
+  <text x="130" y="8" class="note" text-anchor="middle" font-size="2.4px">
+    Freed room by moving Q7, aux, and the 4 per-leg filter caps down to the tail. Still tight (~2mm) between each connector and its nearby mounting hole — flagged, not resolved.
+  </text>
+</svg>
