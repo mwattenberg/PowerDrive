@@ -2722,7 +2722,6 @@
 	(symbol
 		(lib_id "WR_TBL:691701740004B")
 		(at 274.32 90.17 270)
-		(mirror x)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
