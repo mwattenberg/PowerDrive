@@ -2741,7 +2741,7 @@
 				)
 			)
 		)
-		(property "Value" "691701740004B"
+		(property "Value" "691313710004"
 			(at 277.368 89.154 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2751,7 +2751,7 @@
 				)
 			)
 		)
-		(property "Footprint" "PowerDrive:J_Wurth_WR-TBL_691701740004B"
+		(property "Footprint" "PowerDrive:J_Wurth_WR-TBL_691313710004"
 			(at 274.32 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -2762,7 +2762,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.we-online.com/catalog/datasheet/691313710004.pdf"
 			(at 274.32 90.17 0)
 			(hide yes)
 			(show_name no)
