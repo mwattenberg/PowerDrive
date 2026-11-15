@@ -3017,6 +3017,26 @@
 		)
 		(uuid "f3824621-1809-461a-8236-8ba03c2632e8")
 	)
+	(label "SW"
+		(at 160.02 85.09 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b71af5af-1332-4936-8a89-064a9b923867")
+	)
+	(label "SW"
+		(at 111.76 81.28 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d7de42ca-f731-4f27-b40c-f1822d6067d6")
+	)
 	(hierarchical_label "PWM_H"
 		(shape input)
 		(at 76.2 80.01 180)

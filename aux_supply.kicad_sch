@@ -3725,7 +3725,7 @@
 				)
 			)
 		)
-		(property "Value" "L"
+		(property "Value" "100uH_744053101"
 			(at 96.52 33.02 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3735,7 +3735,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "PowerDrive:L_Wurth_WE-TPC-5828"
 			(at 96.52 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -3746,7 +3746,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.we-online.com/components/products/datasheet/744053101.pdf"
 			(at 96.52 35.56 0)
 			(hide yes)
 			(show_name no)
