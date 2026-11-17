@@ -1,0 +1,1594 @@
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+
+Features
+
+· 2 A step down regulator
+· Input voltage from 3.7 V to 35 V
+· 3.3 V output voltage
+· ±1.5% feedback voltage accuracy in PWM mode
+· Ultra low current consumption 31 µA
+· Integrated high side and low side power MOSFETs
+· Peak current mode PWM regulation
+· Light load PFM mode with improved efficiency
+· Switching frequency range: 320 kHz to 560 kHz or 1.6 MHz to 2.8 MHz
+· 100% duty cycle operation
+· Synchronization input
+· Spread spectrum frequency modulation for improved EMI performance
+· Soft-start function
+· Integrated compensation network
+· Output discharge function in disabled state
+· Ultra low current consumption in disabled state (typically 1 µA)
+· Undervoltage monitoring
+· Overvoltage monitoring
+· Overcurrent protection and overload protection
+· Input undervoltage shutdown
+· Wide temperature range Tj = -40°C to 150°C
+· Green Product (RoHS compliant)
+
+Potential applications
+
+· Body
+· ADAS
+· Infotainment, telematics
+· Navigation
+
+Product validation
+
+Qualified for automotive applications. Product validation according to AEC-Q100.
+
+Datasheet  Please read the sections "Important notice" and "Warnings" at the end of this document    Rev. 1.03
+www.infineon.com/OPTIREG-switcher                                                                  2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+Description
+
+Description
+
+The OPTIREGTM switcher TLS4120D0EPV33 is a 2.8 MHz synchronous step down regulator especially designed for
+automotive applications. The device has a current capability of 2 A, fixed 3.3 V output voltage and a feedback
+voltage accuracy of ±1.5% in PWM mode. The integrated power stages, soft-start feature and integrated
+compensation network reduce the required amount of external components and thus system costs and board
+space. The wide input voltage range and a 100% duty cycle operation mode make the device suitable for
+battery cranking scenarios in automotive applications. The wide switching frequency range allows the selection
+of appropriate coils and capacitors. The switching frequency can be synchronized to an external clock signal.
+Spread spectrum frequency modulation can be activated to improve the EMI performance in PWM operation.
+The device offers low current consumption in PFM mode at light loads to optimize efficiency. The
+TLS4120D0EPV33 can detect undervoltage and overvoltage conditions of the output voltage and indicates this
+with the reset output signal. Overcurrent and overload protections avoid excessive current to protect the device
+during short circuit conditions at the buck converter output. The integrated thermal shutdown feature protects
+the device from overheating. The enhanced PG-TSDSO-14 exposed pad package offers advantageous thermal
+performance in the application.
+
+Type            Package                     Marking
+
+TLS4120D0EPV33  PG-TSDSO-14                 4120D0V3
+
+Datasheet                                2            Rev. 1.03
+                                                      2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+Table of contents
+
+Table of contents
+
+1          Features . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1
+
+2          Potential applications . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1
+2.1
+2.2        Product validation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1
+
+3          Description . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+3.1
+3.2        Table of contents . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+3.3
+           Block diagram . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+4
+4.1        Pin configuration . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .6
+4.1.1      Pin assignment . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+4.1.1.1    Pin definitions and functions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+4.1.1.2
+4.1.1.3    General product characteristics . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+4.1.1.4    Absolute maximum ratings . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .8
+4.1.2      Functional range . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+4.1.2.1    Thermal resistance . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+4.1.2.2
+4.1.3      Buck regulator . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+4.1.3.1    Functional description buck regulator . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .11
+4.1.3.2
+4.1.3.3      Regulation loop and operation modes . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .11
+4.2             PWM (Pulse Width Modulation) mode . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+4.3             PFM (Pulse Frequency Modulation) mode . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .12
+                Continuous conduction mode and discontinuous conduction mode . . . . . . . . . . . . . . . . . . . . 12
+5               High duty cycle operation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+5.1
+5.1.1        Power-up and power-down control . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+5.1.2           Startup procedure with soft-start . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+5.2             Active output discharge . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .14
+5.3
+             Protection features . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15
+6               Overcurrent protection and overload protection . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15
+6.1             Input undervoltage shutdown . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15
+                Overtemperature protection . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15
+Datasheet
+           Electrical characteristics buck regulator . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
+           Typical performance characteristics buck regulator . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18
+
+           Oscillator . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 23
+           Functional description oscillator . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 23
+
+             Synchronization input . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 23
+             Spread spectrum . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 24
+           Electrical characteristics oscillator . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 24
+           Typical performance characteristics oscillator . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 26
+
+           Current consumption and enable . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 27
+           Functional description current consumption and enable . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 27
+
+                                         3  Rev. 1.03
+                                            2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+Table of contents
+
+6.2        Electrical characteristics current consumption and enable . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 27
+
+6.3        Typical performance characteristics current consumption and enable . . . . . . . . . . . . . . . . . . . . . . .28
+
+7          Reset . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 29
+
+7.1        Functional description reset . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .29
+
+7.2        Electrical characteristics reset . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 31
+
+7.3        Typical performance characteristics reset . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 33
+
+8          Application information . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 34
+
+8.1        Layout recommendations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .36
+
+8.2        Additional information . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 36
+
+9          Package information . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 37
+
+           Revision history . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .38
+
+           Disclaimer . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 39
+
+Datasheet                                4  Rev. 1.03
+                                            2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+1 Block diagram
+
+1          Block diagram
+
+                                              VS        VS
+
+      EN      Enable        UVLO              Internal
+   FREQ                                       supply
+   SYNC        Over-      Bandgap
+           temperature    reference
+
+            shutdown
+
+                          Control loop                      SW
+                             + driver                       PGND
+                                                            FB
+           Oscillator
+                                                            RO
+   SSON     Spread
+       RT  spectrum
+
+           Soft-start
+              ramp
+
+           generator
+
+                          Reset
+
+Figure 1                             AGND
+           Block diagram
+
+Datasheet                                  5                      Rev. 1.03
+                                                                  2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+2 Pin configuration
+
+2          Pin configuration
+
+2.1        Pin assignment
+
+                     FREQ         1 TSDSO-14 14              FB
+                     SYNC
+                                  2                13        RT
+                         RO                                  SSON
+                     AGND         3                12
+                                                             SW
+                         EN       4                11        SW
+                         VS                                  PGND
+                                  5                10        PGND
+                         VS
+                                  6                9
+
+                                  7                8
+
+Figure 2   Pin configuration
+
+2.2        Pin definitions and functions
+
+Pin Symbol Function
+
+1    FREQ Frequency selection input:
+
+           Connect this pin to GND via resistor for frequency selection.
+
+           Leave this pin open to set the default high switching frequency.
+
+           Connect this pin to GND to set the default low switching frequency.
+
+2    SYNC Synchronization input:
+
+           Connect this pin to external clock to synchronize the switching frequency.
+
+           If this pin is not used, then connect it to GND.
+
+3    RO    Reset output:
+           Open drain reset output. Provides the reset output signal.
+           If the reset feature is used, then connect this pin via external resistor to VCC or to an external
+           pull-up voltage.
+           If the reset feature is not used, then leave this pin open.
+
+4    AGND Analog ground:
+
+           Connect this pin to GND using a low inductive, broad PCB trace.
+
+5    EN    Enable input:
+           This pin has an integrated pull-down resistor.
+           "High" enables the device.
+           "Low" disables the device.
+
+6, 7 VS    Supply voltage input:
+           Connect this pin to supply voltage.
+           Short pins 6 and 7 at the PCB.
+
+8, 9 PGND  Power ground:
+           Connect this pin directly to GND using a low inductive, broad PCB trace.
+           Short pins 8 and 9 at the PCB.
+
+Datasheet                                       6                                      Rev. 1.03
+                                                                                       2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+2 Pin configuration
+
+Pin     Symbol   Function
+10, 11  SW
+12      SSON     Regulator switch node:
+                 Connect this pin to the buck converter power inductor.
+13      RT       Short pins 10 and 11 at the PCB.
+
+14      FB       Spread spectrum enable input:
+-       Exposed  This pin has an integrated pull-down resistor.
+        pad      "High" enables spread spectrum.
+                 "Low" disables spread spectrum.
+
+                 Reset configuration input:
+                 Connect this pin via a resistor to GND to adjust the reset delay time and the reset
+                 undervoltage threshold.
+                 Connect this pin to GND, if the reset function is not needed or to configure the default reset
+                 delay time and default undervoltage reset threshold.
+
+                 Feedback input:
+                 Feedback input to the regulator. Connect this pin directly to the output capacitor of the buck
+                 converter.
+
+                 Connect the exposed pad to a heatsink area and to GND with low inductive and broad PCB
+                 trace.
+
+Datasheet                                7  Rev. 1.03
+                                            2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+3 General product characteristics
+
+3             General product characteristics
+
+3.1           Absolute maximum ratings
+
+Table 1       Absolute maximum ratings1)
+
+Tj = -40°C to 150°C; all voltages with respect to ground (unless otherwise specified)
+
+Parameter                     Symbol               Values      Unit Note or                               Number
+                                          Min. Typ. Max.               condition
+                                                                                                          P_3.1.1
+Voltages                                                                                                  P_3.1.2
+
+Enable input                  VEN         -20 - 35             V-                                         P_3.1.3
+Enable input                                                   V 2) Transients                            P_3.1.4
+                              VEN,dyn -20 -       42                                                      P_3.1.5
+                                                                       present on this                    P_3.1.6
+                                                                       pin                                P_3.1.7
+                                                                                                          P_3.1.8
+Synchronization input         VSYNC       -0.3 -  6            V                       -                  P_3.1.9
+Spread spectrum enable input  VSSON       -0.3 -                                       -
+Frequency selection           VFREQ       -0.3 -  6            V                       -                  P_3.1.10
+Reset output                  VRO         -0.3 -                                       -                  P_3.1.11
+Reset configuration           VRT         -0.3 -  6            V                       -
+Feedback input                VFB         -0.3 -                                       -                  P_3.1.12
+Buck switch output            VSW         -0.3 -  6            V                       Minimum -2.0 V     P_3.1.13
+                                                                                       in transient
+                                                  6            V                       condition (single  P_3.1.14
+                                                                                       event < 15 ns)     P_3.1.15
+                                                  7            V
+                                                                                                          P_3.1.16
+                                                  VVS + 0.3 V                                             P_3.1.17
+                                                                                                          P_3.1.18
+Supply voltage input          VVS         -0.3 - 35            V-
+Supply voltage input                                           V 2) Transients
+                              VVS,dyn -0.3 - 42
+                                                                       present on this
+                                                                       pin
+
+Power GND                     VPGND -0.3 - 0.3                 V-
+Analog GND                    VAGND -0.3 - 0.3                 V-
+Temperatures
+
+Junction temperature          Tj          -40 - 150            °C -
+Storage temperature
+ESD susceptibility            Tstg        -55 - 150            °C -
+
+ESD susceptibility to GND     VESD,HBM -2     -2               kV 3) HBM
+                                                               V 4) CDM
+ESD susceptibility to GND     VESD,CDM -500 - 500              V 4) CDM
+
+ESD susceptibility corner pins 1, 7, 8, VESD,CDM,C -750 - 750
+14 to GND
+
+1) Not subject to production test, specified by design.
+2) Transients between 35 V and 42 V can be tolerated for a total lifetime duration shorter than 48 s.
+3) Human body model (HBM) robustness according to ANSI/ESDA/JEDEC JS-001 (1.5 k, 100 pF).
+
+Datasheet                                  8                                                              Rev. 1.03
+                                                                                                          2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+3 General product characteristics
+
+4) Charged device model (CDM) robustness according to JEDEC JESD22-C101.
+
+Notes:
+1. Stresses above the ones listed here may cause permanent damage to the device. Exposure to absolute
+
+        maximum rating conditions for extended periods of time may affect device reliability.
+2. Integrated protection functions are designed to prevent IC destruction under fault conditions described in
+
+        the datasheet. Fault conditions are considered as outside the normal operating range. Protection functions
+        are not designed for continuous repetitive operation.
+
+3.2             Functional range
+
+Table 2         Functional range
+
+Tj = -40°C to 150°C; all voltages with respect to ground (unless otherwise specified)
+
+Parameter                  Symbol               Values          Unit Note or condition Number
+
+                                             Min. Typ. Max.
+
+Supply voltage decreasing  VVS,dec       3.7 -     35           V        1) Minimum value      P_3.2.1
+                                                                         represents low
+                                                                         battery voltage
+                                                                         condition (cranking)
+
+Supply voltage increasing  VVS,inc       6.0 -     35           V Minimum value                P_3.2.2
+                                                                         represents startup
+                                                                         condition
+
+Enable input               VEN           0      - 35            V-                             P_3.2.3
+
+Output voltage             VCC           -      3.3 -           V-                             P_3.2.4
+
+SYNC input voltage         VSYNC         0      - 3.5           V-                             P_3.2.7
+Reset output voltage                            - 3.5                                          P_3.2.10
+                           VRO,hi        0                      V        2)
+
+Output current             ICC           0      -2              A-                             P_3.2.14
+
+Junction temperature       Tj            -40 - 150              °C -                           P_3.2.15
+
+1) With 3.7 V < VVS < 6 V, a reduced performance of parameter settings applies to feedback voltage accuracy, synchronization and the
+        reset function.
+
+2) Allowed external pull-up voltage applied via pull-up resistance to pin RO.
+
+Note:      Within the functional range, the IC operates as described in the circuit description. The electrical
+           characteristics are specified within the conditions given in the electrical characteristics table.
+
+3.3             Thermal resistance                 Values          Unit      Note or condition Number
+
+Table 3         Thermal resistance1)
+Parameter                            Symbol
+
+                                                Min. Typ. Max.
+
+Junction to case                RthJC        -     8.6 -           K/W       -                 P_3.3.1
+Junction to ambient             RthJA,1                                      2) 2s2p           P_3.3.2
+(table continues...)                         -     34 -            K/W
+
+Datasheet                                       9                                                Rev. 1.03
+                                                                                               2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+3 General product characteristics
+
+Table 3    (continued) Thermal resistance1)
+
+Parameter            Symbol                      Values  Unit Note or condition Number
+
+                                 Min. Typ. Max.
+
+Junction to ambient  RthJA,2  -              45 -        K/W 3) 1s0p + 600 mm² P_3.3.3
+Junction to ambient                          54 -        K/W 3) 1s0p + 300 mm² P_3.3.4
+Junction to ambient  RthJA,3  -              116 -       K/W 3) 1s0p footprint P_3.3.5
+
+                     RthJA,4  -
+
+1) Not subject to production test, specified by design.
+2) Specified RthJA value is according to JEDEC JESD51-2,-5,-7 at natural convection on FR4 2s2p board; the product (chip and
+
+        package) was simulated on a 76.2 × 114.3 × 1.5 mm3 board with two inner copper layers (2 × 70 µm Cu, 2 × 35 µm Cu). Where
+        applicable, a thermal via array next to the package contacted the first inner copper layer.
+3) Specified RthJA value is according to JEDEC JESD 51-3 at natural convection on FR4 1s0p board; the product (IC and package) was
+        simulated on a 76.2 × 114.3 × 1.5 mm3 board with 1 copper layer (1 × 70 µm Cu).
+
+Note:      This thermal data was generated in accordance with JEDEC JESD51 standards. For more information
+           refer to www.jedec.org.
+
+Datasheet                                    10          Rev. 1.03
+                                                         2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+4 Buck regulator
+
+4                       Buck regulator
+
+4.1                     Functional description buck regulator
+
+The TLS4120D0EPV33 is a synchronous current mode step down (buck) regulator with selectable switching
+frequency fOSC. The device regulates the output voltage in pulse width modulation (PWM) or in pulse frequency
+modulation (PFM) mode and automatically moves between both modes on load change or input voltage
+change. At low input voltage conditions, for example during battery cranking, the device can operate at a duty
+cycle of 100%.
+
+4.1.1                   Regulation loop and operation modes
+
+Figure 3 shows the regulation loop. An internal resistor divider is connected between pin FB and pin AGND to
+reduce the magnitude of the output voltage signal, which is connected to pin FB. The error amplifier processes
+the difference between scaled output feedback voltage and internal reference voltage to provide a reference
+current to the PWM comparator. The PWM comparator compares that reference current to a scaled version of
+the inductor current to determine the PWM duty cycle that is required for stable output voltage regulation. In
+PFM mode the error amplifier output signal also serves to modulate the switching frequency.
+
+The control logic supervises the handover between operation modes and triggers the drivers of high side PMOS
+power stage and the low side NMOS power stage accordingly. For the modes of PWM, PFM and 100% duty cycle
+operation see PWM (Pulse Width Modulation) mode, PFM (Pulse Frequency Modulation) mode, Continuous
+conduction mode and discontinuous conduction mode and High duty cycle operation respectively.
+
+       FB                                                               VS
+
+                        Internal                 Current
+                         comp.                    sense
+
+                        Error                    PWM           Control      SW LOUT                        VCC
+                        amp.                     comp.          logic
+
+       GND       Soft-   Voltage                                                                           COUT
+                 start  reference
+
+     Oscillator           Clock         Slope           Clock
+                        manager    compensation
+
+                                                                            PGND
+
+                                                                                                      GND
+
+        SYNC                                         AGND
+
+Figure 3                Functional block diagram buck regulator
+
+4.1.1.1                 PWM (Pulse Width Modulation) mode
+
+At high load the TLS4120D0EPV33 operates with the configured switching frequency fOSC in PWM mode. In PWM
+mode the device modulates the duty cycle to achieve a regulated output voltage. The nominal switching
+frequency can be set using one of the following methods, see Oscillator:
+
+· by an external resistor connected at pin FREQ
+
+· from a synchronization signal applied at the SYNC pin
+
+Datasheet                                               11                                                 Rev. 1.03
+                                                                                     2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+4 Buck regulator
+
+The pulse width modulation is based on peak current mode detection to achieve a fast reaction time and an
+optimized feedback accuracy. The PWM comparator processes the current signal detected at the high side
+power stage as well as the current signals of the slope compensation and the error amplifier to adjust the
+switching duty cycle to regulate the output voltage accordingly. With a duty cycle above 50% the slope
+compensation ensures system stability. This is achieved by avoidance of subharmonic oscillations of the output
+inductor current.
+Due to a current sense signal inaccuracy at the beginning of each high side switch conduction phase, a short
+blanking time is required to mask the output of the current sense before processing it. The blanking time
+defines the minimum allowed on-time ton,min of the high side PMOS power stage and therefore the point of
+transition from PWM to PFM operation.
+
+4.1.1.2    PFM (Pulse Frequency Modulation) mode
+
+The device can operate at constant on-time ton,min of the high side PMOS power stage to achieve a stable
+output voltage at light load or high input voltage conditions. In PFM mode the device operates at a constant on-
+time and modulates the switching frequency to regulate the output voltage. The switching frequency is lower
+than in PWM mode. For further information about the PFM boundary condition and the frequency modulation
+depending on load and on input voltage, see Typical performance characteristics buck regulator.
+
+In PFM mode with light load the device offers optimized efficiency with reduced current consumption.
+
+4.1.1.3    Continuous conduction mode and discontinuous conduction mode
+
+Continuous conduction mode (CCM)
+The device operates at a continuously rising or falling triangular positive inductor current. The on-time and the
+switching duty cycle mainly depend on the ratio of output voltage to input voltage.
+
+Boundary condition for CCM  DCM transition
+With a decrease of the load current during continuous conduction mode, the minimum valley inductor current
+can obtain approximately zero, which is the boundary condition for the discontinuous conduction mode.
+Further reduction of the load current leads to discontinuous conduction mode.
+
+Discontinuous conduction mode (DCM)
+The device turns off the low side power stage to avoid a negative inductor current. Further reduction of the load
+current reduces the on-time and leads to transition from PWM into PFM when obtaining the minimum on-time.
+
+Figure 4                                        IL
+                       High load
+                       PWM-CCM
+
+                                                                                                                              t
+                                                IL
+                       CCM-DCM
+                       boundary
+
+                                                                                                                              t
+                                               IL
+                       Medium-low load
+                       PWM-DCM
+
+                                                                                                                              t
+                                               IL
+                       Low load
+                       PFM-DCM
+
+                                                                                                                              t
+
+           Typical example inductor current waveforms for CCM and DCM
+
+Datasheet                                12                                                                                      Rev. 1.03
+                                                                                                                                 2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+4 Buck regulator
+
+4.1.1.4    High duty cycle operation
+
+In 100% duty cycle mode the high side PMOS power stage constantly conducts current. If the input voltage is
+close to the nominal output voltage or lower, then the device enters this operation mode, see Figure 5.
+
+If the input voltage is decreased (for example during a battery cranking scenario) and the device moves from
+regulation to the 100% duty cycle mode, then the output voltage tracks the input voltage as accurate as
+possible down to an input voltage VVS of 3.7 V. During steady state operation, the difference of the output
+voltage and the tracked input voltage as well as the entry point into 100% duty cycle mainly depend on the
+voltage drop at the resistance Ron,hs of the high side PMOS power stage, which in turn depends on the load
+current ICC. Parasitic elements of external application circuitry and components, such as the output inductor
+series resistance, increase the voltage drop.
+
+At high duty cycles close to 100%, the loop might not propagate very short off-times and compensates this by
+skipping switching cycles to ensure a smooth transition to 100% duty cycle with a stable output voltage.
+
+           Voltage  VCC = VCC,nom                              VVS
+                                                                 VCC
+           Duty-    Regulation           100%
+           cycle                         Tracking                                 t
+
+                                                           Regulation
+                                                                                  t
+
+Figure 5   Typical 100% duty cycle mode tracking behavior
+
+Datasheet                                13                                          Rev. 1.03
+                                                                                     2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+4 Buck regulator
+
+4.1.2      Power-up and power-down control
+
+The following features of the device control power up and power down, see Table 4 for electrical characteristics:
+
+· Startup with soft-start
+
+· Active output discharge
+
+4.1.2.1    Startup procedure with soft-start
+
+The soft-start function of the TLS4120D0EPV33 controls the ramp-up of the output voltage with defined timing
+tstart during startup, see Figure 6. If VVS > VVS,on, then a "high" signal VEN,hi at pin EN triggers the startup
+procedure. During startup the internal supply establishes a stable state and the device initializes the switching
+frequency and the reset function according to the configuration. The regulator then increases the output
+voltage Vcc by ramping up the internal voltage reference connected to the error amplifier.
+
+           VVS VVS > VVS,on
+
+            0V                                                                                                                         t
+           VEN                                                                      VEN,hi
+
+                       0V            Initialization                                 Soft-start                            t
+                     VCC                                                                             VCC,nom
+           95% of VCC,nom
+
+           5% of VCC,nom             tinit                                          tstart
+                     0V
+
+                                                                                                           t
+
+Figure 6   Typical startup procedure
+
+4.1.2.2    Active output discharge
+
+The active output discharge function of the TLS4120D0EPV33 controls the ramp-down of the output voltage
+during power down, see Figure 7. If the device detects a "low" signal VEN,lo at the EN pin, then it switches on the
+integrated discharge transistor connected to the SW pin in order to discharge the output capacitor COUT via the
+output inductor LOUT. The typical on-resistance Rdc of the discharge transistor is 55 .
+
+                           VS                                                       SW LOUT
+
+                           Internal  Discharge                                                       VCC
+                           supply      current                                                       COUT
+
+                                                                         Discharge
+
+                           EN Discharge transistor
+
+                                                    control
+
+                                                                                    GND
+
+                                                                                                GND
+
+Figure 7   Active output discharge block diagram                                                                                            Rev. 1.03
+                                                                                                                                          2024-12-27
+Datasheet                                                       14
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+4 Buck regulator
+
+4.1.3      Protection features
+
+The device offers features that are designed to protect it from fault events such as overcurrent, overload, input
+undervoltage and overtemperature, see Table 4.
+
+4.1.3.1    Overcurrent protection and overload protection
+
+If the sensed current through the high side PMOS power stage exceeds the buck peak overcurrent limit IBUOC
+after the blanking time of the current sense, then the device switches off the high side power stage for the
+remaining time of the current cycle. Active current limitation can decrease the output voltage level.
+
+If the sensed freewheeling current through the low side NMOS power stage exceeds the overload limit IBUOL,
+then the device prevents the high side PMOS power stage from switching on in the subsequent clock cycles to
+avoid overheating. The overload threshold level is set to a higher value than the overcurrent threshold level.
+
+If an overload condition and an undervoltage condition occur for longer than 3 ms typically, then the device
+detects a short circuit at the output voltage node and shuts down. After a waiting time of typically 1 s, the
+device restarts with a soft-start.
+
+4.1.3.2    Input undervoltage shutdown
+
+The device incorporates an undervoltage shutdown function. If the input voltage VVS drops below the input
+undervoltage shutdown threshold VVS,off, then the device shuts down.
+
+4.1.3.3    Overtemperature protection
+
+The integrated overtemperature protection turns off the device in case of a too high junction temperature. The
+typical junction thermal shutdown temperature is 175°C. After the device has cooled down by the amount of
+the typical junction temperature hysteresis 10 K and a subsequent waiting time of typically 1 s, the device
+restarts with a soft-start to resume normal operation. The thermal shutdown is an integrated protection
+function to prevent the immediate destruction of the device during fault conditions. However, a junction
+temperature above 150°C is outside of the maximum ratings and reduces the lifetime of the device.
+
+Datasheet                                15                Rev. 1.03
+                                                           2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+4 Buck regulator
+
+4.2                 Electrical characteristics buck regulator
+
+Table 4             Electrical characteristics buck regulator
+
+VVS = 6 V to 35 V; Tj = -40°C to 150°C; all voltages with respect to ground (unless otherwise specified)
+
+Parameter                       Symbol        Values           Unit Note or condition                     Number
+
+                                        Min. Typ. Max.
+
+Feedback voltage accuracy
+
+Feedback voltage accuracy VFB,PWM -1.5 -              +1.5 %   6 V  VVS  35 V;                            P_4.2.1
+                                                               PWM mode
+
+Feedback voltage accuracy VFB,PFM,1 -2        -       +3.5 % 6 V  VVS  35 V;                              P_4.2.2
+
+                                                               PFM mode
+
+Feedback voltage VFB            VFB     -     3.3 -            V-                                         P_4.2.4
+
+MOSFETs
+
+High side MOSFET on-            Ron,hs -      120 240 m ICC = 100 mA                                      P_4.2.7
+resistance
+
+Low side MOSFET on-             Ron,ls -      70 150 m ICC = 100 mA                                       P_4.2.9
+resistance
+
+Regulation loop
+
+Maximum duty cycle              Dmax    -     -       100 % 1)                                            P_4.2.11
+                                                                                                          P_4.2.12
+Minimum on-time,                ton,min,hf -  78 -             ns 2) ICC = 1.5 A;
+high frequency                                                         valid for high frequency
+                                                                       operation range
+
+Minimum on-time,                ton,min,lf -  308 -            ns 2) ICC = 1.5 A;                         P_4.2.13
+low frequency                                                          valid for low frequency
+                                                                       operation range
+
+Startup and active discharge3)
+
+Soft-start time                 tstart  0.8 1         1.2 ms VCC rising from 5% to 95% of P_4.2.14
+                                                                       nominal VCC level
+
+Startup initialization time     tinit   -     -       2.6 ms time from rising edge of VEN P_4.2.15
+                                                               (0 V to VEN,hi ) until soft-start
+
+Input voltage startup           VVS,on 2.6 -          6.0 V    VVS increasing;                            P_4.2.16
+threshold                                                      VEN  2 V
+
+Output discharge resistance Rdc         -     55 -              VEN = 0 V;                                P_4.2.17
+
+                                                               VVS = 13.5 V;
+
+                                                               VSW = 100 mV
+
+Current limitation
+
+Buck peak overcurrent limit IBUOC 2.8 3.4 4.0 A -                                                         P_4.2.18
+
+Overload current limit          IBUOL 3.4 3.9 4.4 A -                                                     P_4.2.20
+(table continues...)
+
+Datasheet                                        16                                                       Rev. 1.03
+                                                                                                          2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+4 Buck regulator
+
+Table 4    (continued) Electrical characteristics buck regulator
+
+VVS = 6 V to 35 V; Tj = -40°C to 150°C; all voltages with respect to ground (unless otherwise specified)
+
+Parameter                 Symbol      Min.               Values      Unit  Note or condition              Number
+Overload overcurrent gap  IBUOL,gap  0.05                 Typ. Max.  A     Overload current limit is      P_4.2.22
+                                                         0.5 -             typically 0.5 A above buck
+                                                                     V     peak overcurrent limit         P_4.2.23
+Undervoltage shutdown                                                mV    VVS decreasing                 P_4.2.24
+                                                                           -
+Input undervoltage shutdown VVS,off 3.3 -                    3.55
+threshold
+
+Input undervoltage shutdown VVS,hys 180 280 420
+hysteresis
+
+1) See Functional range and High duty cycle operation.
+2) Specified by design, not subject to production test.
+3) See Power-up and power-down control
+
+Datasheet                                                17                                               Rev. 1.03
+                                                                                                          2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+4 Buck regulator
+
+4.3        Typical performance characteristics buck regulator
+
+FREQ: 2.2 MHz; VVS = 13.5 V; Tj = 25°C (if not otherwise specified). The shown performance characteristics was
+measured on a 4 layer FR4 printed circuit board with external components as recommended in Application
+information.
+
+Efficiency                               Efficiency
+FREQ: 440 kHz; Tj = 25°C                 FREQ: 440 kHz; Tj = 25°C
+
+Efficiency                               Efficiency
+FREQ: 2.2 MHz; Tj = 25°C                 FREQ: 2.2 MHz; Tj = 25°C
+
+Datasheet                                18                        Rev. 1.03
+                                                                   2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33        Load regulation
+                                         VVS = 13.5 V
+2.8 MHz synchronous step down regulator
+4 Buck regulator
+
+Line regulation
+ICC = 1 A
+
+Output voltage precision                 Line regulation (low load)
+ICC = 200 mA                             ICC = 100 µA
+
+Datasheet                                19                          Rev. 1.03
+                                                                     2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33        Low side MOSFET on-resistance
+                                         ICC = 100 mA
+2.8 MHz synchronous step down regulator
+4 Buck regulator
+
+High side MOSFET on-resistance
+ICC = 100 mA
+
+Output discharge resistance              Input undervoltage shutdown threshold
+VEN = 0 V; VSW = 100 mV                  VVS decreasing
+
+Datasheet                                20                                     Rev. 1.03
+                                                                                2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33        PFM frequency modulation (CCM)
+                                         FREQ: 2.2 MHz; ICC = 1.5 A
+2.8 MHz synchronous step down regulator
+4 Buck regulator
+
+PFM frequency modulation (CCM)
+FREQ: 440 kHz; ICC = 1.5 A
+
+PFM frequency modulation (DCM)           PFM frequency modulation (DCM)
+FREQ: 440 kHz; Tj = 25°C                 FREQ: 2.2 MHz; Tj = 25°C
+
+Datasheet                                21                              Rev. 1.03
+                                                                         2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33        Load step response
+                                         ICC: 0.6 A to 2 A to 0.6 A
+2.8 MHz synchronous step down regulator
+4 Buck regulator
+
+PFM boundary
+Tj = 25°C
+
+                                                                             VCC [100 mV/div]
+                                                                             ICC [2 A/div]
+
+                                             3.3 V
+
+                                             0.6 A
+
+                                             -0.5   0                0.5     1                 1.5
+
+                                                                     t [ms]
+
+Buck peak overcurrent limit              Overload current limit
+VVS = 13.5 V                             VVS = 13.5 V
+
+Datasheet                                22                                                         Rev. 1.03
+                                                                                               2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+5 Oscillator
+
+5            Oscillator
+
+5.1          Functional description oscillator
+
+The integrated clock provides a constant frequency to the regulation loop. In PWM mode the device switches on
+and off the high side and low side power stages at the oscillator frequency fOSC.
+The oscillator frequency can be set by connecting a resistor RFREQ between the FREQ pin and ground, see Table
+5, Table 6 and Table 7. The device sets the selected switching frequency during startup.
+
+Table 5      FREQ configuration for typical oscillator frequencies in the low frequency range
+
+RFREQ [k]1)                                 fOSC [kHz]
+2.2                                         320
+
+3.3                                         360
+
+4.7                                         400
+ 1.0 (or connect FREQ pin directly to GND)  4402)
+
+6.8                                         480
+
+10                                          520
+
+15                                          560
+
+1) Resistor tolerance  5%.
+2) Default oscillator low frequency.
+
+Table 6      FREQ configuration for typical oscillator frequencies in the high frequency range
+
+RFREQ [k]1)                                 fOSC [MHz]
+22                                          1.6
+
+33                                          1.8
+
+47                                          2.0
+
+ 200 (or leave FREQ pin open)               2.22)
+
+68                                          2.4
+
+100                                         2.6
+
+150                                         2.8
+
+1) Resistor tolerance  5%.
+2) Default oscillator high frequency.
+
+5.1.1        Synchronization input
+
+In PWM mode the device can synchronize the switching frequency to an external oscillator connected to the
+SYNC pin. The internal clock manager triggers at the falling edge of the external signal. The phase shift towards
+the switching frequency can be adjusted with the duty cycle of the external oscillator. 50% duty cycle of the
+external oscillator corresponds to a phase shift of approximately zero. A suitable setting of RFREQ is required so
+that the internal operation frequency is equal to the corresponding external synchronization frequency or
+above it. This is a prerequisite for the automatic transitions between PWM mode and PFM mode.
+
+As soon as the startup is completed and the device accepts the external signal at the SYNC pin, the
+synchronization turns active.
+
+Datasheet                                   23                                                       Rev. 1.03
+                                                                                                     2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+5 Oscillator
+
+5.1.2      Spread spectrum
+
+In PWM mode, when used without an external clock at the SYNC pin, the TLS4120D0EPV33 can apply spread
+spectrum to optimize EMI performance. The device modulates the switching frequency up and down by a
+triangle waveform with a typical frequency of 8.3 kHz within a range of typically ±7.5% of the selected oscillator
+frequency. The logical signal on the SSON pin switches spread spectrum on or off.
+
+5.2        Electrical characteristics oscillator
+
+Table 7    Electrical characteristics oscillator
+
+VVS = 6 V to 35 V; Tj = -40°C to 150°C; all voltages with respect to ground (unless otherwise specified)
+
+Parameter                          Symbol        Values        Unit Note or condition Number
+
+Frequency setting                              Min. Typ. Max.
+Default oscillator low frequency
+                                   fosc,1    396 440     484 kHz RFREQ  1.0 k or P_5.2.1
+Default oscillator high frequency                                            connect FREQ pin
+                                                                             directly to GND
+Oscillator frequency
+Oscillator frequency               fosc,2    1.98 2.2    2.42 MHz RFREQ  200 k or P_5.2.2
+Oscillator frequency                                                         leave FREQ pin
+Oscillator frequency                                                         open
+Oscillator frequency
+Oscillator frequency               fosc,3    288 320     352 kHz RFREQ = 2.2 k                            P_5.2.3
+Oscillator frequency               fosc,4    324 360
+Oscillator frequency               fosc,5    360 400     396 kHz RFREQ = 3.3 k                            P_5.2.4
+Oscillator frequency               fosc,6    432 480
+Oscillator frequency               fosc,7    468 520     440 kHz RFREQ = 4.7 k                            P_5.2.5
+Oscillator frequency               fosc,8    504 560
+Oscillator frequency               fosc,9    1.44 1.6    528 kHz RFREQ = 6.8 k                            P_5.2.6
+Synchronization input              fosc,10   1.62 1.8
+Synchronization low frequency      fosc,11   1.8 2.0     572 kHz RFREQ = 10 k                             P_5.2.7
+capture range                      fosc,12   2.16 2.4
+                                   fosc,13   2.34 2.6    616 kHz RFREQ = 15 k                             P_5.2.8
+Synchronization high frequency     fosc,14   2.52 2.8
+capture range                                            1.76 MHz RFREQ = 22 k                            P_5.2.9
+                                   fsync,lf  320 -
+SYNC "high" signal                                       1.98 MHz RFREQ = 33 k                            P_5.2.10
+SYNC "low" signal
+(table continues...)                                     2.2 MHz RFREQ = 47 k                             P_5.2.11
+
+                                                         2.64 MHz RFREQ = 68 k                            P_5.2.12
+
+                                                         2.86 MHz RFREQ = 100 k P_5.2.13
+
+                                                         3.08 MHz RFREQ = 150 k P_5.2.14
+
+                                                         560 kHz 1) valid for                             P_5.2.15
+                                                                  oscillator low
+                                                                  frequency range
+
+                                   fsync,hf 1.6  -       2.8 MHz 1) valid for                             P_5.2.16
+                                                                  oscillator high
+                                                                  frequency range
+
+                                   VSYNC,hi 2    -       -     V  1) VCC = 3.3 V                          P_5.2.19
+
+                                   VSYNC,lo -    -       0.8 V    1)                                      P_5.2.21
+
+Datasheet                                        24                                                       Rev. 1.03
+                                                                                                          2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+5 Oscillator
+
+Table 7    (continued) Electrical characteristics oscillator
+
+VVS = 6 V to 35 V; Tj = -40°C to 150°C; all voltages with respect to ground (unless otherwise specified)
+
+Parameter                      Symbol            Min.  Values   Max.  Unit  Note or condition             Number
+                                                45      Typ.   600
+SYNC signal hysteresis         VSYNC,hys        -      255     1      mV    1)                            P_5.2.22
+SYNC "high" input current      ISYNC,hi         -      0.1     1      µA                                  P_5.2.24
+SYNC "low" input current       ISYNC,lo         10     0.1     90     µA    VSYNC = 3.3 V                 P_5.2.26
+SYNC signal duty cycle         DSYNC                   -              %     VSYNC = 0 V                   P_5.2.28
+Spread spectrum                                                             -
+Spread spectrum "high" signal  VSSON,hi 2.0            -       -      V                                   P_5.2.29
+                                                                            Enables spread
+Spread spectrum "low" signal   VSSON,lo -              -       0.8 V        spectrum                      P_5.2.30
+                                                                            Disables spread
+Spread spectrum enable hysteresis VSSON,hys 100        250 1000 mV          spectrum                      P_5.2.31
+                                                                            -                             P_5.2.32
+Spread spectrum enable "high"  ISSON,hi 0.7            1       1.25 µA      VSSON = 5.0 V
+input current                                                                                             P_5.2.33
+                                                                            Spread spectrum
+Spread spectrum modulation     fSS,mod 7.5             8.3 9.3 kHz          enabled                       P_5.2.34
+frequency                                                                   Spread spectrum
+                                                                            enabled
+Spread spectrum modulation     fSS,range -             ±7.5 -         %
+range
+
+1) Synchronization of PWM to the falling edge.
+
+Datasheet                                              25                                                 Rev. 1.03
+                                                                                                          2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+5 Oscillator
+
+5.3        Typical performance characteristics oscillator
+
+Oscillator (low frequency)               Oscillator (high frequency)
+VVS = 13.5 V; FREQ: 440 kHz              VVS = 13.5 V; FREQ: 2.2 MHz
+
+Datasheet                                26                           Rev. 1.03
+                                                                      2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+6 Current consumption and enable
+
+6                    Current consumption and enable
+
+6.1                  Functional description current consumption and enable
+
+A "high" signal VEN,hi at the EN pin switches on the regulator. In on-state the device can operate at very low
+current consumption IVS,on to improve the efficiency with low load in PFM mode.
+A "low" signal VEN,lo at the EN pin switches the regulator off. In turned off-state, the current consumption IVS,off
+of the device is 1 µA typically. If the EN pin is left open, then an internal pull-down resistor REN,int ensures that
+the device remains switched off.
+
+6.2                  Electrical characteristics current consumption and enable
+
+Table 8              Electrical characteristics current consumption and enable
+
+VVS = 6 V to 35 V; Tj = -40°C to 150°C; all voltages with respect to ground (unless otherwise specified)
+
+Parameter             Symbol            Values          Unit Note or condition                            Number
+
+                                        Min. Typ. Max.
+
+Current consumption
+
+Current consumption in off- IVS,off -   1       2       µA VEN = 0 V;                                     P_6.2.1
+state                                                                                                     P_6.2.2
+Current consumption in on- IVS,on -                        VVS = 13.5 V;
+state
+                                                           Tj < 85°C
+
+                                        31      65      µA VEN = 5.0 V;
+
+                                                           VVS = 13.5 V;
+
+                                                           Tj < 85°C;
+                                                           not switching1)
+
+Enable
+
+Enable "high" signal  VEN,hi  2.0       -       -       V  -                                              P_6.2.3
+                                                                                                          P_6.2.4
+Enable "low" signal   VEN,lo  -         -       0.8 V      -                                              P_6.2.5
+                                                                                                          P_6.2.6
+Enable hysteresis     VEN,hys 100 400 1000 mV -                                                           P_6.2.7
+                                                                                                          P_6.2.8
+Enable "high" input current IEN,hi,1 -  0.6 1           µA VEN = 5.0 V
+
+Enable "high" input current IEN,hi,2 -  2.5 3.5 µA VEN = 13.5 V
+
+Enable, internal resistor to REN,int 5.6 8      10.4 M VEN = 2.0 V
+GND
+
+1) The current consumption is tested while the output voltage is forced to a slightly higher value than the nominal output voltage to
+        prevent switching activities of the regulator.
+
+Datasheet                                   27                                                            Rev. 1.03
+                                                                                                          2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+6 Current consumption and enable
+
+6.3        Typical performance characteristics current consumption and
+           enable
+
+Current consumption in off-state         Current consumption in on-state
+VVS = 13.5 V; VEN = 0 V                  VVS = 13.5 V; VEN = 5 V; no switching
+
+Enable "high" input current
+VVS = 13.5 V
+
+Datasheet                                28                                     Rev. 1.03
+                                                                                2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+7 Reset
+
+7          Reset
+
+7.1        Functional description reset
+
+The reset function supervises the regulator output voltage VCC by monitoring the feedback voltage VFB. The
+device indicates the reset status at the RO pin. RO "high" indicates, that the output voltage is within the desired
+reset thresholds. RO "low" indicates that the output voltage is outside the desired reset thresholds. As long as
+the device operates within the specified range, the reset function is active, see Table 10 and Functional range.
+
+Reset output RO
+The reset output pin RO is an open drain structure and needs to be pulled up to VCC or to a voltage rail via an
+external pull-up resistor RRO, which must be chosen according to the maximum pull-up current IRO,lo. During
+battery cranking conditions of the input voltage VVS, the reset feature is active down to an input voltage VVS of
+2.8 V.
+
+Power-on reset delay time
+Power-on reset delay time tRD,PWR-on is the time period from completion of the soft-start until the device
+releases the reset by switching the reset output RO from "low" to "high", see Figure 8. An external resistor RRT
+connected to the RT pin determines the value of power-on reset delay time tRD,PWR-on, see Table 9.
+
+Reset undervoltage, overvoltage and delay time
+In contrast to the power-on reset delay time tRD,PWR-on, the reset delay time tRD refers to an output undervoltage
+or output overvoltage event during operation, see Figure 8. If VFB drops below the undervoltage reset threshold
+VRT,UV,th, then the device sets the reset signal at the RO to "low". When the output voltage recovers and VFB
+exceeds the undervoltage reset threshold plus the hysteresis (VRT,UV,th + VRT,UV,hys), then the device sets the RO
+pin to "high" after the reset delay time tRD. In accordance with the undervoltage reset delay time, the
+overvoltage reset delay time tRD considers an output overvoltage event. If case VFB exceeds the overvoltage
+reset threshold VRT,OV,th, then the device sets the RO pin to "low". When the output voltage recovers and VFB
+drops below the overvoltage reset threshold minus the hysteresis (VRT,OV,th - VRT,OV,hys), then the device sets the
+RO pin to "high" after the reset delay time tRD. An external resistor RRT connected to the RT pin determines the
+value of the reset delay time tRD along with the reset undervoltage threshold VRT,UV,th, see Table 9. The device
+sets the selected reset delay time and reset threshold during initialization phase. The value of the overvoltage
+reset threshold VRT,OV,th is fixed.
+
+Reset reaction time
+If the output voltage of the regulator drops below the output undervoltage reset threshold VRT,UV,th or rises
+above the output overvoltage reset threshold VRT,OV,th, then this triggers the internal output voltage monitoring
+circuit. If that condition lasts longer than the blanking time tr,blank (see Table 10), then the device sets the reset
+signal at the RO pin to "low". If the output overvoltage or undervoltage condition lasts shorter than tr,blank, then
+the device keeps the reset signal "high". This prevents a microcontroller reset due to very short distortions of
+the output voltage, see Figure 8.
+
+Datasheet                                29  Rev. 1.03
+                                             2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+7 Reset
+
+Table 9                RT configuration for typical values of power-on, undervoltage, overvoltage reset delay
+                       time and undervoltage reset threshold
+
+RRT [k]1)                          tRD,PWR-on [ms]                            tRD [ms]           VRT,UV,th [% of VFB]2)
+ 1.0 (or connect to GND)           0.06                                       0.03               -8
+
+2.2                                0.06                                       0.03               -14
+
+3.3                                0.06                                       0.03               -25
+
+4.7                                0.06                                       0.03               -40
+
+6.8                                1.9                                        1.3                -8
+
+10                                 1.9                                        1.3                -14
+
+15                                 1.9                                        1.3                -25
+
+22                                 1.9                                        1.3                -40
+
+33                                 7.7                                        5.1                -14
+
+47                                 7.7                                        5.1                -25
+
+68                                 7.7                                        5.1                -40
+
+100                                15.4                                       10.2               -8
+
+150                                15.4                                       10.2               -14
+
+ 200 (or leave open)               7.7                                        5.1                -8
+
+1) Resistor tolerance  5%.
+2) In relation to the typical feedback voltage level 3.3 V.
+
+        VEN     Soft-              Undervoltage       Short undervoltage      Undervoltage       Overvoltage   t
+      VEN,hi    start
+                                                                t < tr,blank
+      VEN,lo
+
+         VCC
+     VRT,OV,th
+     VRT,UV,th
+
+     1.5 V                                                                                                     t
+
+      VRO              tRD,PWR-on  tr,blank      tRD                          tr,blank      tRD  tr,blank tRD
+
+     VRO,lo
+                                                                                                                                                                                 t
+
+Figure 8               Reset timing diagram1)
+
+1 The diagram neglects the reset undervoltage hysteresis and reset overvoltage hysteresis to improve the overview. VRO is
+       connected to the output voltage VCC via an external pull-up resistor. The input voltage VVS is set to a level higher than VVS,on.
+
+Datasheet                                                    30                                                Rev. 1.03
+                                                                                                               2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+7 Reset
+
+7.2         Electrical characteristics reset
+
+Table 10    Electrical characteristics reset
+
+VVS = 6 V to 35 V; Tj = -40°C to 150°C; all voltages with respect to ground (unless otherwise specified)
+
+Parameter                   Symbol      Values         Unit  Note or condition                            Number
+
+                                       Min. Typ. Max.        VCC  1.5 V;                                  P_7.2.1
+                                                             VEN  2 V;
+Reset output RO             VRO,lo     --         0.4 V      IRO  1.5 mA                                  P_7.2.2
+Reset output "low" voltage                                   VEN  2 V;                                    P_7.2.3
+                                                             VRO = 0.4 V
+Reset output "low" pull-up IRO,lo      --         1.5 mA     VRO = 3.3 V                                  P_7.2.4
+current                                                                                                   P_7.2.5
+                                                             percentage of VFB
+Reset output "high"         IRO,hi     --         1    µA    percentage of VFB                            P_7.2.6
+leakage current                                                                                           P_7.2.7
+                                                             percentage of VFB                            P_7.2.8
+Output overvoltage reset threshold                           percentage of VFB                            P_7.2.9
+                                                             percentage of VFB                            P_7.2.10
+Output overvoltage reset VRT,OV,th 5    7         9    %     percentage of VFB
+threshold increasing                                         percentage of VFB                            P_7.2.11
+                                                                                                          P_7.2.12
+Output overvoltage reset VRT,OV,hys -   1         2    %     -                                            P_7.2.13
+hysteresis                                                   -                                            P_7.2.14
+                                                             -                                            P_7.2.15
+Output undervoltage reset threshold1)                        -
+                                                             -
+Output undervoltage reset VRT,UV,th,1 -10 -8      -6   %
+threshold decreasing -8%
+
+Output undervoltage reset VRT,UV,th,2 -16 -14 -12 %
+threshold decreasing -14%
+
+Output undervoltage reset VRT,UV,th,3 -27 -25 -23 %
+threshold decreasing -25%
+
+Output undervoltage reset VRT,UV,th,4 -42 -40 -38 %
+threshold decreasing -40%
+
+Output undervoltage reset VRT,UV,hys -  1         2    %
+hysteresis
+
+Reset delay timing1)
+
+Power-on reset delay time tRD,PWR-on,1 15 60      90   µs
+60 µs
+
+Power-on reset delay time tRD,PWR-on,2 1.7 1.9 2.2 ms
+1.9 ms
+
+Power-on reset delay time tRD,PWR-on,3 6.9 7.7 8.6 ms
+7.7 ms
+
+Power-on reset delay time tRD,PWR-on,4 13.9 15.4 17.1 ms
+15.4 ms
+
+Reset delay time 30 µs      tRD,1      15 30 95 µs
+
+(table continues...)
+
+Datasheet                                     31                                                          Rev. 1.03
+                                                                                                          2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+7 Reset
+
+Table 10   (continued) Electrical characteristics reset
+
+VVS = 6 V to 35 V; Tj = -40°C to 150°C; all voltages with respect to ground (unless otherwise specified)
+
+Parameter                Symbol      Values              Unit  Note or condition                          Number
+
+                                     Min. Typ. Max.            -                                          P_7.2.16
+                                                               -                                          P_7.2.17
+Reset delay time 1.3 ms  tRD,2       1.1 1.3 1.5 ms            -                                          P_7.2.18
+                                                               -                                          P_7.2.19
+Reset delay time 5.1 ms  tRD,3       4.6 5.1 5.7 ms
+
+Reset delay time 10.2 ms tRD,4       9.3 10.2 11.4 ms
+
+Reset blanking time      tr,blank    25      10 µs
+
+1) For RT configuration see Table 9
+
+Datasheet                                32                                                               Rev. 1.03
+                                                                                                          2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+7 Reset
+
+7.3        Typical performance characteristics reset
+
+Output undervoltage reset threshold      Output overvoltage reset threshold
+VVS = 13.5 V                             VVS = 13.5 V
+
+Datasheet                                33                                  Rev. 1.03
+                                                                             2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+8 Application information
+
+8                Application information
+
+Note:      The following information is given as an example for the implementation of the device only and shall
+           not be regarded as a description or warranty of a certain functionality, condition or quality of the
+           device.
+
+           DIN *)    LIN **)
+                   CIN3 **)
+VBAT
+
+                                              CIN2           CIN1
+
+                                                                                                VS        VS
+
+       Enable signal (e.g. from IGN)                EN
+
+                                                                      Enable      UVLO          Internal
+                                                                                                supply
+                                                                        Over    Bandgap
+                                                                   temperature  reference
+
+                                                                    shutdown
+
+                                      RFREQ *) FREQ                                                                 LOUT
+
+                                                                                Control loop                  SW                           VCC
+                                                                                   + driver                   PGND        COUT
+                                                                                                              FB
+       Synchronisation signal (e.g. from µC)        SYNC           Oscillator                                              RRO
+                                                    SSON
+                            High signal                             Spread
+                             (e.g. VCC)                            spectrum
+
+                       ON/OFF control for                          Soft-start
+                         spread spectrum                              ramp
+
+                                                                   generator
+
+                                                         RT                              Reset                RO
+                                                                                AGND                                                             Reset signal
+                                      RRT *)
+                                                                                                                              (e.g. indicate output voltage status to µC)
+
+                                                                                                                       *) optional
+                                                                                                                       **) optional for improved EMI performance
+
+Figure 9           Application diagram
+
+Note:      This figure is a simplified example of an application circuit. The function must be verified in the
+           application.
+
+Datasheet                                                                       34                                        Rev. 1.03
+                                                                                                                          2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+8 Application information
+
+Table 11   Recommended values for components in the application diagram
+
+Name       Value1)  Switching frequency Component type
+
+CIN1       100 nF   -                        Ceramic X7R capacitor; 50 V
+
+CIN2       10 µF    -                        Ceramic X7R capacitor; 50 V
+
+LOUT       22 µH    320 kHz to 560 kHz       Shielded power inductor; ISAT > IBUOC
+
+                                             DCR < 70 m
+
+COUT       88 µF2)  320 kHz to 560 kHz       22 µF (x4) ceramic X7R capacitor; 16 V
+
+LOUT       2.2 µH   1.6 MHz to 2.8 MHz       Shielded power inductor; ISAT > IBUOC
+
+                                             DCR < 70 m
+
+COUT       44 µF2)  1.6 MHz to 2.8 MHz       22 µF (x2) ceramic X7R capacitor; 16 V
+
+1) Typical condition
+2) For maintenance of loop stability it is recommended to use capacitors with a limited voltage derating at the typical output voltage
+
+        level. A capacitor in parallel can be added to match the recommended typical capacitance value as close as possible.
+
+Datasheet                                35                                          Rev. 1.03
+                                                                                     2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+8 Application information
+
+8.1        Layout recommendations
+
+Introduction
+
+A switch mode power supply is a potential source of electromagnetic disturbance, which may affect the
+application environment as well as the device itself. This can lead to sporadic malfunction including regulator
+instability or irreversible damage depending on the amount of generated disturbance.
+Main types of electromagnetic disturbance:
+· Radiated emission
+· Conducted emission
+
+Radiated emission
+
+Radiated emission is caused by circulating currents and voltage oscillations. Alternating currents appear in so
+called current windows, which are defined by the area of the circulating current within the corresponding filter
+stage at the input or the output of the regulator. Voltage oscillations are mainly caused by resonant circuits
+induced by parasitic inductance and capacitance of the PCB layout.
+The following PCB layout design recommendations help to minimize radiated emission:
+· Place external components close to the device to reduce parasitic elements of the PCB layout and to
+
+     keep the area of circulating currents small. At the same time some distance should be kept between the
+     components to avoid coupling.
+· Reduce the switching area at pin SW to minimize the inductance and especially the parasitic capacitance.
+     The parasitic capacitance can be further reduced by removing inner GND layers below the switching area.
+     Routing of other signal traces below the switching area should be avoided generally.
+· Use GND layers to shield areas with alternating currents or voltage oscillations.
+
+Conducted emission
+
+Conducted emission consists of voltage oscillations, which occur permanently or by occasion at the regulator
+input or output connection. Their frequency range can exceed 100 MHz and they are superimposed to the input
+voltage VVS and to the output voltage VCC. This might disturb other components of the application.
+Countermeasures against conducted disturbances are the same as against radiated emission. The following
+recommendations can further reduce the conducted emission:
+· Reduce high frequency conducted emission by placing well connected small ceramic filter capacitors (1 nF
+
+     to 220 nF) with low ESR and low ESL in parallel to the input capacitors as close as possible to the input pin
+     VS and in parallel to the output capacitor COUT close to the output inductor LOUT.
+· Reduce noise injected into the battery supply line by using a -filter, for example consisting of CIN1, CIN2,
+     CIN3 and LIN. This requires additional capacitors and an inductor. The filter must be designed according to
+     the requirements of the application.
+
+8.2        Additional information
+
+Please contact Infineon:
+
+· for information regarding the pin behavioral assessment
+
+· for application notes with more detailed information about this device
+
+· for any further information visit https://www.infineon.com/
+
+Datasheet                                36                               Rev. 1.03
+                                                                          2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+9 Package information
+
+9          Package information
+
+Figure 10  PG-TSDSO-14
+
+Green Product (RoHS compliant)
+To meet the world-wide customer requirements for environmentally friendly products and to be compliant with
+government regulations the device is available as a Green Product. Green Products are RoHS compliant (Pb-
+free finish on leads and suitable for Pb-free soldering according to IPC/JEDEC J-STD-020).
+
+Information on packages
+For more information on packages, such as recommendations on assembly, refer to www.infineon.com/
+packages.
+
+Datasheet                                37  Rev. 1.03
+                                             2024-12-27
+OPTIREGTM switcher TLS4120D0EPV33
+
+2.8 MHz synchronous step down regulator
+Revision history
+
+Revision history
+
+Version    Date        Changes
+Rev. 1.03  2024-12-27  Editorial changes
+Rev. 1.02  2021-02-05  Editorial changes
+Rev. 1.01  2020-10-15  Editorial changes
+Rev. 1.0   2020-03-20  Initial datasheet
+
+Datasheet                                 38  Rev. 1.03
+                                              2024-12-27
+Trademarks
+All referenced product or service names and trademarks are the property of their respective owners.
+
+Edition 2024-12-27                Important notice                                                   Warnings
+Published by                      The information given in this document shall in no                 Due to technical requirements products may contain
+Infineon Technologies AG          event be regarded as a guarantee of conditions or                  dangerous substances. For information on the types
+81726 Munich, Germany             characteristics ("Beschaffenheitsgarantie").                       in question please contact your nearest Infineon
+                                  With respect to any examples, hints or any typical                 Technologies office.
+© 2024 Infineon Technologies AG   values stated herein and/or any information regarding
+All Rights Reserved.              the application of the product, Infineon Technologies              Except as otherwise explicitly approved by Infineon
+                                  hereby disclaims any and all warranties and liabilities            Technologies in a written document signed by
+Do you have a question about any  of any kind, including without limitation warranties of            authorized representatives of Infineon Technologies,
+aspect of this document?          non-infringement of intellectual property rights of any            Infineon Technologies' products may not be used in
+Email: erratum@infineon.com       third party.                                                       any applications where a failure of the product or
+                                  In addition, any information given in this document is             any consequences of the use thereof can reasonably
+Document reference                subject to customer's compliance with its obligations              be expected to result in personal injury.
+IFX-nng1637259105061              stated in this document and any applicable legal
+Z8F61113666                       requirements, norms and standards concerning
+                                  customer's products and any use of the product of
+                                  Infineon Technologies in customer's applications.
+                                  The data contained in this document is exclusively
+                                  intended for technically trained staff. It is the
+                                  responsibility of customer's technical departments to
+                                  evaluate the suitability of the product for the intended
+                                  application and the completeness of the product
+                                  information given in this document with respect to such
+                                  application.
+
