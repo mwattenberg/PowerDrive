@@ -1901,6 +1901,16 @@
 	)
 	(wire
 		(pts
+			(xy 118.11 128.27) (xy 139.7 128.27)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6d9134a1-f130-468a-91c9-968c663606ef")
+	)
+	(wire
+		(pts
 			(xy 266.7 93.98) (xy 266.7 137.16)
 		)
 		(stroke
@@ -2069,6 +2079,16 @@
 		)
 		(uuid "8b677bcd-6126-46b7-b081-356d9e53ed2a")
 	)
+	(wire
+		(pts
+			(xy 170.815 115.57) (xy 184.15 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9058e7e9-ca3e-48a6-a0ac-de0411dfd37a")
+	)
 	(polyline
 		(pts
 			(xy 232.41 102.87) (xy 232.41 106.68)
@@ -2178,6 +2198,16 @@
 			(type default)
 		)
 		(uuid "aed5474f-7d9e-46fa-ad2f-a9a4a0a77ba0")
+	)
+	(wire
+		(pts
+			(xy 170.815 118.11) (xy 184.15 118.11)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b0dda8fa-fb6b-4d81-9718-f810426094e4")
 	)
 	(polyline
 		(pts
@@ -2308,6 +2338,16 @@
 			(type default)
 		)
 		(uuid "c5ed70cf-40b6-4140-be80-3e92135ac2c5")
+	)
+	(wire
+		(pts
+			(xy 118.11 130.81) (xy 139.7 130.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c63630d5-53c0-4ff3-a91f-6ca0589c82f8")
 	)
 	(wire
 		(pts
@@ -2508,6 +2548,16 @@
 			(type default)
 		)
 		(uuid "ec0ccf58-0c40-4a62-95b8-7df457ad90c0")
+	)
+	(wire
+		(pts
+			(xy 170.815 120.65) (xy 184.15 120.65)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f352e35c-21ec-45ac-b3d9-40ec2f3f1ed0")
 	)
 	(polyline
 		(pts
@@ -2835,7 +2885,7 @@
 	)
 	(sheet
 		(at 184.15 102.87)
-		(size 16.135 13.335)
+		(size 16.135 21.59)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -2861,7 +2911,7 @@
 			)
 		)
 		(property "Sheetfile" "encoder.kicad_sch"
-			(at 184.15 116.7896 0)
+			(at 184.15 125.0446 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2904,6 +2954,36 @@
 		(pin "PSNS_MISO" output
 			(at 184.15 110.49 180)
 			(uuid "08111c19-85b6-4f9e-b1f4-7f173fc09c90")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "EXT_NCS" input
+			(at 184.15 115.57 180)
+			(uuid "46a37e10-d5f6-4083-8ce0-630a413fb072")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "FET_TEMP" output
+			(at 184.15 118.11 180)
+			(uuid "7ed27bcc-2fb8-4396-9163-4e1980d85fb0")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "MOTOR_NTC" output
+			(at 184.15 120.65 180)
+			(uuid "40305d80-92d6-4bed-8718-a18274cc7e7d")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3445,6 +3525,56 @@
 				(justify left)
 			)
 		)
+		(pin "EXT_NCS" output
+			(at 170.815 115.57 0)
+			(uuid "fee50be3-309b-4750-bf35-136a96af01c3")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "FET_TEMP" input
+			(at 170.815 118.11 0)
+			(uuid "74a7bc7f-31c3-4ac7-a044-2082befdc26c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "MOTOR_NTC" input
+			(at 170.815 120.65 0)
+			(uuid "dcc45bf1-d576-422a-af60-ef1fe69e3497")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "USB_DP" bidirectional
+			(at 139.7 128.27 180)
+			(uuid "5e14f64a-e136-4b26-8488-b742b78c0d2a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "USB_DM" bidirectional
+			(at 139.7 130.81 180)
+			(uuid "e9ebbff8-895c-4451-9889-9803ed82ce5b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(instances
 			(project "PowerDrive"
 				(path "/b54e10b6-e0ae-46ff-a5a2-f30ba0add07f"
@@ -3535,6 +3665,72 @@
 			(project "PowerDrive"
 				(path "/b54e10b6-e0ae-46ff-a5a2-f30ba0add07f"
 					(page "9")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 99.06 124.46)
+		(size 19.05 10.16)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "eccfe33a-6ea7-4b36-b7d1-f2c1ff1f51b6")
+		(property "Sheetname" "usb"
+			(at 99.06 123.7484 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "usb.kicad_sch"
+			(at 99.06 135.2046 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "USB_DP" bidirectional
+			(at 118.11 128.27 0)
+			(uuid "4e20ff33-43f9-4e74-b8b9-74564f9634e8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "USB_DM" bidirectional
+			(at 118.11 130.81 0)
+			(uuid "8813986e-7397-416e-90b3-67b9aaf9d136")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "PowerDrive"
+				(path "/b54e10b6-e0ae-46ff-a5a2-f30ba0add07f"
+					(page "10")
 				)
 			)
 		)

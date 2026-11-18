@@ -704,6 +704,10 @@
     [
       "bf1c6bdc-0869-4143-8476-8c74b7286621",
       "phase_leg_D"
+    ],
+    [
+      "eccfe33a-6ea7-4b36-b7d1-f2c1ff1f51b6",
+      "usb"
     ]
   ],
   "text_variables": {},
