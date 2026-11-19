@@ -2788,7 +2788,7 @@
 				
 			)
 		)
-		(property "Value" "SM08B-GHS-TB"
+		(property "Value" "BM08B-GHS-TBT"
 			(at 198.12 76.2 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2796,7 +2796,7 @@
 				
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal"
+		(property "Footprint" "Connector_JST:JST_GH_BM08B-GHS-TBT_1x08-1MP_P1.25mm_Vertical"
 			(at 200.66 86.36 0)
 			(hide yes)
 			(show_name no)
