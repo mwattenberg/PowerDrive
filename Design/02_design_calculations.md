@@ -173,7 +173,7 @@ shoot-through margin (B3) but hasn't been checked against EMI (F1).
 |---|---|---|---|
 | C1 | **Total auxiliary current budget** per rail (+12 V, +5 V, +3V3, +3V3A), itemized by consumer, with worst-case simultaneity | ☐ (still incomplete — see C3 result for what's itemized so far) |
 | C2 | Gate-drive current contribution to +12 V (from A5, ×8 FETs at f_sw) — usually the largest +12 V load | ☑ (24 mA typ — see gate_drive.py; smaller than expected, not actually the largest known +12 V load) |
-| C3 | **48 V → 12 V buck** dimensioning: inductor, output caps, input caps, feedback network, and its own losses; must survive 60 V input | ☑ (LM5013 + WE 7447789222 locked in, D-35 — see result below; Schottky diode still open) |
+| C3 | **48 V → 12 V buck** dimensioning: inductor, output caps, input caps, feedback network, and its own losses; must survive 60 V input | ☑ (TDF10A01BG + Würth 744053101, D-36 — see result below; VCC cap / L1 short-circuit rating open, OQ-33) |
 | C4 | **12 V → 3V3** stage (no 5 V rail, D-14): LDO vs. buck decision from the dissipation at C1's current — an LDO drops 8.7 V, so this hinges entirely on the 3V3 load | ☑ (MCU only — see result below; other +3V3 loads not yet itemized) |
 | C5 | **+3V3A LC filter** (D-14): corner frequency vs. the noise being rejected, **DC drop at the analog load**, and the filter's own resonance/damping. If the drop is non-negligible it must be reconciled with the sensor's ratiometric reference (E2) | ☐ |
 | C4b | **5 V demand check** (OQ-15) — confirm nothing on the board or at the connectors needs 5 V now that the rail is gone | ☐ |
@@ -219,46 +219,87 @@ quiescent draw**:
 | **P_loss (buck)** | **232 mW** |
 
 **This is a floor, not C1.** Housekeeping comparators/logic, status LEDs, and comms transceivers
-aren't itemized yet — the buck's real loss will grow once C1 closes. Component-level buck
-sizing (inductor, caps, feedback network) hasn't started; this result is loss-only.
+aren't itemized yet — the buck's real loss will grow once C1 closes. Component-level sizing
+is in the C3 result below; this result is loss-only.
 
-### C3 result (component sizing, LM5013 + WE 7447789222) — [Calculations/aux_buck.py](Calculations/aux_buck.py)
+### C3 result (component sizing, TDF10A01BG + Würth 744053101) — [Calculations/aux_buck.py](Calculations/aux_buck.py)
 
-**Locked in (D-35):** [TI LM5013](Datasheets/LM5013.pdf) (100 V, 3.5 A non-synchronous COT buck,
-SO PowerPAD-8) + [Würth 7447789222](Datasheets/WE_7447789222.pdf) inductor — user-directed picks.
-**Flag:** the inductor's own marking ("221") and datasheet spec give **220 µH, not the 300 µH**
-originally cited from experience — used the real datasheet value throughout, not the recalled one.
+**D-36 (supersedes D-35):** [Infineon TDF10A01BG](https://www.infineon.com/assets/row/public/documents/24/49/infineon-tdf10a01-preliminary-datasheet-en.pdf)
+(100 V, 1 A, synchronous, constant-frequency peak-current-mode, internal compensation, PG-VSON-8-5)
++ Würth 744053101 (WE-TPC 5828, 100 µH; 450 mA I_sat / 480 mΩ DCR max from the DigiKey listing —
+Würth datasheet not yet in `Datasheets/`). Synchronous, so no freewheeling Schottky; internally
+compensated, so no ripple-injection network.
 
-Operating point (Vin_nom=48 V, Vout=12 V, Fsw=300 kHz) matches the LM5013 datasheet's own worked
-example almost exactly, so the feedback divider and Type III ripple-injection network are reused
-directly from it (Eq 16–18 depend only on Vin/Vout/Fsw/R_FB, not on load current or inductance):
+**Correction (2026-11-22):** the schematic still carried the LM5013's 453k/49.9k divider, sized for
+a 1.2 V reference. The TDF10A01's reference is **0.8 V ±1 %**, so that divider gave **8.06 V**. Its
+BST cap was also the LM5013's 2.2 nF instead of the datasheet's 0.1 µF. Both fixed.
 
-| Parameter | Value |
-|---|---|
-| R_RON | 100 kΩ (Eq 7, exact) |
-| R_FB1 / R_FB2 | 453 kΩ / 49.9 kΩ → V_OUT = 12.09 V (+0.8%) |
-| R_A / C_A / C_B (Type III network) | 453 kΩ / 3.3 nF / 56 pF |
-| C_IN | 2× 2.2 µF X7R (datasheet flat recommendation) |
-| C_OUT | 10–22 µF X7R 25 V (Eq 13 minimum is <1 µF at this light load; sized for transient response, not ripple) |
-| C_BST | 2.2 nF, 50 V X7R (datasheet-mandated) |
+| Part | Value | Basis |
+|---|---|---|
+| R5 (RT/MODE) | 127 kΩ | Preset: **750 kHz, PFM** (diode emulation, sleep below ~100 mA). Presets are discrete — keep the exact E96 value |
+| R6 / R7 (FB) | 33 kΩ / 2.2 kΩ (JLC Basic) | V_OUT = 0.8 V × (1 + R6/R7) = **12.8 V** (12.67–12.93 V over reference tolerance); user accepts 12–13 V |
+| C7 (BST–SW) | 100 nF 100 V 0603 | Datasheet: 0.1 µF |
+| C8 (VCC) | 10 µF | Datasheet recommends 1 µF — OQ-33 |
+| C9, C10, C70 (out) | 3× 10 µF 25 V X5R 0805 | Ceramic-only output fine with internal current-mode compensation |
+| C5, C6, C108 (in) | 2× 100 nF 100 V 0603 + 4.7 µF 100 V 1206 | C108 added to match the 4.7 µF at VIN in the datasheet application circuits |
 
-**Ripple/peak current at the provisional 150 mA design point** (real load is still incomplete —
-C1 — 77.5 mA known floor; 150 mA is ~2× that as a placeholder, not a locked spec):
+Output OVP / PGOOD-high threshold is 110 % → 14.1 V. FB bias (±50 nA) error through 33 kΩ is
+< 2 mV. Divider current 0.36 mA.
+
+**Duty limits:** t_on = 284 ns at 60 V and t_off = 622 ns at 24 V, against 60 ns / 80 ns minimums — no
+frequency fold-back anywhere in the 24–60 V range.
+
+**Ripple/peak current at the provisional 150 mA design point** (C1 still incomplete):
 
 | Bus | Ripple ΔI_L | Peak I_L |
 |---|---|---|
-| 24 V (min) | 90.9 mA | 195.5 mA |
-| 48 V (nom) | 136.4 mA | 218.2 mA |
-| 60 V (max) | 145.5 mA | 222.7 mA |
+| 24 V (min) | 79.6 mA | 189.8 mA |
+| 48 V (nom) | 125.2 mA | 212.6 mA |
+| 60 V (max) | 134.3 mA | 217.1 mA |
 
-Worst-case peak (222.7 mA) clears the inductor's 420/430 mA sat/rated current with ~47-48%
-headroom **at this provisional load** — but that headroom shrinks fast if C1 pushes the real
-+12 V total load much past ~250-300 mA; re-run this calc once C1 closes (same pattern as the
-OQ-28 output-inductor flag).
+Worst-case peak 217 mA leaves 52 % headroom to L1's 450 mA I_sat; the load can grow to ~383 mA
+before the peak reaches I_sat. **Flag (OQ-33):** the IC's 1.5 A peak / 1.6 A valley current limit is
+far above L1's I_sat, so an output short saturates L1 before the IC limits.
 
-**Still open:** Schottky diode (D_SW) — needs ≥75 V rating (1.25× the 60 V max bus) and current
-rating clearing the 4.2 A typ peak-current-limit threshold, not just the ~150 mA normal load.
-Not yet a specific part — same bucket as the fuse/TVS "not yet selected" items.
+### +3V3 low-noise post-filter (U17) — [Calculations/aux_3v3_postfilter.py](Calculations/aux_3v3_postfilter.py)
+
+Second-stage ferrite-bead filter on the 12 V → 3.3 V buck, after TI's low-noise buck design
+(TPS543620 example, Würth 74279221100 bead + 47 µF / 50 mΩ damping leg). Added 2026-11-24.
+
+```
+SW ─ L7 22µH ─ 3V3_BUCK (C67, C68 2×22µF; R114/R115 FB senses here) ─ FB1 74279221100 ─ +3.3V
+                                                  (R28 50 mΩ + C12 47 µF damping leg; C38, C39 2×22µF)
+```
+
+| Change | Why |
+|---|---|
+| **U17 RT/MODE: GND → R26 27.4k = 1 MHz FCCM** (was 550 kHz PFM) | In PFM, U17 sleeps/bursts below ~100 mA (the whole +3V3 load), putting ripple at low, load-dependent frequencies that a 13 nH bead can't reach and its ~200 kHz peak could amplify. FCCM keeps the ripple at a fixed 1 MHz. Costs some light-load efficiency (tens of mW). |
+| **FB divider senses before the bead** (net `3V3_BUCK`) | TDF10A01 is internally compensated, so TI's 6 dB loop-gain cut (C_RAMP) for a sense point after the bead isn't available. DC error is 3 mΩ × 0.1 A = 0.3 mV. |
+| FB1 Würth 74279221100 (1206, 10.5 A, ~13 nH, 3 mΩ) | The same part TI characterised |
+| R28 50 mΩ + C12 47 µF (damping leg) | Cuts the bead/cap resonance from +11 dB to +6 dB at ~200 kHz; nothing switches there in FCCM |
+
+Attenuation `+3.3V / 3V3_BUCK` (DC-biased caps, ~3 µF downstream MCU decoupling): **−27 dB at
+1 MHz, −40 dB at 2 MHz, ≈ −40 dB at 5–20 MHz**.
+
+**`+3.3VA` branch (MCU sheet).** L2 is Sunlord GZ1608D601TF (JLC C1002: 600 Ω at 100 MHz, 200 mA,
+450 mΩ DCR). Its DCR damps the L2/C21 resonance by itself: about +2 dB near 70 kHz, assuming
+0.5–2 µH low-frequency bead inductance. That gives about −40 dB at 1 MHz, so about −65 to −70 dB
+total from the buck's switch node to VDDA. The `+3.3VA` load is about 45 mA worst case (4× TLI5572
+at 8 mA max, plus the 13 mA ADC), so L2 drops about 20 mV DC.
+
+**Ratiometric chain (2026-11-24).** The TLI5572 sensors are ratiometric, with offset and
+sensitivity specified in %VDD, and they run from `+3.3VA`. VAREF_EXT (U5 pin 81) had been left
+**unconnected** with a no-connect flag. It is now tied to VDDA (`+3.3VA`), as the PSOC datasheet
+allows, with C47 100 nF + C54 1 µF at the pin. The ADC reference and the sensor supply are now one
+rail, so supply noise and drift, including L2's 20 mV drop, cancel to first order. Don't fit a
+precision reference here: it would break that cancellation. C46 100 nF was added at VDDA pins 82/83,
+because the datasheet calls for 4.7 µF + 0.1 µF and only C21 was fitted. Layout: put C46 at pins
+82/83 and C47/C54 at pin 81, and route `+3.3VA` to the four phase-leg sensors over solid ground,
+away from the switching loops.
+
+**Open:** LCSC numbers for FB1, R28 (50 mΩ 1 % 0603), C12 (47 µF 10 V 1206) and R26 (27.4k 1 %);
+`aux_buck.py`'s preset table lacks the GND/VCC = 550 kHz entries. Layout: keep FB1 and the
+damping leg tight, and return C12/C38/C39 to the same ground as C67/C68.
 
 ## D. DC-link / input
 

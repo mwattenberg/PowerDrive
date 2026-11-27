@@ -197,6 +197,22 @@ note) — presumably for a companion/debug link riding on the same connector as 
   sheet content and whether ESD/common-mode protection is needed right at the connector (an
   exposed external pin pair with no ESD rating stated in this datasheet).
 
+## Phase output connector (J1)
+
+**[JST B4P-VH](https://www.jst-mfg.com/product/pdf/eng/eVH.pdf)** — 4-position vertical
+through-hole header, 3.96 mm pitch, friction lock. Replaces the Würth WR-TBL 3137 screw terminal
+691313710004 (5.00 mm pitch, 22 × 12 mm body), which overhung the board edge. Footprint
+`PowerDrive:JST_VH_B4P-VH_1x04_P3.96mm_Vertical` (KiCad stock pad layout, project 3D model
+`Library/JST-VH-4P.step`). Pins 1–4 = phase A–D `PHASE_OUT`.
+
+**Flags before Phase 4:**
+- Current rating: VH is about 10 A per contact (from memory, not yet checked against the JST
+  datasheet), which equals the 10 A RMS continuous phase current (OQ-01) with no margin, and the
+  20 A peak exceeds it. Confirm the rating at the chosen wire gauge, ambient temperature and with all
+  4 contacts loaded.
+- Pitch drops from 5.00 to 3.96 mm, so neighbouring phase conductors sit closer near the connector.
+  Check TMR sensor crosstalk from adjacent phases as part of calc E1.
+
 ## Output filter inductor + capacitor (per phase, ×4, D-16)
 
 **History:** 74477009 (0.47 µH) → 744771010 (1 µH, resolved F2 at the 10 A/20 A operating point,
@@ -350,48 +366,40 @@ Straightforward, well-specified part for the job — no open flags beyond the ge
 isolation" design choice already captured in D-32 (acceptable per the user; would need revisiting
 if the CAN bus in the field has a different ground reference than this board).
 
-## Aux buck converter (D-35) — LOCKED IN
+## Aux buck converter (D-36) — LOCKED IN
 
-**[Texas Instruments LM5013](https://www.ti.com/lit/ds/symlink/lm5013.pdf)** — 100 V, 3.5 A
-non-synchronous COT buck DC/DC converter — [datasheet](Datasheets/LM5013.pdf) — user-directed pick
+> Supersedes D-35 (TI LM5013 + Würth 7447789222). The LM5013 datasheet and calc history stay in
+> `Datasheets/` and git for reference.
+
+**[Infineon TDF10A01BG](https://www.infineon.com/assets/row/public/documents/24/49/infineon-tdf10a01-preliminary-datasheet-en.pdf)**
+— 100 V, 1 A synchronous constant-frequency buck (preliminary datasheet V1.0, 2026-06-11)
 
 | Parameter | Value |
 |---|---|
-| Input voltage range | 6–100 V |
-| Output current | up to 3.5 A (board uses well under this — see below) |
-| Control | Constant on-time (COT), no loop compensation components needed |
-| Integrated high-side FET R_DS(on) | 0.25 Ω typ |
-| FB reference | 1.2 V typ |
-| Package | SO PowerPAD-8 (DDA), 4.89×3.90 mm — stock KiCad `Package_SO:TI_SO-PowerPAD-8` footprint |
+| Input voltage range | 4.2–100 V |
+| Output current | 1 A continuous; peak limit 1.35/1.50/1.65 A, valley limit 1.6 A typ |
+| Control | Peak-current mode, constant frequency, internal compensation |
+| FB reference | **0.8 V ±1 %** (0.792–0.808 V) |
+| Switching frequency | 8 presets 200 kHz–2.25 MHz via RT/MODE; board uses 127 kΩ → 750 kHz, PFM |
+| Min on / off time | 60 ns max / 80 ns typ |
+| Package | PG-VSON-8-5 (`PowerDrive:VSON-8-5_4x4mm`) |
 
-Operating point (48 V nom → 12 V, 300 kHz) matches the datasheet's own worked example almost
-exactly, so the feedback divider (R_FB1=453 kΩ/R_FB2=49.9 kΩ) and Type III ripple-injection
-network (R_A=453 kΩ/C_A=3.3 nF/C_B=56 pF) are reused directly rather than re-derived — see calc
+Board values: R6/R7 = 33k/2.2k → 12.8 V, C7 (BST) = 100 nF, C8 (VCC) = 10 µF, output 3× 10 µF 25 V.
+See C3 in [02_design_calculations.md](02_design_calculations.md) and
 [Calculations/aux_buck.py](Calculations/aux_buck.py).
 
-**Inductor: [Würth Elektronik 7447789222](https://www.we-online.com/components/products/datasheet/7447789222.pdf)**
-— WE-PD 7332 shielded power inductor — [datasheet](Datasheets/WE_7447789222.pdf) — user-directed pick
+**Inductor: Würth 744053101** — WE-TPC 5828 shielded, 100 µH. 450 mA I_sat, 480 mΩ DCR max (from
+the DigiKey listing; the Würth datasheet isn't in `Datasheets/` yet). Not stocked at JLCPCB — hand
+solder or source separately.
 
-| Parameter | Value |
-|---|---|
-| Inductance | **220 µH ±20%** — ⚠️ marking code "221" and the datasheet's own spec confirm 220 µH, not the 300 µH figure originally cited from experience; used the real value |
-| Rated current (ΔT=40K) | 0.43 A max |
-| Saturation current @10%/30% ΔL/L | 0.42 A / 0.53 A typ |
-| Package | 7.3×7.3 mm, 2-pad shielded SMD |
-
-At the provisional 150 mA design point (real +12 V total load is still incomplete — C1),
-worst-case peak inductor current is 222.7 mA — 47-48% headroom against the inductor's sat/rated
-current. **This headroom shrinks fast if C1 pushes the real load past ~250-300 mA** — flagged the
-same way as the OQ-28 output-inductor concern, not yet a closed question.
-
-**Still open:** the Schottky freewheeling diode (D_SW) — needs ≥75 V rating (1.25× the 60 V max
-bus) and current rating clearing the LM5013's 4.2 A typ peak-current-limit threshold rather than
-just the normal load current. No specific part chosen yet.
+At the provisional 150 mA design point the worst-case peak inductor current is 217 mA (52 %
+headroom). Input caps: C5/C6 100 nF + C108 4.7 µF 100 V 1206. **Open (OQ-33):** C8 sizing, and L1 saturating
+under an output short.
 
 ## Not yet selected
 
 Everything else the architecture and calc list call for is still open: TVS diode, SMD fuse,
-the aux buck's Schottky diode (D_SW, see above), the 12 V → 3V3 regulator, ceramic decoupling,
+the 12 V → 3V3 regulator, ceramic decoupling,
 gate resistors, bootstrap diodes/capacitors, the output-filter capacitor, NTC(s), the PSOC™
 Control C3 M5's exact orderable part number, the USB-C connector footprint (D-23, provisioned
 but DNP — no USB on the M5), and ESD protection at both the Amass aux pins and the USB-C

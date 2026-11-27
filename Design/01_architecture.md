@@ -236,7 +236,7 @@ GPIO" placeholders wherever a specific alternate function was required.
 | `TEMP_ADC` ×1–2 | in | analog | Temperature sense (count TBD, OQ-13) | `AN_B1`=50, `AN_B2`=51 |
 | `PSNS_SCLK/MOSI/MISO/nCS` | bidir | digital | SPI to the [TLI49012-E0001](Datasheets/TLI49012-E0001.pdf) angle sensor (D-24) — direct to MCU, co-located on the bottom side (D-25) | **`scb2.spi`: clk=P7.0(36), mosi=P7.1(37), miso=P7.2(38), select0=P7.3(39)** — moved off P3.x, which doesn't exist on this package |
 | `CAN_TX/RX` **or** `UART_TX/RX` | bidir | digital | Comms, exactly one populated (D-22) | **P5.2(29)/P5.3(30) — `can1.rx/tx` AND `scb3.uart.rx/tx` share these pins**, so CAN and UART still genuinely share one footprint, now with no P6.x side-effect |
-| `I2C_SCL/SDA` | bidir | digital | Comms, if I²C is the populated option instead (D-22) | **P5.0(27)/P5.1(28) — a *different* pin pair from the CAN/UART option above.** See the flag under `comms_io`. |
+| `I2C_SCL/SDA` | bidir | digital | Comms, if I²C is the populated option instead (D-22) | **P5.0(27)/P5.1(28) — a *different* pin pair from the CAN/UART option above.** See the flag under `comms_io`. *(M5-era; superseded on the M6 100-pin build: external I²C/PMBus = SCB3 P6.0 SDA (pin 49) / P6.1 SCL (pin 51), shared with STEP/DIR — see `comms_io`.)* |
 | `SWD/JTAG`, `nRST` | bidir | digital | Debug/programming | P1.2(12) (`swj.swclk`), P1.3(13) (`swj.swdio`), `XRES`=4 (dedicated reset pin, not GPIO) |
 | `LED_RUN` | out | digital | Firmware heartbeat (D-15) | P2.2 (pin 17) |
 | `USB_DP`, `USB_DM` | — | — | **Not applicable to the M5** — see correction below | — |
@@ -271,7 +271,8 @@ Phase 4.
 | `+3V3`, `GND` | in | power | Supplies |
 | `CAN_H`, `CAN_L` | bidir | analog/diff | To the [TLE9371VLE](Datasheets/TLE9371VLE.pdf) CAN FD transceiver (D-32, DNP unless CAN is the populated protocol) — no galvanic isolation, per user's choice. Shares MCU pins with UART, see flag above |
 | `UART_TX`, `UART_RX` | bidir | digital | Direct to MCU (DNP unless populated) — shares MCU pins with CAN |
-| `I2C_SCL`, `I2C_SDA` | bidir | digital | Direct to MCU, with pull-ups (DNP unless populated) — **different MCU pins than CAN/UART**, see flag above |
+| `I2C_SCL`, `I2C_SDA` | bidir | digital | Direct to MCU, with pull-ups (DNP unless populated) — **different MCU pins than CAN/UART**, see flag above. **M6 build:** nets `EXT_SDA_STEP`/`EXT_SCL_DIR` → P6.0/P6.1 (SCB3, OVT pins) via 0 Ω R45/R46, 2.2 k pull-ups R47/R48 (fit on one bus node only). Separate from the internal SCB2 bus (P7.0/P7.1) to the eFuse and EEPROM |
+| `STEP`, `DIR` | in | digital | **Alternative use of the same two aux pins / same MCU pins** (P6.0 = STEP via `peri.tr_io_input[38]`, P6.1 = DIR via `peri.tr_io_input[39]`) into a TCPWM counter or MOTIF quadrature decoder in direction-count (clock + direction) mode. Pure firmware choice, same BOM as the I²C option |
 | `USB_DP`, `USB_DM` | bidir | digital | Pass-through to the USB-C connector footprint — **not connected to the M5 MCU** (no USB peripheral); provisioned for a future MCU swap only |
 | `SWD/JTAG`, `nRST` | bidir | digital | Debug header |
 

@@ -2743,6 +2743,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C25905"
+			(at 132.08 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "cf1aa660-5f7d-4702-92a9-3d629eede0e5")
 		)
@@ -2899,6 +2910,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C25905"
+			(at 66.04 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "db168ca8-6070-47f4-91b2-0756c4c0ef41")
 		)
@@ -2968,6 +2990,17 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 154.94 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25741"
 			(at 154.94 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -3891,6 +3924,17 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 147.32 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25741"
 			(at 147.32 90.17 0)
 			(hide yes)
 			(show_name no)

@@ -2330,24 +2330,6 @@
 		(uuid "0f334070-7b22-4bd5-a41a-f787dfdfbc43")
 	)
 	(junction
-		(at 203.2 85.09)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "27c87ca8-7c5c-4fdd-8ace-b27146efb4b2")
-	)
-	(junction
-		(at 208.28 85.09)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "36d1dc75-0add-4cc8-98cf-c2da0d3acbae")
-	)
-	(junction
-		(at 203.2 102.87)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "38fca6d5-a826-44ef-8efa-823a632ae281")
-	)
-	(junction
 		(at 59.69 73.66)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -2406,12 +2388,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "f795b8c3-9ed7-4c2b-a453-d1caea41cb0f")
-	)
-	(junction
-		(at 154.94 102.87)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "ff0f9ad1-9699-44f4-bcaa-367f47ca4345")
 	)
 	(no_connect
 		(at 209.55 67.31)
@@ -2539,26 +2515,6 @@
 	)
 	(wire
 		(pts
-			(xy 208.28 102.87) (xy 208.28 100.33)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3a671eed-3017-4e80-82b0-82bacbf5da3c")
-	)
-	(wire
-		(pts
-			(xy 208.28 85.09) (xy 208.28 92.71)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3bd1c5d8-6577-4d1b-aebb-22fee227b68f")
-	)
-	(wire
-		(pts
 			(xy 129.54 86.36) (xy 129.54 91.44)
 		)
 		(stroke
@@ -2586,16 +2542,6 @@
 			(type default)
 		)
 		(uuid "47d33fe1-51f3-4427-845a-4e2eeb6e9a06")
-	)
-	(wire
-		(pts
-			(xy 203.2 100.33) (xy 203.2 102.87)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4cb2d94b-1500-405c-989e-8e82ab46ea4b")
 	)
 	(wire
 		(pts
@@ -2629,7 +2575,7 @@
 	)
 	(wire
 		(pts
-			(xy 154.94 102.87) (xy 154.94 109.22)
+			(xy 154.94 100.33) (xy 154.94 109.22)
 		)
 		(stroke
 			(width 0)
@@ -2656,16 +2602,6 @@
 			(type default)
 		)
 		(uuid "61f7a868-4456-4203-8346-d88ecf350340")
-	)
-	(wire
-		(pts
-			(xy 154.94 102.87) (xy 154.94 100.33)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "660ac47f-3cf4-45f9-98d2-b537c3b7034c")
 	)
 	(wire
 		(pts
@@ -2769,16 +2705,6 @@
 	)
 	(wire
 		(pts
-			(xy 154.94 102.87) (xy 208.28 102.87)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8d773dfb-9a73-4756-a601-aaa3eea223f8")
-	)
-	(wire
-		(pts
 			(xy 107.95 81.28) (xy 118.11 81.28)
 		)
 		(stroke
@@ -2806,6 +2732,16 @@
 			(type default)
 		)
 		(uuid "a0f6353b-a4b5-4fa4-98fc-7329e50271fa")
+	)
+	(wire
+		(pts
+			(xy 199.39 85.09) (xy 213.36 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a3b35fb3-3d91-43c2-b1de-12fb408ed75f")
 	)
 	(wire
 		(pts
@@ -2859,16 +2795,6 @@
 	)
 	(wire
 		(pts
-			(xy 203.2 85.09) (xy 199.39 85.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bbe73a84-20bb-4e98-a0d7-091d8c1c7710")
-	)
-	(wire
-		(pts
 			(xy 76.2 80.01) (xy 77.47 80.01)
 		)
 		(stroke
@@ -2916,16 +2842,6 @@
 			(type default)
 		)
 		(uuid "c7806176-90b1-4fdc-b6dc-9e2efc9a6f7d")
-	)
-	(wire
-		(pts
-			(xy 203.2 85.09) (xy 203.2 92.71)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "caee2c41-1876-4aea-8280-5383ff3f7847")
 	)
 	(wire
 		(pts
@@ -2996,16 +2912,6 @@
 			(type default)
 		)
 		(uuid "eed5e09e-22e0-4241-ab71-c6a82cfcf32e")
-	)
-	(wire
-		(pts
-			(xy 203.2 85.09) (xy 213.36 85.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f0ecec9c-6779-423a-8229-c98469c357b4")
 	)
 	(wire
 		(pts
@@ -3324,6 +3230,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C1525"
+			(at 182.88 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "6c1772cf-c407-4a27-9a79-ff3594deacff")
 		)
@@ -3565,7 +3482,7 @@
 				)
 			)
 		)
-		(property "Value" "TBD_Cboot"
+		(property "Value" "100nF"
 			(at 59.69 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -3600,6 +3517,17 @@
 		)
 		(property "Description" ""
 			(at 59.69 86.36 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C1525"
+			(at 59.69 86.36 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3746,7 +3674,7 @@
 				)
 			)
 		)
-		(property "Value" "100n"
+		(property "Value" "100nF 50V"
 			(at 118.11 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -3781,6 +3709,17 @@
 		)
 		(property "Description" ""
 			(at 118.11 77.47 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C307331"
+			(at 118.11 77.47 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3824,102 +3763,6 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 203.2 96.52 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "40e7703b-c01e-41f1-8ba2-858764b08389")
-		(property "Reference" "C38"
-			(at 199.644 94.234 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "4.7uF"
-			(at 199.898 99.314 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 203.2 96.52 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 203.2 96.52 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 203.2 96.52 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "694ef409-0baa-44e0-b639-00f6eae63476")
-		)
-		(pin "2"
-			(uuid "1372d7e8-4865-46b6-93d8-1a767178a08b")
-		)
-		(instances
-			(project "PowerDrive"
-				(path "/b54e10b6-e0ae-46ff-a5a2-f30ba0add07f/64fbf72c-3d82-4efe-b37a-2c7a1689ef6d"
-					(reference "C54")
-					(unit 1)
-				)
-				(path "/b54e10b6-e0ae-46ff-a5a2-f30ba0add07f/7320f880-f45a-488b-902c-22b4acc2d8b2"
-					(reference "C38")
-					(unit 1)
-				)
-				(path "/b54e10b6-e0ae-46ff-a5a2-f30ba0add07f/a4b5a533-ce15-4909-80b8-17e034b5c48d"
-					(reference "C46")
-					(unit 1)
-				)
-				(path "/b54e10b6-e0ae-46ff-a5a2-f30ba0add07f/bf1c6bdc-0869-4143-8476-8c74b7286621"
-					(reference "C62")
-					(unit 1)
-				)
-			)
-			(project "phase_leg"
-				(path "/bbdb75c8-9aa6-4a08-9bd0-281b53d54759"
-					(reference "C4")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
 		(at 137.16 54.61 0)
 		(unit 1)
 		(body_style 1)
@@ -3939,7 +3782,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF 100V"
 			(at 137.16 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -3974,6 +3817,17 @@
 		)
 		(property "Description" ""
 			(at 137.16 54.61 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C15725"
+			(at 137.16 54.61 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4121,98 +3975,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C")
-		(at 208.28 96.52 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "5635ae8e-c4ec-4c25-ad01-cd3c4949a40e")
-		(property "Reference" "C39"
-			(at 208.915 93.98 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "4.7uF"
-			(at 208.915 99.06 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 208.28 96.52 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 208.28 96.52 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 208.28 96.52 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid "366f3b18-ac5b-4e6b-8e54-4003dc65d92b")
-		)
-		(pin "1"
-			(uuid "0fc1a398-4555-4b82-aaab-243693a86607")
-		)
-		(instances
-			(project "PowerDrive"
-				(path "/b54e10b6-e0ae-46ff-a5a2-f30ba0add07f/64fbf72c-3d82-4efe-b37a-2c7a1689ef6d"
-					(reference "C55")
-					(unit 1)
-				)
-				(path "/b54e10b6-e0ae-46ff-a5a2-f30ba0add07f/7320f880-f45a-488b-902c-22b4acc2d8b2"
-					(reference "C39")
-					(unit 1)
-				)
-				(path "/b54e10b6-e0ae-46ff-a5a2-f30ba0add07f/a4b5a533-ce15-4909-80b8-17e034b5c48d"
-					(reference "C47")
-					(unit 1)
-				)
-				(path "/b54e10b6-e0ae-46ff-a5a2-f30ba0add07f/bf1c6bdc-0869-4143-8476-8c74b7286621"
-					(reference "C63")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:R")
 		(at 142.24 77.47 90)
 		(unit 1)
@@ -4267,6 +4029,17 @@
 		)
 		(property "Description" ""
 			(at 142.24 77.47 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C2933094"
+			(at 142.24 77.47 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4878,7 +4651,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF 100V"
 			(at 144.78 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -4913,6 +4686,17 @@
 		)
 		(property "Description" ""
 			(at 144.78 54.61 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C1945"
+			(at 144.78 54.61 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5003,6 +4787,17 @@
 		)
 		(property "Description" ""
 			(at 142.24 95.25 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C2933094"
+			(at 142.24 95.25 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5342,7 +5137,7 @@
 				)
 			)
 		)
-		(property "Value" "100n"
+		(property "Value" "100nF 50V"
 			(at 119.38 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -5377,6 +5172,17 @@
 		)
 		(property "Description" ""
 			(at 119.38 95.25 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C307331"
+			(at 119.38 95.25 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

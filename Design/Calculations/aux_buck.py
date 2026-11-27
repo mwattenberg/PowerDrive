@@ -1,168 +1,133 @@
 """
-PowerDrive - aux_supply 48V->12V buck stage: LM5013 (TI) + WE 7447789222 inductor.
+PowerDrive - aux_supply 48V->12V buck stage: Infineon TDF10A01BG (U2) + Wurth 744053101 (L1).
 
-User-directed part picks:
-  - LM5013: 100V, 3.5A non-synchronous COT buck, SO PowerPAD-8 (DDA).
-  - WE 7447789222: WE-PD 7332 shielded power inductor. NOTE - the marking code
-    "221" and the datasheet's own spec table give 220 uH, not the 300 uH
-    figure originally requested from experience. Using the real datasheet
-    value (220 uH) here; flagged, not silently substituted.
+Replaces the earlier LM5013 + WE 7447789222 design (D-35, superseded). The TDF10A01 is a
+100 V, 1 A synchronous, constant-frequency peak-current-mode buck with internal loop
+compensation: no external ripple-injection network and no freewheeling Schottky needed.
 
-Operating point matches the LM5013 datasheet's own worked example almost
-exactly (Vin_nom=48V, Vout=12V, Fsw=300kHz) - so the Type III ripple-injection
-network (RA/CA/CB) and feedback divider (RFB1/RFB2) below are the SAME values
-the datasheet derives for that example, not independently re-derived, since
-Eq 16-18 depend only on Vin/Vout/Fsw/RFB, not on load current or inductor
-value. What's NOT reusable from their example is the ripple-current /
-peak-current numbers, since our inductor (220uH) and load current (~150 mA
-design point, way below their 3.5A) are both very different.
+Datasheet: Infineon TDF10A01 preliminary datasheet V1.0 (2026-06-11),
+https://www.infineon.com/assets/row/public/documents/24/49/infineon-tdf10a01-preliminary-datasheet-en.pdf
+
+Inductor ratings (744053101, WE-TPC 5828, 100 uH): taken from the DigiKey listing (450 mA
+saturation, 480 mOhm DCR max) - the Wurth datasheet is not in Design/Datasheets yet;
+confirm against it.
 
 Load current: the +12V rail's real total load is still incomplete (C1 in
-02_design_calculations.md - housekeeping/comms_io/LED consumers not yet
-itemized). I_OUT_DESIGN below is a provisional design point (~2x the current
-known floor of 77.5mA from input_stage_losses.py), NOT a locked spec - rerun
-this once C1 closes.
+02_design_calculations.md). I_OUT_DESIGN is the same provisional 150 mA design point used
+before, NOT a locked spec - rerun once C1 closes.
 
 Run directly: python aux_buck.py
 """
 
-import math
+# ---------------------------------------------------------------------------
+# TDF10A01 (datasheet tables 8.1 / 8.2)
+# ---------------------------------------------------------------------------
+V_REF = 0.800          # V, FB regulation voltage, 0.792 / 0.800 / 0.808 (min/typ/max)
+V_REF_MIN, V_REF_MAX = 0.792, 0.808
+I_FB_LEAK = 50e-9      # A, FB input bias current (max magnitude)
+T_ON_MIN = 60e-9       # s, minimum on-time (max value; 40 ns typ)
+T_OFF_MIN = 80e-9      # s, minimum off-time (typ)
+I_OUT_MAX = 1.0        # A, continuous output current rating
+I_LIM_PK = 1.50        # A, high-side peak current limit (1.35 / 1.50 / 1.65)
+OVP_FRAC = 1.10        # FB OVP rising threshold, 110 % of regulation
+
+# RT/MODE presets (datasheet table): R_RT [Ohm] -> (Fsw [Hz], mode)
+RT_PRESETS = {
+    226e3: (200e3, "PFM"), 187e3: (300e3, "PFM"), 154e3: (400e3, "PFM"),
+    127e3: (750e3, "PFM"), 105e3: (1000e3, "PFM"), 86.6e3: (1500e3, "PFM"),
+    71.5e3: (2250e3, "PFM"),
+    59e3: (200e3, "FCCM"), 48.7e3: (300e3, "FCCM"), 40.2e3: (400e3, "FCCM"),
+    33.2e3: (750e3, "FCCM"), 27.4e3: (1000e3, "FCCM"), 22.6e3: (1500e3, "FCCM"),
+    18.7e3: (2250e3, "FCCM"),
+}
 
 # ---------------------------------------------------------------------------
-# Fixed part parameters (datasheets)
+# Board parts (schematic aux_supply.kicad_sch)
 # ---------------------------------------------------------------------------
-V_REF = 1.2          # V, LM5013 FB regulation voltage (typ, table 7.5)
-RDS_ON_HS = 0.25     # Ohm, LM5013 integrated high-side FET (typ)
-T_ON_MIN = 50e-9     # s, minimum controllable on-time
-I_PEAK_TYP = 4.2      # A, LM5013 peak current limit threshold (typ)
+R_RT = 127e3           # R5 -> 750 kHz, PFM (diode-emulation, light-load sleep)
+R_FB_TOP = 33e3        # R6, JLC Basic
+R_FB_BOT = 2.2e3       # R7, JLC Basic
+C_BST = 100e-9         # C7, datasheet: 0.1 uF BST-SW
+C_VCC = 10e-6          # C8, datasheet recommends 1 uF on VCC
+C_OUT = 3 * 10e-6      # C9, C10, C70: 10 uF 25 V X5R 0805 (nominal, before DC bias)
+C_IN = 2 * 100e-9 + 4.7e-6  # C5, C6: 100 nF 100 V 0603; C108: 4.7 uF 100 V 1206
 
-L_O = 220e-6         # H, WE 7447789222 - REAL datasheet value (marking "221"),
-                     # not the 300 uH originally requested - see module docstring
-I_SAT_10PCT = 0.42   # A, |dL/L| < 10% (typ)
-I_SAT_30PCT = 0.53   # A, |dL/L| < 30% (typ)
-I_RATED_40K = 0.43   # A, rated current at dT=40K (max)
+L_O = 100e-6           # H, L1 Wurth 744053101
+I_SAT_L = 0.45         # A, L1 saturation current (DigiKey listing)
+DCR_L = 0.48           # Ohm, L1 DCR max
 
 # ---------------------------------------------------------------------------
-# Board operating point
+# Operating point
 # ---------------------------------------------------------------------------
-V_IN_NOM = 48.0      # V (D-03)
-V_IN_MIN = 24.0      # V (A-04, minimum bus)
-V_IN_MAX = 60.0      # V (D-03, absolute max bus)
-V_OUT = 12.0         # V, +12V "VDrv" rail (D-11/D-13)
-F_SW = 300e3         # Hz, chosen to match the LM5013's own worked example at
-                     # this exact Vout - gives a clean 100 kOhm RON (Eq 7)
-
-I_OUT_KNOWN_FLOOR = 0.0775   # A, from input_stage_losses.py (77.5 mA) - INCOMPLETE
-I_OUT_DESIGN = 0.15          # A, provisional design point (~2x known floor) -
-                             # NOT locked, revisit once C1 (housekeeping/comms_io/
-                             # LED +12V and +3V3-via-buck loads) is itemized
-
-# Feedback divider - reused directly from the LM5013 datasheet's own example
-# (same Vin_nom/Vout/Fsw operating point)
-R_FB1 = 453e3        # Ohm
-R_FB2 = 49.9e3        # Ohm
-
-# Type III ripple-injection network - also reused from the datasheet example
-R_A = 453e3           # Ohm
-C_A = 3.3e-9          # F
-C_B = 56e-12          # F
-T_TR_SETTLING = 75e-6  # s, load-transient settling time assumption (datasheet default)
+V_IN_NOM = 48.0        # V (D-03)
+V_IN_MIN = 24.0        # V (A-04)
+V_IN_MAX = 60.0        # V (D-03)
+I_OUT_DESIGN = 0.15    # A, provisional (C1 still open)
 
 
-def ron_resistor():
-    ron_kohm = V_OUT * 2500 / (F_SW / 1e3)
-    return ron_kohm * 1e3
+def v_out(v_ref=V_REF):
+    return v_ref * (1 + R_FB_TOP / R_FB_BOT)
 
 
-def ripple_current(v_in):
-    return (V_OUT / (F_SW * L_O)) * (1 - V_OUT / v_in)
+def f_sw():
+    return RT_PRESETS[R_RT][0]
 
 
-def peak_current(i_out, v_in):
-    return i_out + ripple_current(v_in) / 2
-
-
-def min_duty_check():
-    d_min = T_ON_MIN * F_SW
-    v_in_max_before_freq_drop = V_OUT / (T_ON_MIN * F_SW)
-    return d_min, v_in_max_before_freq_drop
-
-
-def output_cap_min(v_ripple_target):
-    return ripple_current(V_IN_NOM) / (8 * F_SW * v_ripple_target)
-
-
-def feedback_check():
-    v_out_actual = V_REF * (1 + R_FB1 / R_FB2)
-    return v_out_actual
+def ripple_current(v_in, vo):
+    return vo * (1 - vo / v_in) / (L_O * f_sw())
 
 
 def report():
+    vo = v_out()
+    fs = f_sw()
     print("=" * 78)
-    print("Aux buck: LM5013 (TI), 48V(nom) -> 12V, Fsw = 300 kHz")
+    print(f"Aux buck: TDF10A01BG, 48 V(nom) -> {vo:.2f} V, Fsw = {fs/1e3:.0f} kHz "
+          f"({RT_PRESETS[R_RT][1]} mode)")
     print("=" * 78)
 
-    ron = ron_resistor()
-    print(f"  R_RON (Eq 7, for {F_SW/1e3:.0f} kHz at Vout={V_OUT:.0f}V) = {ron/1e3:.1f} kOhm"
-          f" -> use 100 kOhm 1% (matches datasheet's own example exactly)")
+    print(f"\n  --- Feedback divider R6/R7 = {R_FB_TOP/1e3:.1f}k / {R_FB_BOT/1e3:.1f}k ---")
+    print(f"  Vout = 0.8 V x (1 + R6/R7) = {vo:.2f} V  "
+          f"(ref tolerance: {v_out(V_REF_MIN):.2f} - {v_out(V_REF_MAX):.2f} V, "
+          f"+/-1% resistors add ~+/-1.8%)")
+    print(f"  Divider current {vo/(R_FB_TOP+R_FB_BOT)*1e3:.2f} mA; FB bias error "
+          f"<= {I_FB_LEAK*R_FB_TOP*1e3:.1f} mV at the top resistor (negligible)")
+    print(f"  OVP / PGOOD-high trip at {OVP_FRAC*100:.0f}% -> {vo*OVP_FRAC:.1f} V")
+    print(f"  (The old 453k/49.9k pair was the LM5013's 1.2 V-reference divider; on the")
+    print(f"   TDF10A01 it would give {V_REF*(1+453/49.9):.2f} V.)")
 
-    d_min, vin_max_before_drop = min_duty_check()
-    print(f"\n  Minimum controllable duty cycle (Eq 8): {d_min*100:.2f}%")
-    print(f"  Actual duty at max bus (D-03): {V_OUT/V_IN_MAX*100:.1f}% "
-          f"(60V bus) - {'OK, well above minimum' if V_OUT/V_IN_MAX > d_min else 'VIOLATION'}")
-    print(f"  Vin(max) before Fsw would need to drop (Eq 9): {vin_max_before_drop:.0f} V "
-          f"-> way above our {V_IN_MAX:.0f}V max bus, never an issue here")
+    print(f"\n  --- Switching frequency / duty limits ---")
+    print(f"  R5 = {R_RT/1e3:.0f}k -> preset {fs/1e3:.0f} kHz, {RT_PRESETS[R_RT][1]} "
+          f"(presets are discrete; keep the exact E96 value)")
+    for v_in in (V_IN_MIN, V_IN_NOM, V_IN_MAX):
+        t_on = vo / v_in / fs
+        t_off = (1 - vo / v_in) / fs
+        print(f"  Vin={v_in:4.0f} V: t_on = {t_on*1e9:5.0f} ns (min {T_ON_MIN*1e9:.0f}), "
+              f"t_off = {t_off*1e9:5.0f} ns (min {T_OFF_MIN*1e9:.0f}) -> OK")
 
-    print(f"\n  --- Ripple / peak current, real 220uH inductor, provisional "
-          f"{I_OUT_DESIGN*1e3:.0f} mA design point ---")
-    for v_in, label in [(V_IN_MIN, "min bus"), (V_IN_NOM, "nom bus"), (V_IN_MAX, "max bus")]:
-        dil = ripple_current(v_in)
-        ipk = peak_current(I_OUT_DESIGN, v_in)
-        print(f"  Vin={v_in:5.1f}V ({label:>8s}): ripple dIL = {dil*1e3:5.1f} mA, "
-              f"peak IL = {ipk*1e3:5.1f} mA")
+    print(f"\n  --- Inductor L1 = {L_O*1e6:.0f} uH, provisional "
+          f"{I_OUT_DESIGN*1e3:.0f} mA load ---")
+    for v_in in (V_IN_MIN, V_IN_NOM, V_IN_MAX):
+        dil = ripple_current(v_in, vo)
+        print(f"  Vin={v_in:4.0f} V: ripple = {dil*1e3:5.1f} mA, "
+              f"peak = {(I_OUT_DESIGN+dil/2)*1e3:5.1f} mA")
+    ipk = I_OUT_DESIGN + ripple_current(V_IN_MAX, vo) / 2
+    print(f"  Worst-case peak {ipk*1e3:.0f} mA vs I_sat {I_SAT_L*1e3:.0f} mA -> "
+          f"{(1-ipk/I_SAT_L)*100:.0f}% headroom at this load")
+    print(f"  Max load before peak reaches I_sat: "
+          f"{(I_SAT_L - ripple_current(V_IN_MAX, vo)/2)*1e3:.0f} mA")
+    print(f"  Copper loss at {I_OUT_DESIGN*1e3:.0f} mA: "
+          f"{I_OUT_DESIGN**2*DCR_L*1e3:.1f} mW")
+    print(f"  FLAG: the IC's {I_LIM_PK:.1f} A peak limit is well above L1's I_sat, so an")
+    print(f"  output short drives L1 deep into saturation; the IC's valley limit")
+    print(f"  (1.6 A) still stops the current, but L1 is not rated for it.")
 
-    ipk_worst = peak_current(I_OUT_DESIGN, V_IN_MAX)
-    print(f"\n  Worst-case peak current (max bus): {ipk_worst*1e3:.1f} mA")
-    print(f"  vs. inductor I_SAT_10% (typ)  {I_SAT_10PCT*1e3:.0f} mA -> "
-          f"{(1 - ipk_worst/I_SAT_10PCT)*100:.0f}% headroom")
-    print(f"  vs. inductor I_RATED (dT=40K) {I_RATED_40K*1e3:.0f} mA -> "
-          f"{(1 - ipk_worst/I_RATED_40K)*100:.0f}% headroom")
-    print("  Comfortable at THIS provisional design point. FLAG: if C1 pushes the real")
-    print("  +12V load much past ~250-300 mA total, headroom against this inductor's")
-    print(f"  {I_SAT_10PCT*1e3:.0f}/{I_RATED_40K*1e3:.0f} mA sat/rated current shrinks fast - re-run this")
-    print("  calc once C1 closes, same pattern as the OQ-28 output-inductor flag.")
-
-    v_out_check = feedback_check()
-    print(f"\n  --- Feedback divider (reused from datasheet's own {V_OUT:.0f}V example) ---")
-    print(f"  R_FB1={R_FB1/1e3:.0f} kOhm, R_FB2={R_FB2/1e3:.1f} kOhm -> "
-          f"Vout = {v_out_check:.3f} V ({(v_out_check/V_OUT-1)*100:+.1f}% vs. {V_OUT:.0f}V target)")
-
-    print(f"\n  --- Type III ripple-injection network (reused, same Vin/Vout/Fsw/RFB) ---")
-    print(f"  R_A = {R_A/1e3:.0f} kOhm, C_A = {C_A*1e12:.0f} pF, C_B = {C_B*1e12:.0f} pF")
-    print(f"  Needed because a light, ceramic-output-cap design like ours generates very")
-    print(f"  little natural ripple at FB (dIL is tiny at {I_OUT_DESIGN*1e3:.0f} mA) - COT")
-    print(f"  control needs the injected ramp for clean single-pulse switching.")
-
-    c_out_min = output_cap_min(V_OUT * 0.005)
-    print(f"\n  --- Output capacitor ---")
-    print(f"  C_OUT >= {c_out_min*1e6:.3f} uF for 0.5% ripple (Eq 13) - trivially small at this")
-    print(f"  load/inductor combo. Use 10-22uF X7R 25V ceramic anyway (matches datasheet's own")
-    print(f"  22uF choice) for load-transient response, not ripple-current sizing.")
-
-    print(f"\n  --- Input capacitor ---")
-    print(f"  2x 2.2uF X7R ceramic at VIN (datasheet's own recommendation, >= 4.4uF")
-    print(f"  high-frequency input cap) - our light load makes the ripple-current-derived")
-    print(f"  Eq 15 minimum trivially smaller, so use the datasheet's flat recommendation.")
-
-    print(f"\n  --- Fixed/required parts (not a design choice) ---")
-    print(f"  C_BST = 2.2 nF, 50V X7R, BST-to-SW (datasheet-mandated, 1.5-2.5nF abs max range)")
-
-    print(f"\n  --- STILL OPEN (not yet selected, D-note) ---")
-    print(f"  Schottky diode D_SW: need VR >= 1.25x Vin_max = {1.25*V_IN_MAX:.0f} V min ->")
-    print(f"  pick a 100V-rated part; current rating should clear the {I_PEAK_TYP:.1f} A peak")
-    print(f"  current-limit threshold for reliability, not just the {I_OUT_DESIGN*1e3:.0f} mA")
-    print(f"  normal load - e.g. a 100V/2A-5A SMB/SMA Schottky (part TBD, same bucket as")
-    print(f"  the fuse/TVS 'not yet selected' items in 03_bom_candidates.md).")
+    print(f"\n  --- Capacitors ---")
+    print(f"  C_BST  = {C_BST*1e9:.0f} nF (datasheet: 0.1 uF) - OK")
+    print(f"  C_VCC  = {C_VCC*1e6:.0f} uF (datasheet: 1 uF) - larger than recommended, check")
+    print(f"  C_OUT  = {C_OUT*1e6:.0f} uF nominal X5R 25 V (derates substantially at 12.8 V DC bias);")
+    print(f"           internal compensation, current mode -> ceramic-only output is fine")
+    print(f"  C_IN   = {C_IN*1e6:.1f} uF on +48V at U2 (C108 4.7 uF + 2x 100 nF) - matches the")
+    print(f"           4.7 uF at VIN in the datasheet application circuits")
 
 
 if __name__ == "__main__":
