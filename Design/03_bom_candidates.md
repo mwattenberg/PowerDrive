@@ -384,7 +384,7 @@ if the CAN bus in the field has a different ground reference than this board).
 | Min on / off time | 60 ns max / 80 ns typ |
 | Package | PG-VSON-8-5 (`PowerDrive:VSON-8-5_4x4mm`) |
 
-Board values: R6/R7 = 33k/2.2k → 12.8 V, C7 (BST) = 100 nF, C8 (VCC) = 10 µF, output 3× 10 µF 25 V.
+Board values: R6/R7 = 27k/5.1k → 5.04 V (D-37; was 33k/2.2k → 12.8 V), C7 (BST) = 100 nF, C8 (VCC) = 10 µF, output 3× 10 µF 25 V.
 See C3 in [02_design_calculations.md](02_design_calculations.md) and
 [Calculations/aux_buck.py](Calculations/aux_buck.py).
 
