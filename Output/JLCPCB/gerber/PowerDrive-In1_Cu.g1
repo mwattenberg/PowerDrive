@@ -1,12 +1,12 @@
 %TF.GenerationSoftware,KiCad,Pcbnew,10.0.8*%
-%TF.CreationDate,2026-11-29T15:01:29+01:00*%
+%TF.CreationDate,2026-11-29T15:03:29+01:00*%
 %TF.ProjectId,PowerDrive,506f7765-7244-4726-9976-652e6b696361,rev?*%
 %TF.SameCoordinates,Original*%
 %TF.FileFunction,Copper,L2,Inr*%
 %TF.FilePolarity,Positive*%
 %FSLAX46Y46*%
 G04 Gerber Fmt 4.6, Leading zero omitted, Abs format (unit mm)*
-G04 Created by KiCad (PCBNEW 10.0.8) date 2026-11-29 15:01:29*
+G04 Created by KiCad (PCBNEW 10.0.8) date 2026-11-29 15:03:29*
 %MOMM*%
 %LPD*%
 G01*
@@ -194,7 +194,6 @@ D23*
 %TO.N,+48V*%
 X148930025Y-117819975D03*
 %TO.N,+3.3V*%
-X149900000Y-100250000D03*
 X155400000Y-98060000D03*
 X134800000Y-74700000D03*
 X145475000Y-74700000D03*
