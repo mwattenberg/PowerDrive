@@ -1,6 +1,5 @@
 Value,Designators,Footprint,Qty,LCSC,MPN,Manufacturer,Sourcing,Side,Note
 120uF 63V,"C3,C4",Capacitor_THT:CP_Radial_D10.0mm_P5.00mm,2,,,,Self,bottom,self-sourced
-824014,D9,Package_TO_SOT_SMD:SOT-23-6,1,C1973356,824014,Wurth Elektronik,Self,top,self-sourced
 74279221100,FB1,Inductor_SMD:L_1206_3216Metric,1,,74279221100,Wurth Elektronik,Self,top,self-sourced
 B4P-VH,J1,PowerDrive:JST_VH_B4P-VH_1x04_P3.96mm_Vertical,1,,,,Self,bottom,self-sourced
 XT30PW(2+2)-F.G.B,"J2,J3",PowerDrive:XT30PW_2+2-F.G.B,2,,,,Self,bottom,self-sourced

@@ -2689,7 +2689,7 @@
 				)
 			)
 		)
-		(property "Value" "824014"
+		(property "Value" "SRV05-4"
 			(at 0 2.399999 0)
 			(unlocked yes)
 			(layer "F.SilkS")

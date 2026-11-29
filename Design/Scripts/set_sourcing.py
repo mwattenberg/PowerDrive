@@ -32,8 +32,8 @@ SELF = {
     "Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8",
     # TDK
     "U2", "U17",
-    # Wurth: ferrite, buck inductor, USB-C receptacle, TVS array
-    "FB1", "L1", "J5", "D9",
+    # Wurth: ferrite, buck inductor, USB-C receptacle
+    "FB1", "L1", "J5",
     # Coilcraft
     "L3", "L4", "L5", "L6",
     # through-hole: bulk caps, connectors, headers
@@ -48,7 +48,6 @@ EXTRA.update({
     "FB1": {"Manufacturer": "Wurth Elektronik", "MPN": "74279221100"},
     "L1": {"Manufacturer": "Wurth Elektronik", "MPN": "744053101"},
     "J5": {"Manufacturer": "Wurth Elektronik", "MPN": "629722010114"},
-    "D9": {"Manufacturer": "Wurth Elektronik", "MPN": "824014"},
     "L3": {"Manufacturer": "Coilcraft", "MPN": "XGL4030-222MEC"},
     "L4": {"Manufacturer": "Coilcraft", "MPN": "XGL4030-222MEC"},
     "L5": {"Manufacturer": "Coilcraft", "MPN": "XGL4030-222MEC"},
