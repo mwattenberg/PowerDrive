@@ -3241,6 +3241,17 @@
 				)
 			)
 		)
+		(property "Sourcing" "JLCPCB"
+			(at 182.88 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "6c1772cf-c407-4a27-9a79-ff3594deacff")
 		)
@@ -3461,6 +3472,17 @@
 				)
 			)
 		)
+		(property "Sourcing" "JLCPCB"
+			(at 129.54 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "14704395-f735-4aeb-a1c5-d9958ec68c27")
 		)
@@ -3559,6 +3581,17 @@
 			)
 		)
 		(property "LCSC" "C307331"
+			(at 59.69 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "JLCPCB"
 			(at 59.69 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -3761,6 +3794,17 @@
 				)
 			)
 		)
+		(property "Sourcing" "JLCPCB"
+			(at 118.11 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "74a024dc-d540-4d67-8f13-cc20b973945e")
 		)
@@ -3869,6 +3913,17 @@
 				)
 			)
 		)
+		(property "Sourcing" "JLCPCB"
+			(at 137.16 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "16324376-49f2-4bcb-b412-acc2f4fde219")
 		)
@@ -3957,6 +4012,28 @@
 		)
 		(property "Description" ""
 			(at 199.39 67.31 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "Self"
+			(at 199.39 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Infineon"
+			(at 199.39 67.31 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4071,6 +4148,17 @@
 			)
 		)
 		(property "LCSC" "C2933094"
+			(at 142.24 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "JLCPCB"
 			(at 142.24 77.47 0)
 			(hide yes)
 			(show_name no)
@@ -4261,6 +4349,28 @@
 			)
 		)
 		(property "Description" "N-MOSFET transistor"
+			(at 152.4 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "Self"
+			(at 152.4 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Infineon"
 			(at 152.4 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -4636,6 +4746,39 @@
 				)
 			)
 		)
+		(property "Sourcing" "Self"
+			(at 167.64 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Coilcraft"
+			(at 167.64 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "XGL4030-222MEC"
+			(at 167.64 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "67f4b141-90dd-4566-92fc-385a0f52a9cc")
 		)
@@ -4738,6 +4881,17 @@
 				)
 			)
 		)
+		(property "Sourcing" "JLCPCB"
+			(at 144.78 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "64dd23cd-4056-49e7-b7ea-ec6c1e1969a6")
 		)
@@ -4829,6 +4983,17 @@
 			)
 		)
 		(property "LCSC" "C2933094"
+			(at 142.24 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "JLCPCB"
 			(at 142.24 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -5119,6 +5284,28 @@
 				)
 			)
 		)
+		(property "Sourcing" "Self"
+			(at 152.4 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Infineon"
+			(at 152.4 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "S"
 			(uuid "eeba6a85-6408-4bd8-9d44-31b0e7f0b92d")
 		)
@@ -5214,6 +5401,17 @@
 			)
 		)
 		(property "LCSC" "C307331"
+			(at 119.38 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "JLCPCB"
 			(at 119.38 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -5397,6 +5595,28 @@
 		)
 		(property "Description" "EiceDRIVER 120V 4A junction-isolated dual-channel floating output gate driver, WQFN-11 2.2x2.2mm"
 			(at 94.742 110.236 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "Self"
+			(at 92.71 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Infineon"
+			(at 92.71 85.09 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

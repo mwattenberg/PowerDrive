@@ -3818,6 +3818,17 @@
 				)
 			)
 		)
+		(property "Sourcing" "JLCPCB"
+			(at 173.99 106.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "9bdbf6a3-b04a-44e6-a45d-628fed7ddcf0")
 		)
@@ -3887,6 +3898,17 @@
 			)
 		)
 		(property "Description" "Infineon Cyrus 100V 1A constant-frequency synchronous buck regulator, integrated bias LDO, VSON8 4x4mm"
+			(at 109.22 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "Self"
 			(at 109.22 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -4085,6 +4107,17 @@
 				)
 			)
 		)
+		(property "Sourcing" "JLCPCB"
+			(at 142.24 124.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "f91000ff-337b-4285-9d8f-5748c51ad026")
 		)
@@ -4253,6 +4286,17 @@
 				)
 			)
 		)
+		(property "Sourcing" "JLCPCB"
+			(at 133.35 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "ddb96d13-8fdd-4973-912b-ddf815e0a020")
 		)
@@ -4333,6 +4377,17 @@
 			)
 		)
 		(property "LCSC" "C25792"
+			(at 142.24 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "JLCPCB"
 			(at 142.24 111.76 0)
 			(hide yes)
 			(show_name no)
@@ -4589,6 +4644,17 @@
 				)
 			)
 		)
+		(property "Sourcing" "JLCPCB"
+			(at 124.46 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "d41c1cf4-307d-48c0-9506-19ea87bc1911")
 		)
@@ -4745,6 +4811,17 @@
 			)
 		)
 		(property "LCSC" "C25751"
+			(at 52.07 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "JLCPCB"
 			(at 52.07 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -4921,6 +4998,17 @@
 				)
 			)
 		)
+		(property "Sourcing" "JLCPCB"
+			(at 87.63 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "aea84104-ac6b-462b-8d40-b6bfd9bcafa2")
 		)
@@ -5000,6 +5088,17 @@
 			)
 		)
 		(property "LCSC" "C45783"
+			(at 195.58 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "JLCPCB"
 			(at 195.58 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -5099,6 +5198,17 @@
 				)
 			)
 		)
+		(property "Sourcing" "JLCPCB"
+			(at 129.54 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "34b12888-731a-4757-838e-820dd3f04a16")
 		)
@@ -5181,6 +5291,17 @@
 			)
 		)
 		(property "LCSC" "C45783"
+			(at 153.67 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "JLCPCB"
 			(at 153.67 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -5360,6 +5481,17 @@
 				)
 			)
 		)
+		(property "Sourcing" "JLCPCB"
+			(at 124.46 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "33aeea18-b655-46cb-9627-ae7b09942c2e")
 		)
@@ -5451,6 +5583,17 @@
 			)
 		)
 		(property "LCSC" "C102941"
+			(at 88.9 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "JLCPCB"
 			(at 88.9 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -5698,6 +5841,17 @@
 				)
 			)
 		)
+		(property "Sourcing" "Self"
+			(at 71.12 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "5234b11b-1656-4bb2-9ca0-1ce4a4678a74")
 		)
@@ -5888,6 +6042,17 @@
 			)
 		)
 		(property "Manufacturer" "Wurth Elektronik"
+			(at 165.1 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "Self"
 			(at 165.1 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -6132,6 +6297,39 @@
 				)
 			)
 		)
+		(property "Sourcing" "Self"
+			(at 96.52 35.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Wurth Elektronik"
+			(at 96.52 35.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "744053101"
+			(at 96.52 35.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "9d21d24c-6958-4cb4-8173-8c3e46e6279d")
 		)
@@ -6213,6 +6411,17 @@
 			)
 		)
 		(property "LCSC" "C15725"
+			(at 45.72 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "JLCPCB"
 			(at 45.72 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -6543,6 +6752,17 @@
 				)
 			)
 		)
+		(property "Sourcing" "JLCPCB"
+			(at 105.41 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "eb52a754-85d8-450c-b1cb-119cb9fde4c5")
 		)
@@ -6635,6 +6855,17 @@
 				)
 			)
 		)
+		(property "Sourcing" "JLCPCB"
+			(at 68.58 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "146ad022-db26-4d02-a238-1abca904c1d8")
 		)
@@ -6714,6 +6945,17 @@
 			)
 		)
 		(property "LCSC" "C307331"
+			(at 87.63 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "JLCPCB"
 			(at 87.63 39.37 0)
 			(hide yes)
 			(show_name no)
@@ -6815,6 +7057,17 @@
 				)
 			)
 		)
+		(property "Sourcing" "JLCPCB"
+			(at 30.48 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "92667574-5b3b-4ebe-b375-f8be0381ebb6")
 		)
@@ -6897,6 +7150,17 @@
 			)
 		)
 		(property "LCSC" "C96123"
+			(at 173.99 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "JLCPCB"
 			(at 173.99 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -7075,6 +7339,17 @@
 				)
 			)
 		)
+		(property "Sourcing" "JLCPCB"
+			(at 129.54 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "d060d8d9-1424-43a8-bc46-bbb9982bfef4")
 		)
@@ -7154,6 +7429,17 @@
 			)
 		)
 		(property "LCSC" "C25905"
+			(at 105.41 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "JLCPCB"
 			(at 105.41 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -7253,6 +7539,17 @@
 				)
 			)
 		)
+		(property "Sourcing" "JLCPCB"
+			(at 116.84 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "0099f406-5fe1-4b4e-9fc9-5edf5893866e")
 		)
@@ -7335,6 +7632,17 @@
 			)
 		)
 		(property "LCSC" "C45783"
+			(at 182.88 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "JLCPCB"
 			(at 182.88 109.22 0)
 			(hide yes)
 			(show_name no)

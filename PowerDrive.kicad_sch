@@ -2969,6 +2969,17 @@
 				)
 			)
 		)
+		(property "Sourcing" "Self"
+			(at 274.32 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "3"
 			(uuid "e18ab4c5-6e58-48f4-8e8c-10e5cf0b09bf")
 		)

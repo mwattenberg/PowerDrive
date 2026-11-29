@@ -1,34 +1,31 @@
-Value,Designators,Footprint,Qty,LCSC,MPN,Manufacturer,Side
-120uF 63V,"C3,C4",Capacitor_THT:CP_Radial_D10.0mm_P5.00mm,2,,,,bottom
-1uF,"C13,C17",Capacitor_SMD:C_0402_1005Metric,2,C52923,,,bottom
-100nF 50V,"C14,C15,C16,C25,C26,C28,C64,C65,C106",Capacitor_SMD:C_0402_1005Metric,9,C307331,,,bottom
-10nF,"C18,C19,C20,C22,C24",Capacitor_SMD:C_0402_1005Metric,5,C15195,,,bottom
-4.7uF,"C21,C23",Capacitor_SMD:C_0402_1005Metric,2,C23733,,,bottom
-100nF 100V,"C36,C44,C52,C60",Capacitor_SMD:C_1206_3216Metric,4,C1945,,,bottom
-SMCJ60A,D1,Diode_SMD:D_SMC,1,C224057,SMCJ60A,Littelfuse,bottom
-LED_RUN,D2,LED_SMD:LED_0603_1608Metric,1,C12624,,,bottom
-LED_FAULT,D3,LED_SMD:LED_0603_1608Metric,1,C2286,,,bottom
-DSK110,"D4,D5,D6,D7",Diode_SMD:D_SOD-123,4,C22466354,DSK110,hongjiacheng,bottom
-LED_VDRV,D8,LED_SMD:LED_0603_1608Metric,1,C12624,,,bottom
-74279221100,FB1,Inductor_SMD:L_1206_3216Metric,1,,74279221100,Wurth Elektronik,top
-B4P-VH,J1,PowerDrive:JST_VH_B4P-VH_1x04_P3.96mm_Vertical,1,,,,bottom
-XT30PW(2+2)-F.G.B,"J2,J3",PowerDrive:XT30PW_2+2-F.G.B,2,,,,bottom
-FTSH-105-01-L-DV-K,J4,Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical,1,,,,bottom
-629722010114,J5,PowerDrive:J_Wurth_WR-USB_629722010114,1,,,,bottom
-CAN_TERM,J6,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,1,,,,bottom
-BM08B-GHS-TBT,J7,Connector_JST:JST_GH_BM08B-GHS-TBT_1x08-1MP_P1.25mm_Vertical,1,,,,bottom
-100uH_744053101,L1,PowerDrive:L_Wurth_WE-TPC-5828,1,,,,bottom
-2.2uH_XGL4030-222MEC,"L3,L4,L5,L6",PowerDrive:L_Coilcraft_XGL4030,4,,,,bottom
-22uH_SWPA4030S220MT,L7,Inductor_SMD:L_Sunlord_SWPA4030S,1,C83472,,,bottom
-IQE013N04LM6CGSC,"Q1,Q2,Q3,Q4,Q5,Q6,Q7,Q8",PowerDrive:PG-WHTFN-9-6,8,,,,top
-39k,R9,Resistor_SMD:R_0603_1608Metric,1,C23153,,,bottom
-2.2k,"R10,R22,R23,R40,R48",Resistor_SMD:R_0402_1005Metric,5,C25879,,,bottom
-XDP720,U1,PowerDrive:XDP720_PG-LIQFN-23-1,1,,,,top
-TDF10A01BG,"U2,U17",PowerDrive:VSON-8-5_4x4mm,2,,,,top
-PSC3M6GES3AHQ1,U5,PowerDrive:PG-LQFP-100-30_14x14mm_P0.5mm_EP6.5x6.5mm,1,,,,bottom
-TLE9371VLE,U6,PowerDrive:TLE9371VLE_TSON-8,1,,,,top
-TLI49012-E0001,U7,PowerDrive:TLI49012-E0001_VSON-8,1,,,,top
-2EDL6014AC-G2D,"U8,U10,U12,U14",PowerDrive:PGWQFN-11-1,4,,,,bottom
-TLI5572-AE24E1-E0001,"U9,U11,U13,U15",Package_TO_SOT_SMD:SOT-23-6,4,,,,top
-24AA01,U16,Package_TO_SOT_SMD:SOT-23-5,1,C122877,24AA01T-I/OT,,bottom
-16MHz_ABM8-16.000MHZ,Y1,Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm,1,C1985300,ABM8-16.000MHZ-D1X-T,,bottom
+Value,Designators,Footprint,Qty,LCSC,MPN,Manufacturer,Sourcing,Side,Note
+120uF 63V,"C3,C4",Capacitor_THT:CP_Radial_D10.0mm_P5.00mm,2,,,,Self,bottom,self-sourced
+824014,D9,Package_TO_SOT_SMD:SOT-23-6,1,C1973356,824014,Wurth Elektronik,Self,top,self-sourced
+74279221100,FB1,Inductor_SMD:L_1206_3216Metric,1,,74279221100,Wurth Elektronik,Self,top,self-sourced
+B4P-VH,J1,PowerDrive:JST_VH_B4P-VH_1x04_P3.96mm_Vertical,1,,,,Self,bottom,self-sourced
+XT30PW(2+2)-F.G.B,"J2,J3",PowerDrive:XT30PW_2+2-F.G.B,2,,,,Self,bottom,self-sourced
+FTSH-105-01-L-DV-K,J4,Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical,1,,,,Self,bottom,self-sourced
+629722010114,J5,PowerDrive:J_Wurth_WR-USB_629722010114,1,,629722010114,Wurth Elektronik,Self,bottom,self-sourced
+CAN_TERM,J6,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,1,,,,Self,bottom,self-sourced
+100uH_744053101,L1,PowerDrive:L_Wurth_WE-TPC-5828,1,,744053101,Wurth Elektronik,Self,bottom,self-sourced
+2.2uH_XGL4030-222MEC,"L3,L4,L5,L6",PowerDrive:L_Coilcraft_XGL4030,4,,XGL4030-222MEC,Coilcraft,Self,bottom,self-sourced
+IQE013N04LM6CGSC,"Q1,Q2,Q3,Q4,Q5,Q6,Q7,Q8",PowerDrive:PG-WHTFN-9-6,8,,,Infineon,Self,top,self-sourced
+XDP720,U1,PowerDrive:XDP720_PG-LIQFN-23-1,1,,,Infineon,Self,top,self-sourced
+TDF10A01BG,"U2,U17",PowerDrive:VSON-8-5_4x4mm,2,,,,Self,top,self-sourced
+PSC3M6GES3AHQ1,U5,PowerDrive:PG-LQFP-100-30_14x14mm_P0.5mm_EP6.5x6.5mm,1,,,Infineon,Self,bottom,self-sourced
+TLE9371VLE,U6,PowerDrive:TLE9371VLE_TSON-8,1,,,Infineon,Self,top,self-sourced
+TLI49012-E0001,U7,PowerDrive:TLI49012-E0001_VSON-8,1,,,Infineon,Self,top,self-sourced
+2EDL6014AC-G2D,"U8,U10,U12,U14",PowerDrive:PGWQFN-11-1,4,,,Infineon,Self,bottom,self-sourced
+TLI5572-AE24E1-E0001,"U9,U11,U13,U15",Package_TO_SOT_SMD:SOT-23-6,4,,,Infineon,Self,top,self-sourced
+1uF,"C13,C17",Capacitor_SMD:C_0402_1005Metric,2,C52923,,,JLCPCB,bottom,jelly bean on bottom side - order loose via LCSC
+100nF 50V,"C14,C15,C16,C25,C26,C28,C64,C106",Capacitor_SMD:C_0402_1005Metric,8,C307331,,,JLCPCB,bottom,jelly bean on bottom side - order loose via LCSC
+4.7uF,"C21,C23",Capacitor_SMD:C_0402_1005Metric,2,C23733,,,JLCPCB,bottom,jelly bean on bottom side - order loose via LCSC
+100nF 100V,"C36,C44,C52,C60",Capacitor_SMD:C_1206_3216Metric,4,C1945,,,JLCPCB,bottom,jelly bean on bottom side - order loose via LCSC
+SMCJ60A,D1,Diode_SMD:D_SMC,1,C224057,SMCJ60A,Littelfuse,JLCPCB,bottom,jelly bean on bottom side - order loose via LCSC
+LED_RUN,D2,LED_SMD:LED_0603_1608Metric,1,C12624,,,JLCPCB,bottom,jelly bean on bottom side - order loose via LCSC
+LED_FAULT,D3,LED_SMD:LED_0603_1608Metric,1,C2286,,,JLCPCB,bottom,jelly bean on bottom side - order loose via LCSC
+DSK110,"D4,D5,D6,D7",Diode_SMD:D_SOD-123,4,C22466354,DSK110,hongjiacheng,JLCPCB,bottom,jelly bean on bottom side - order loose via LCSC
+LED_VDRV,D8,LED_SMD:LED_0603_1608Metric,1,C12624,,,JLCPCB,bottom,jelly bean on bottom side - order loose via LCSC
+BM08B-GHS-TBT,J7,Connector_JST:JST_GH_BM08B-GHS-TBT_1x08-1MP_P1.25mm_Vertical,1,C133062,BM08B-GHS-TBT(LF)(SN),JST,JLCPCB,bottom,jelly bean on bottom side - order loose via LCSC
+22uH_SWPA4030S220MT,L7,Inductor_SMD:L_Sunlord_SWPA4030S,1,C83472,,,JLCPCB,bottom,jelly bean on bottom side - order loose via LCSC
+16MHz_ABM8-16.000MHZ,Y1,Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm,1,C1985300,ABM8-16.000MHZ-D1X-T,,JLCPCB,bottom,jelly bean on bottom side - order loose via LCSC

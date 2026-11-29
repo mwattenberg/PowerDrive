@@ -2770,6 +2770,17 @@
 				)
 			)
 		)
+		(property "Sourcing" "JLCPCB"
+			(at 132.08 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "cf1aa660-5f7d-4702-92a9-3d629eede0e5")
 		)
@@ -2927,6 +2938,17 @@
 			)
 		)
 		(property "LCSC" "C25905"
+			(at 66.04 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "JLCPCB"
 			(at 66.04 96.52 0)
 			(hide yes)
 			(show_name no)
@@ -3170,6 +3192,39 @@
 				)
 			)
 		)
+		(property "Sourcing" "Self"
+			(at 101.6 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Wurth Elektronik"
+			(at 101.6 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "629722010114"
+			(at 101.6 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "B9"
 			(uuid "1c982160-9028-4d95-b3ee-b3df5e4237c6")
 		)
@@ -3383,6 +3438,39 @@
 			)
 		)
 		(property "LCSC" "C1973356"
+			(at 172.72 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "Self"
+			(at 172.72 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Wurth Elektronik"
+			(at 172.72 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "824014"
 			(at 172.72 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -3805,6 +3893,17 @@
 				)
 			)
 		)
+		(property "Sourcing" "JLCPCB"
+			(at 147.32 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "6f3dbf52-06f8-4490-9b8b-1f59fe117cd4")
 		)
@@ -3885,6 +3984,17 @@
 			)
 		)
 		(property "LCSC" "C15127"
+			(at 147.32 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "JLCPCB"
 			(at 147.32 78.74 0)
 			(hide yes)
 			(show_name no)
