@@ -3821,7 +3821,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C13612"
+		(property "LCSC" "C7420376"
 			(at 134.62 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -3858,7 +3858,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "MPN" "SRV05-4"
+			(at 134.62 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "hongjiacheng"
+			(at 134.62 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "power:+3.3V")
 		(at 193.04 78.74 0)

@@ -3385,7 +3385,7 @@
 				)
 			)
 		)
-		(property "Value" "SS10100FL"
+		(property "Value" "DSK110"
 			(at 135.382 103.886 90)
 			(hide yes)
 			(show_name no)
@@ -3428,7 +3428,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C150962"
+		(property "LCSC" "C22466354"
 			(at 129.54 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -3439,7 +3439,7 @@
 				)
 			)
 		)
-		(property "MPN" "SS10100FL_R1_00001"
+		(property "MPN" "DSK110"
 			(at 129.54 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -3450,7 +3450,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "PANJIT"
+		(property "Manufacturer" "hongjiacheng"
 			(at 129.54 82.55 0)
 			(hide yes)
 			(show_name no)

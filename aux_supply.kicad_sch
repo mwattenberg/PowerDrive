@@ -6671,7 +6671,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF 100V"
+		(property "Value" "100nF 50V"
 			(at 94.234 40.64 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6713,7 +6713,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C15725"
+		(property "LCSC" "C307331"
 			(at 87.63 39.37 0)
 			(hide yes)
 			(show_name no)
