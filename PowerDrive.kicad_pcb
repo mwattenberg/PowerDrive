@@ -1687,7 +1687,7 @@
 				(pins "G" "D" "S")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 1.760001 -1.76)
@@ -2548,6 +2548,19 @@
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "8c9f5727-2796-4d07-bc19-5f2c82669f72")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C1973356"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "c8fca2b3-94bf-4ebf-973a-4bb584cd4e08")
 			(effects
 				(font
 					(size 1 1)
@@ -4301,7 +4314,7 @@
 				(pins "1" "2" "3" "5" "4")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.91 -1.56)
@@ -5161,6 +5174,19 @@
 				)
 			)
 		)
+		(property "LCSC" "C15127"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "79d12bbe-0191-4e3a-89d3-ab4e461f9e19")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "SOT?23*")
 		(path "/eccfe33a-6ea7-4b36-b7d1-f2c1ff1f51b6/f5cd93e5-9070-4f81-85ce-c3e04b7e7095")
 		(sheetname "/usb/")
@@ -5922,7 +5948,7 @@
 				(pins "1" "2")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.835242 -0.91)
@@ -6141,6 +6167,19 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "708dbf88-e38c-4266-ba2c-8ac0587a07b3")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C102941"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "f444a99e-7da4-4ca6-96da-64fd4f1201b7")
 			(effects
 				(font
 					(size 1 1)
@@ -6474,7 +6513,7 @@
 				(pins "G" "D" "S")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 1.760001 -1.76)
@@ -7497,7 +7536,7 @@
 				(pins "G" "D" "S")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 1.76 -1.76)
@@ -9711,7 +9750,7 @@
 				(pins "G" "D" "S")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 1.760001 -1.76)
@@ -10222,7 +10261,7 @@
 				(pins "G" "D" "S")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 1.76 -1.76)
@@ -10570,7 +10609,7 @@
 				)
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
 			(center -3.25 3.299999)
@@ -11348,6 +11387,19 @@
 				)
 			)
 		)
+		(property "LCSC" "C13612"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d41222d9-c005-4cbb-a218-9d42d2f103d4")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "SOT?23*")
 		(path "/5804c642-59e7-42d6-9bc1-c7f981531792/5e5de1cf-43b4-459f-bdf5-d83c7fd3c2ea")
 		(sheetname "/encoder/")
@@ -12060,7 +12112,7 @@
 				(pins "1" "2" "3" "5" "4")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.91 -1.56)
@@ -12751,6 +12803,19 @@
 				)
 			)
 		)
+		(property "LCSC" "C17395597"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "7196438b-bb46-44e6-88aa-985f396b06c4")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "SOT?23*")
 		(path "/5804c642-59e7-42d6-9bc1-c7f981531792/1a902cc7-71d6-4d18-8b66-cd770a213e72")
 		(sheetname "/encoder/")
@@ -13142,7 +13207,7 @@
 				(pins "1" "2" "3" "5" "4")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.91 1.56)
@@ -13500,7 +13565,7 @@
 				(pins "1" "2" "3" "5" "4")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.91 -1.56)
@@ -14192,7 +14257,7 @@
 				(pins "2" "3" "4" "1" "9" "8" "7" "5" "6")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -2.1 -1)
@@ -14772,7 +14837,7 @@
 				(pins "1" "2")
 			)
 		)
-		(attr smd dnp)
+		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.153641 0.38)
@@ -14918,7 +14983,7 @@
 				(pins "4" "3" "1" "2" "5" "6" "7" "8")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
 			(center 1.674999 -0.8)
@@ -15110,7 +15175,7 @@
 				(pins "G" "D" "S")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 1.760001 -1.76)
@@ -15482,7 +15547,7 @@
 				(pins "1" "2")
 			)
 		)
-		(attr smd dnp)
+		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.153641 0.38)
@@ -15811,6 +15876,19 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "c708f5b0-3973-41e3-a8b9-fd06a1def3e6")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C126169"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a82926b4-496e-4e24-b6ac-b91799c77533")
 			(effects
 				(font
 					(size 1 1)
@@ -17170,7 +17248,7 @@
 				(pins "G" "D" "S")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 1.760001 -1.76)
@@ -17516,7 +17594,7 @@
 				(pins "5" "3" "1" "4" "8" "2" "7" "6")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -1.5 1.61)
@@ -17744,6 +17822,19 @@
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "1fe4b3b8-a5be-4ae2-a4d0-d3fcf6617fa4")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C96123"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9fa506ec-feea-478e-8dd1-d1197b9c5f73")
 			(effects
 				(font
 					(size 1 1)
@@ -18077,7 +18168,7 @@
 				(pins "G" "D" "S")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 1.76 -1.76)
@@ -21335,7 +21426,7 @@
 				(pins "2" "3" "4" "1" "9" "8" "7" "5" "6")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -2.1 -1)
@@ -23977,7 +24068,7 @@
 				(pins "8" "1" "3" "2" "7" "12" "9" "10" "11" "6" "5" "4")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -1.45 1.45)
@@ -24211,7 +24302,7 @@
 				(pins "1" "2")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -2.9 3.41)
@@ -24464,7 +24555,7 @@
 				(pins "1" "2")
 			)
 		)
-		(attr through_hole)
+		(attr through_hole dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 6.22 -1.24)
@@ -26726,7 +26817,7 @@
 				(pins "8" "1" "3" "2" "7" "12" "9" "10" "11" "6" "5" "4")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -1.45 1.45)
@@ -26956,7 +27047,7 @@
 				(pins "1" "2" "3" "4")
 			)
 		)
-		(attr through_hole)
+		(attr through_hole dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -7.85 2.6)
@@ -27296,7 +27387,7 @@
 				(pins "8" "1" "3" "2" "7" "12" "9" "10" "11" "6" "5" "4")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -1.45 1.45)
@@ -28081,7 +28172,7 @@
 				(pins "1" "2" "3" "4" "5" "6" "7" "8")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -5.465 2.61)
@@ -28775,7 +28866,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "YQ1MM10ATFTR-E"
+		(property "Value" "SS10100FL"
 			(at 0 -2.1 180)
 			(layer "B.Fab")
 			(uuid "55a22cc7-d191-44a8-a6f3-6e51ce8ea72f")
@@ -28810,6 +28901,48 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC" "C150962"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "88f111b0-6243-4229-bff7-65db2ddc29fe")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "MPN" "SS10100FL_R1_00001"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "1321a8f9-38af-4500-b5f4-dba069d6c8c4")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "PANJIT"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "72e2359a-0521-464a-bfd3-6ac2603cfd1b")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -29119,6 +29252,7 @@
 				)
 			)
 		)
+		(attr dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -1.5 -2.4)
@@ -30096,7 +30230,7 @@
 				(pins "1" "2" "3" "4")
 			)
 		)
-		(attr through_hole)
+		(attr through_hole dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -2.859999 -0.3)
@@ -30774,7 +30908,7 @@
 				(pins "1" "2")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -2.2 2.3)
@@ -30910,6 +31044,34 @@
 			(layer "B.SilkS")
 			(hide yes)
 			(uuid "04cf5eb5-0e4e-47aa-8d03-cb3583015c1b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC" "C1985300"
+			(at 0 0 135)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "7bd16660-5a01-4e13-8b2f-bf69ccec0578")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "MPN" "ABM8-16.000MHZ-D1X-T"
+			(at 0 0 135)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "25d338f0-7ce4-4b62-98e0-bdbfc61504f8")
 			(effects
 				(font
 					(size 1 1)
@@ -32460,6 +32622,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC" "C12624"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "845d9da8-1dea-4b69-86cb-e1ccd3115ec0")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "LED* LED_SMD:* LED_THT:*")
 		(path "/46e0d46f-bec9-44f6-a041-a13cad7cf0c8/5bfdbfd2-fcde-4c16-b506-2fad19af95aa")
 		(sheetname "/aux_supply/")
@@ -32985,7 +33161,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "YQ1MM10ATFTR-E"
+		(property "Value" "SS10100FL"
 			(at 0 -2.1 180)
 			(layer "B.Fab")
 			(uuid "ce937e27-7cbc-4f3a-9ee3-8aaeb191ff51")
@@ -33020,6 +33196,48 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC" "C150962"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "6ba4f473-2f80-4d93-9c87-4c768debecaa")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "MPN" "SS10100FL_R1_00001"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "7e4ccfd8-a1b9-490d-b1eb-9f4f6c36878b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "PANJIT"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "c434a821-3063-49bc-80b4-6573a3f8bd39")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -33339,7 +33557,7 @@
 				(pins "1" "2")
 			)
 		)
-		(attr through_hole)
+		(attr through_hole dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 7.58 0.599)
@@ -35423,7 +35641,7 @@
 				(pins "1" "2")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -2.2 2.3)
@@ -35743,7 +35961,7 @@
 				(pins "1" "2")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -2.2 2.3)
@@ -35839,7 +36057,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "YQ1MM10ATFTR-E"
+		(property "Value" "SS10100FL"
 			(at 0 -2.1 180)
 			(layer "B.Fab")
 			(uuid "57cf0c50-a926-4b71-9546-84409014414e")
@@ -35874,6 +36092,48 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC" "C150962"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "cf6ac0dd-798d-48f0-b759-0ceda548533b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "MPN" "SS10100FL_R1_00001"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "2c7c0108-723d-42b5-981a-0136a278fe2e")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "PANJIT"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "319cf9d5-53d1-462e-9ca7-18a9df269e0e")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -36183,6 +36443,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC" "C12624"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "d256edb2-ddd2-4841-904e-1840561e59d5")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "LED* LED_SMD:* LED_THT:*")
 		(path "/a73459ae-b201-4b75-9e5f-3f49db395e82/37d18f89-8a97-4aac-a063-5282c83de1c8")
 		(sheetname "/mcu/")
@@ -36395,7 +36669,7 @@
 				(pins "1" "2")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -2.2 2.3)
@@ -37206,7 +37480,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "TBD"
+		(property "Value" "SMCJ60A"
 			(at 0 -4.2 0)
 			(layer "B.Fab")
 			(uuid "9699715c-3d50-4c36-8195-17076f096bcd")
@@ -37241,6 +37515,48 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC" "C224057"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "9c59f689-d244-4783-ba5c-98afb6052d94")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "MPN" "SMCJ60A"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "7219bfdf-3f00-4869-9fe5-bfe7c44ffa7e")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "Littelfuse"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "a70c4e70-cf28-4ff1-bbdd-9f52dcd75fd0")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -37535,7 +37851,7 @@
 				(pins "1" "2" "3" "4")
 			)
 		)
-		(attr through_hole)
+		(attr through_hole dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -7.85 2.6)
@@ -37709,6 +38025,7 @@
 				)
 			)
 		)
+		(attr dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 7.11 7.11)
@@ -39130,7 +39447,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "YQ1MM10ATFTR-E"
+		(property "Value" "SS10100FL"
 			(at 0 -2.1 180)
 			(layer "B.Fab")
 			(uuid "9422cf57-d307-442e-9df3-227a1aafa8ee")
@@ -39165,6 +39482,48 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC" "C150962"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "51413b74-a511-49cc-a3b3-366e935547cf")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "MPN" "SS10100FL_R1_00001"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "6d734ada-525a-43ea-b458-9423e31c22c4")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "PANJIT"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "f3178f0a-deb6-4605-8a91-7492b3c0f62c")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -39469,7 +39828,7 @@
 				(pins "8" "1" "3" "2" "7" "12" "9" "10" "11" "6" "5" "4")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
 			(center -1.85 -0.5)
@@ -39716,7 +40075,7 @@
 				(pins "1" "2")
 			)
 		)
-		(attr through_hole)
+		(attr through_hole dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 1.38 -1.27)
@@ -40312,6 +40671,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC" "C2286"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "4373fabe-cfcd-4a08-adfa-2ef52cc9feb2")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "LED* LED_SMD:* LED_THT:*")
 		(path "/a73459ae-b201-4b75-9e5f-3f49db395e82/891eebb0-fc1a-4724-bad9-434888221c41")
 		(sheetname "/mcu/")
@@ -40538,7 +40911,7 @@
 				(pins "7" "9" "1" "3" "5" "10" "4" "2" "6" "8")
 			)
 		)
-		(attr through_hole)
+		(attr through_hole dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 2.45 0.745)
@@ -41068,6 +41441,34 @@
 			(layer "B.SilkS")
 			(hide yes)
 			(uuid "aebc2d44-9796-4ef3-82ad-9c89a110d9f6")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC" "C122877"
+			(at 0 0 135)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "bc9d2ebf-c7d9-4ca8-adfd-3688eef82d43")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "MPN" "24AA01T-I/OT"
+			(at 0 0 135)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "03a06b51-8ad9-40d3-91ed-72fd02fef809")
 			(effects
 				(font
 					(size 1 1)
