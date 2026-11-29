@@ -41733,6 +41733,17 @@
 		(layer "Edge.Cuts")
 		(uuid "a1b2c3d4-0003-4000-8000-000000000003")
 	)
+	(gr_text "PowerDrive V1.0"
+		(at 159.2 82.5 90)
+		(layer "F.SilkS")
+		(uuid "6bb17cce-f917-4ae4-ba19-a4a6b46f0040")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
 	(dimension
 		(type orthogonal)
 		(layer "Dwgs.User")
