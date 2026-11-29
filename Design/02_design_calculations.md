@@ -239,8 +239,8 @@ BST cap was also the LM5013's 2.2 nF instead of the datasheet's 0.1 µF. Both fi
 | R5 (RT/MODE) | 127 kΩ | Preset: **750 kHz, PFM** (diode emulation, sleep below ~100 mA). Presets are discrete — keep the exact E96 value |
 | R6 / R7 (FB) | ~~33 kΩ / 2.2 kΩ → 12.8 V~~ **27 kΩ / 5.1 kΩ** (D-37) | V_OUT = 0.8 V × (1 + R6/R7) = **5.04 V** (4.99–5.09 V over reference tolerance). Single +5 V aux rail, logic-level gate drive |
 | C7 (BST–SW) | 100 nF 100 V 0603 | Datasheet: 0.1 µF |
-| C8 (VCC) | 10 µF | Datasheet recommends 1 µF — OQ-33 |
-| C9, C10, C70 (out) | 3× 10 µF 25 V X5R 0805 | Ceramic-only output fine with internal current-mode compensation |
+| C8 (VCC) | 1 µF 25 V X5R 0402 | Datasheet: "Decouple with a 1 µF ceramic capacitor"; changed from 10 µF to match (also the same part as C13/C17/C54/C110) |
+| C9, C11, C70 (out) | 3× 22 µF 25 V X5R 0805 | Datasheet: loop stable "even with large values of output capacitance"; same part as C38/C67, so one 0805 value on the board |
 | C5, C6, C108 (in) | 2× 100 nF 100 V 0603 + 4.7 µF 100 V 1206 | C108 added to match the 4.7 µF at VIN in the datasheet application circuits |
 
 Output OVP / PGOOD-high threshold is 110 % → 14.1 V. FB bias (±50 nA) error through 33 kΩ is

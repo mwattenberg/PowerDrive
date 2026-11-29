@@ -4868,7 +4868,7 @@
 				)
 			)
 		)
-		(property "Value" "10uF 25V"
+		(property "Value" "1uF"
 			(at 93.472 66.04 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4910,7 +4910,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C96446"
+		(property "LCSC" "C52923"
 			(at 87.63 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -4957,7 +4957,7 @@
 				)
 			)
 		)
-		(property "Value" "10uF 25V"
+		(property "Value" "22uF 25V"
 			(at 200.66 64.516 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4999,7 +4999,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C15850"
+		(property "LCSC" "C45783"
 			(at 195.58 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -5305,7 +5305,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF 50V"
 			(at 125.095 110.49 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5349,7 +5349,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1525"
+		(property "LCSC" "C307331"
 			(at 124.46 107.95 0)
 			(hide yes)
 			(show_name no)
@@ -6580,7 +6580,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10uF 25V"
+		(property "Value" "22uF 25V"
 			(at 69.215 113.03 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6624,7 +6624,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C15850"
+		(property "LCSC" "C45783"
 			(at 68.58 110.49 0)
 			(hide yes)
 			(show_name no)
@@ -7200,7 +7200,7 @@
 				)
 			)
 		)
-		(property "Value" "10uF 25V"
+		(property "Value" "22uF 25V"
 			(at 122.682 55.88 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7242,7 +7242,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C15850"
+		(property "LCSC" "C45783"
 			(at 116.84 53.34 0)
 			(hide yes)
 			(show_name no)

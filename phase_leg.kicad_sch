@@ -3188,7 +3188,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF 50V"
 			(at 177.8 69.85 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3230,7 +3230,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1525"
+		(property "LCSC" "C307331"
 			(at 182.88 67.31 0)
 			(hide yes)
 			(show_name no)
@@ -3515,7 +3515,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF 50V"
 			(at 59.69 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -3558,7 +3558,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1525"
+		(property "LCSC" "C307331"
 			(at 59.69 86.36 0)
 			(hide yes)
 			(show_name no)
