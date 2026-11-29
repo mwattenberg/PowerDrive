@@ -37,7 +37,6 @@
 "50m","R28","Resistor_SMD:R_0603_1608Metric","C126169"
 "120","R31","Resistor_SMD:R_0805_2012Metric","C17437"
 "3.3","R32,R33,R34,R35,R36,R37,R38,R39","Resistor_SMD:R_0402_1005Metric","C2933094"
-"300k","R43","Resistor_SMD:R_0402_1005Metric","C25774"
 "100k","R44","Resistor_SMD:R_0402_1005Metric","C25741"
 "0","R45,R46,R49,R50","Resistor_SMD:R_0402_1005Metric","C17168"
 "47k","R114","Resistor_SMD:R_0402_1005Metric","C25792"

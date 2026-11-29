@@ -16243,6 +16243,28 @@
 				)
 			)
 		)
+		(property "LCSC" "C122877"
+			(at 309.88 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "24AA01T-I/OT"
+			(at 309.88 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "331115ca-ab63-40b3-afd0-e8addd9d288c")
 		)
@@ -16266,25 +16288,7 @@
 				)
 			)
 		)
-	
-		(property "LCSC" "C122877"
-			(at 309.88 157.48 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "24AA01T-I/OT"
-			(at 309.88 157.48 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		))
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 360.68 127 90)
@@ -17018,6 +17022,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C12624"
+			(at 161.29 219.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "831bd788-f727-457d-b03b-d22a06dba5d9")
 		)
@@ -17032,16 +17047,7 @@
 				)
 			)
 		)
-	
-		(property "LCSC" "C12624"
-			(at 161.29 219.71 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		))
+	)
 	(symbol
 		(lib_id "power:GND")
 		(at 318.77 100.33 0)
@@ -18867,6 +18873,28 @@
 				)
 			)
 		)
+		(property "LCSC" "C1985300"
+			(at 157.48 252.73 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ABM8-16.000MHZ-D1X-T"
+			(at 157.48 252.73 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "3"
 			(uuid "8adc4e89-7729-4a5e-9bf5-135e1ec942e2")
 		)
@@ -18887,25 +18915,7 @@
 				)
 			)
 		)
-	
-		(property "LCSC" "C1985300"
-			(at 157.48 252.73 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "ABM8-16.000MHZ-D1X-T"
-			(at 157.48 252.73 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		))
+	)
 	(symbol
 		(lib_id "PowerDrive:PSOC_C3_M6_100LQFP")
 		(at 124.46 222.25 0)
@@ -20184,6 +20194,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C2286"
+			(at 161.29 227.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "38d35aa7-061c-4fde-b7d9-5c49e8123052")
 		)
@@ -20198,16 +20219,7 @@
 				)
 			)
 		)
-	
-		(property "LCSC" "C2286"
-			(at 161.29 227.33 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		))
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 133.35 99.06 90)

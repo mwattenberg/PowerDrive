@@ -3807,6 +3807,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C126169"
+			(at 173.99 106.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "9bdbf6a3-b04a-44e6-a45d-628fed7ddcf0")
 		)
@@ -3821,16 +3832,7 @@
 				)
 			)
 		)
-	
-		(property "LCSC" "C126169"
-			(at 173.99 106.68 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		))
+	)
 	(symbol
 		(lib_id "PowerDrive:TDF10A01BG")
 		(at 109.22 115.57 0)
@@ -5086,6 +5088,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C12624"
+			(at 129.54 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "34b12888-731a-4757-838e-820dd3f04a16")
 		)
@@ -5100,16 +5113,7 @@
 				)
 			)
 		)
-	
-		(property "LCSC" "C12624"
-			(at 129.54 57.15 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		))
+	)
 	(symbol
 		(lib_id "Device:C")
 		(at 153.67 109.22 0)
@@ -5446,6 +5450,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C102941"
+			(at 88.9 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "6837c281-492c-41df-8444-ed2ffcc55df9")
 		)
@@ -5460,16 +5475,7 @@
 				)
 			)
 		)
-	
-		(property "LCSC" "C102941"
-			(at 88.9 121.92 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		))
+	)
 	(symbol
 		(lib_id "power:GND")
 		(at 71.12 72.39 0)
@@ -6890,6 +6896,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C96123"
+			(at 173.99 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "c10ebf25-ea84-48b8-98b2-7ddc24a07950")
 		)
@@ -6904,16 +6921,7 @@
 				)
 			)
 		)
-	
-		(property "LCSC" "C96123"
-			(at 173.99 114.3 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		))
+	)
 	(symbol
 		(lib_id "power:+5V")
 		(at 129.54 33.02 0)
