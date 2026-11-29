@@ -3385,7 +3385,7 @@
 				)
 			)
 		)
-		(property "Value" "YQ1MM10ATFTR-E"
+		(property "Value" "SS10100FL"
 			(at 135.382 103.886 90)
 			(hide yes)
 			(show_name no)
@@ -3460,7 +3460,34 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C150962"
+			(at 129.54 82.55 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "SS10100FL_R1_00001"
+			(at 129.54 82.55 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "PANJIT"
+			(at 129.54 82.55 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 59.69 86.36 0)
@@ -3878,7 +3905,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "4efa3a93-ade3-40af-b0e0-8b2898615d28")
 		(property "Reference" "U9"
 			(at 199.39 63.5 0)
@@ -4180,7 +4207,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "76d9e0d9-dd86-4a2e-b1d0-ee3e2251ec1b")
 		(property "Reference" "Q2"
@@ -4547,7 +4574,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "92126778-b2ba-4674-b92c-692b28451a6d")
 		(property "Reference" "L3"
@@ -5028,7 +5055,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "c95c522e-a79b-4751-99e7-4ef0d22efad5")
 		(property "Reference" "Q1"
@@ -5317,7 +5344,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "e6a156b1-c0db-4488-83ae-a4f016d911eb")
 		(property "Reference" "U8"

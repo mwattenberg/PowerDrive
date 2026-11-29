@@ -14851,7 +14851,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "01129148-9464-4686-8fbe-d4f2f2314555")
 		(property "Reference" "R18"
 			(at 133.35 58.42 90)
@@ -15306,7 +15306,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "07fc84f3-fbc2-4c43-a30d-d5c5adc73faa")
 		(property "Reference" "J4"
 			(at 186.69 231.14 0)
@@ -16266,7 +16266,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C122877"
+			(at 309.88 157.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "24AA01T-I/OT"
+			(at 309.88 157.48 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 360.68 127 90)
@@ -17014,7 +17032,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C12624"
+			(at 161.29 219.71 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "power:GND")
 		(at 318.77 100.33 0)
@@ -17512,7 +17539,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "403ddc2a-1b40-4101-8588-c6bf3a69029e")
 		(property "Reference" "R17"
 			(at 133.35 45.72 90)
@@ -17770,7 +17797,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "498e4e58-934c-464b-a3ea-86eacab2ce86")
 		(property "Reference" "U6"
@@ -18860,7 +18887,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C1985300"
+			(at 157.48 252.73 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ABM8-16.000MHZ-D1X-T"
+			(at 157.48 252.73 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "PowerDrive:PSOC_C3_M6_100LQFP")
 		(at 124.46 222.25 0)
@@ -18870,7 +18915,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "6a757cda-4f42-49b6-af1f-040790bf0bd0")
 		(property "Reference" "U5"
@@ -20153,7 +20198,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C2286"
+			(at 161.29 227.33 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 133.35 99.06 90)
@@ -21991,7 +22045,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "b8d79671-6cfe-46eb-8b6d-e8f964bfea8a")
 		(property "Reference" "U5"
@@ -22368,7 +22422,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "be4c34bb-37fe-4891-a0d1-3168a1730e08")
 		(property "Reference" "J6"
 			(at 350.52 113.03 0)
@@ -23210,7 +23264,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "d8b4bb91-621f-4b2e-9872-bff9f56e7a26")
 		(property "Reference" "U5"

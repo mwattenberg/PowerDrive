@@ -3328,7 +3328,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "7794355e-bc3f-4ea2-a198-9de66366eda7")
 		(property "Reference" "J5"
 			(at 101.6 85.09 0)
@@ -3621,7 +3621,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C1973356"
+			(at 172.72 121.92 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "power:+48V")
 		(at 161.29 86.36 0)
@@ -4180,7 +4189,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C15127"
+			(at 147.32 78.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "power:GND")
 		(at 147.32 93.98 0)

@@ -3821,7 +3821,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C126169"
+			(at 173.99 106.68 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "PowerDrive:TDF10A01BG")
 		(at 109.22 115.57 0)
@@ -3831,7 +3840,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "06dddb8c-1b98-4235-a497-b328230bd0dd")
 		(property "Reference" "U17"
 			(at 109.22 102.87 0)
@@ -5091,7 +5100,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C12624"
+			(at 129.54 57.15 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 153.67 109.22 0)
@@ -5442,7 +5460,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C102941"
+			(at 88.9 121.92 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "power:GND")
 		(at 71.12 72.39 0)
@@ -5609,7 +5636,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "8eed47fe-64a4-4645-b3d0-409bb2812ff6")
 		(property "Reference" "U2"
@@ -5788,7 +5815,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "94283dd6-8945-42d5-931e-b8369915773c")
 		(property "Reference" "FB1"
 			(at 164.465 106.68 90)
@@ -6043,7 +6070,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "9b951c44-0eae-4a79-9779-39ed82673bf4")
 		(property "Reference" "L1"
@@ -6877,7 +6904,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C96123"
+			(at 173.99 114.3 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "power:+5V")
 		(at 129.54 33.02 0)

@@ -3253,7 +3253,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C17395597"
+			(at 58.42 144.78 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "power:GND")
 		(at 193.04 96.52 0)
@@ -3836,7 +3845,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C13612"
+			(at 134.62 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "power:+3.3V")
 		(at 193.04 78.74 0)
@@ -4246,7 +4264,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "b4fbf78f-80a8-4d10-8986-1e8cddbbcff4")
 		(property "Reference" "J7"
 			(at 198.12 73.66 0)
@@ -4514,7 +4532,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "c24dc108-3dcb-4221-a5d0-1511b05470a9")
 		(property "Reference" "U7"

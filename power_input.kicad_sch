@@ -2853,7 +2853,7 @@
 				)
 			)
 		)
-		(property "Value" "TBD"
+		(property "Value" "SMCJ60A"
 			(at 72.39 45.72 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2915,7 +2915,34 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C224057"
+			(at 68.58 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "SMCJ60A"
+			(at 68.58 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Littelfuse"
+			(at 68.58 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "power:GND")
 		(at 44.45 41.91 90)
@@ -3161,7 +3188,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "a1f792f5-785a-414b-98d8-96a9b0c128ba")
 		(property "Reference" "C4"
 			(at 214.884 63.754 0)
@@ -3497,7 +3524,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "b4617223-2130-4625-ba98-ed77f67cfc93")
 		(property "Reference" "U1"
 			(at 137.16 39.37 0)
@@ -3828,7 +3855,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "cd3fa082-4114-4e46-940a-eb378e53b983")
 		(property "Reference" "C3"
 			(at 196.85 63.5 0)
@@ -4181,7 +4208,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "ec408f87-dab9-4c8a-be6f-88ffd78717de")
 		(property "Reference" "J3"
@@ -4345,7 +4372,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "f4049e88-810d-4398-bfeb-ad9a38d3b113")
 		(property "Reference" "J2"
 			(at 29.21 92.71 0)
