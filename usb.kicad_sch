@@ -3115,7 +3115,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "7794355e-bc3f-4ea2-a198-9de66366eda7")
 		(property "Reference" "J5"
 			(at 101.6 85.09 0)

@@ -4268,7 +4268,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "b4fbf78f-80a8-4d10-8986-1e8cddbbcff4")
 		(property "Reference" "J7"
 			(at 198.12 73.66 0)
@@ -4536,7 +4536,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "c24dc108-3dcb-4221-a5d0-1511b05470a9")
 		(property "Reference" "U7"

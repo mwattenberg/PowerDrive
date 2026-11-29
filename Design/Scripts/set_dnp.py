@@ -35,6 +35,7 @@ HAND = {
 }
 
 APPLY = "--apply" in sys.argv
+CLEAR = "--clear" in sys.argv  # undo: hand-assemble everything
 
 
 def split_blocks(text, opener):
@@ -87,7 +88,8 @@ def process_sch(path):
             continue
         if len(hits) != len(refs):
             print(f"  !! {path.name}: mixed instances {refs}")
-        new = blk.replace("(dnp no)", "(dnp yes)", 1)
+        new = (blk.replace("(dnp yes)", "(dnp no)", 1) if CLEAR
+               else blk.replace("(dnp no)", "(dnp yes)", 1))
         if new != blk:
             out.append(text[last:s])
             out.append(new)
@@ -108,6 +110,7 @@ def process_pcb(path):
         if not m or m.group(1) not in HAND:
             continue
         found.add(m.group(1))
+        m_ref = m.group(1)
         new = re.sub(r"\(attr (smd|through_hole)\)", r"(attr \1 dnp)", blk, count=1)
         if new == blk and "(attr " not in blk:  # footprint without any attr line
             new = blk.replace("\t\t(duplicate_pad_numbers_are_jumpers",
