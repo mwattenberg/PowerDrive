@@ -95,37 +95,28 @@ typedef struct
     volatile float i_sign[DRIVE_NUM_LEGS];      /* +1 or -1 per leg to make positive current flow out of the leg */
 } drive_params_t;
 
+/* Control state the firmware itself needs or produces. Measurements for display (currents, bus voltage, duty) are NOT
+ * stored here: the control interrupts leave them in the ADC result and PWM compare registers, and the accessors below read
+ * them from there on demand (PowerScope calls them at the lowest interrupt priority). */
 typedef struct
 {
     volatile uint32_t state;            /* drive_state_t */
     volatile uint32_t faults;
     volatile uint32_t block_reason;     /* why enable was ignored: a DRIVE_FAULT_* flag or 0 */
-    volatile uint32_t isr_count;
-    volatile uint32_t isr_cycles;       /* CPU cycles used by the last fast (per-winding) interrupt */
-    volatile uint32_t isr_cycles_max;
-    volatile uint32_t isr_overruns;
-    volatile uint32_t isr_busy_cycles;  /* running sum of the CPU cycles spent in the fast interrupts (wraps) */
-    volatile uint32_t slow_cycles;      /* CPU cycles of the last slow (field-oriented) loop run, without the fast interrupts that preempted it */
-    volatile uint32_t slow_cycles_max;
-    volatile uint32_t slow_busy_cycles; /* running sum for the slow loop (wraps) */
-    volatile float    cpu_load_pct;     /* control interrupts' share of the CPU, % (1 ms window, see drive_poll) */
+    volatile uint32_t isr_count;        /* slow-loop runs, one per PWM period */
+    volatile uint32_t isr_overruns;     /* slow loop still running when the next period's request arrived */
     volatile bool     offsets_valid;
-    volatile uint16_t raw_leg[DRIVE_NUM_LEGS];
-    volatile uint16_t raw_vbus;
-    volatile float    offset_counts[DRIVE_NUM_LEGS];
-    volatile float    i_leg[DRIVE_NUM_LEGS];    /* A, positive out of the leg */
-    volatile float    i_w1, i_w2;               /* winding currents (alpha, beta), A */
-    volatile float    i_cm1, i_cm2;             /* common-mode currents, A */
-    volatile float    vbus_v;
-    volatile float    id, iq;                   /* measured dq currents, A */
-    volatile float    id_ref, iq_ref;           /* slewed references actually used, A */
-    volatile float    vd, vq;                   /* controller output, V */
-    volatile float    v_alpha, v_beta;          /* winding voltage commands, V */
-    volatile float    duty[DRIVE_NUM_LEGS];     /* high-side duty per leg */
-    volatile float    freq_e_hz;                /* slewed electrical frequency, Hz */
-    volatile uint32_t phase;                    /* electrical angle, 2^32 = 1 turn */
-    volatile bool     saturated;
+    volatile float    id, iq;           /* measured dq currents, A */
+    volatile float    id_ref, iq_ref;   /* slewed references actually used, A */
 } drive_telemetry_t;
+
+/* live measurements, safe from any context (they read hardware registers) */
+float drive_leg_current(unsigned leg);              /* A, positive out of the leg */
+float drive_winding_current(unsigned winding);      /* A: 0 = alpha (legs A, B), 1 = beta (legs C, D) */
+float drive_common_mode_current(unsigned winding);  /* A */
+float drive_vbus(void);                             /* V */
+float drive_winding_modulation(unsigned winding);   /* -1..1: (duty X - duty Y), the winding voltage as a fraction of Vbus */
+float drive_loop_khz(void);                         /* main loop passes per ms: falls as the control interrupts take more CPU */
 
 /* Scalar mirrors for PowerBench / J-Link: it can only read and write plain scalar globals, not struct members. The jl_*
  * command variables are copied into g_drive_cmd by drive_poll() (so g_drive_cmd itself is overwritten), the jl_* status
@@ -135,8 +126,8 @@ extern volatile uint32_t jl_mode;
 extern volatile float    jl_ol_mod, jl_ol_freq_hz, jl_ol_offset_turns;
 extern volatile float    jl_id_ref, jl_iq_ref, jl_freq_e_hz, jl_theta_e_turns, jl_v_alpha_ref, jl_v_beta_ref;
 extern volatile uint32_t jl_state, jl_faults, jl_block_reason;
-extern volatile float    jl_i_w1, jl_i_w2, jl_vbus_v, jl_cpu_load_pct;
-extern volatile uint32_t jl_period_count, jl_fast_busy_cycles, jl_slow_busy_cycles, jl_fast_cycles_max, jl_slow_cycles_max, jl_overruns;
+extern volatile float    jl_i_w1, jl_i_w2, jl_vbus_v, jl_loop_khz;
+extern volatile uint32_t jl_period_count, jl_overruns;
 
 extern drive_cmd_t        g_drive_cmd;
 extern drive_params_t     g_drive_params;

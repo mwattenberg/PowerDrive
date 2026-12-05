@@ -45,6 +45,9 @@ bool pwm_outputs_connected(void);
  * (valley or peak) by the buffered compare. */
 void pwm_set_duty(const float duty[DRIVE_NUM_LEGS]);
 
+/* The high-side duty a leg currently has (read back from its compare register). */
+float pwm_get_duty(unsigned leg);
+
 /* The same for the two legs of one winding (0 = A, B; 1 = C, D). This is what the fast current interrupts call. */
 void pwm_set_winding_duty(unsigned winding, float duty_hs_x, float duty_hs_y);
 

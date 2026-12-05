@@ -73,9 +73,9 @@ void board_drive_summary(char *buf, size_t cap)
     const uint32_t st = g_drive.state;
     snprintf(buf, cap,
              "Drive %s, faults 0x%lX, Vbus %.1f V, winding currents %.3f/%.3f A (common mode %.3f/%.3f), "
-             "id %.3f iq %.3f A, loop %lu cycles (max %lu), overruns %lu",
-             st < 4u ? states[st] : "?", (unsigned long)g_drive.faults, (double)g_drive.vbus_v,
-             (double)g_drive.i_w1, (double)g_drive.i_w2, (double)g_drive.i_cm1, (double)g_drive.i_cm2,
-             (double)g_drive.id, (double)g_drive.iq, (unsigned long)g_drive.isr_cycles,
-             (unsigned long)g_drive.isr_cycles_max, (unsigned long)g_drive.isr_overruns);
+             "id %.3f iq %.3f A, main loop %.1f kHz, overruns %lu",
+             st < 4u ? states[st] : "?", (unsigned long)g_drive.faults, (double)drive_vbus(),
+             (double)drive_winding_current(0u), (double)drive_winding_current(1u),
+             (double)drive_common_mode_current(0u), (double)drive_common_mode_current(1u),
+             (double)g_drive.id, (double)g_drive.iq, (double)drive_loop_khz(), (unsigned long)g_drive.isr_overruns);
 }

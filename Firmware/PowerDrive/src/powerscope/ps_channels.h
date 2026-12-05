@@ -12,9 +12,9 @@
  *    4  d-axis current reference     1000 per A
  *    5  q-axis current reference     1000 per A
  *    6  bus voltage                  100 per V
- *    7  winding 1 voltage command    100 per V
- *    8  winding 2 voltage command    100 per V
- *    9  control interrupt CPU load   100 per % (DWT cycle counter, 1 ms window)
+ *    7  winding 1 modulation         10000 per 1.0 (duty A - duty B: the winding voltage as a fraction of Vbus)
+ *    8  winding 2 modulation         10000 per 1.0
+ *    9  main loop rate               100 per kHz (passes per ms; falls as the control interrupts load the CPU)
  *   10  drive state                  1 per state (0 off, 1 precharge, 2 run, 3 fault)
  *   11  heartbeat counter            1 per frame (wraps): proves the stream is alive
  */

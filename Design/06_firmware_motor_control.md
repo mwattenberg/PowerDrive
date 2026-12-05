@@ -42,9 +42,25 @@ Windings (a 2-phase bipolar stepper): **winding 1 = legs A (+) / B (−)**, **wi
   common-mode / tracking protection, Park of the measured winding currents, slewed references, `cc_step` (feed-forward, optional
   dq integral trim), hand-over to the fast loops. Known limitation: the two winding currents it uses were sampled up to ~T/4 apart,
   an angle error of omega_e * dt that is negligible at stepper speeds.
-- Telemetry: `isr_cycles(_max)` per fast interrupt (budget 360 cycles = T/5, the closest two triggers are 0.2 T apart),
-  `slow_cycles(_max)`, `cpu_load_pct` (all control interrupts, DWT cycle counter). Measured with the drive OFF on the bare kit: fast
-  185 cycles (max 220), slow 73 (max 179), load 55 %. The RUN-state cost has not been measured yet (no bus voltage on the kit).
+- **Telemetry stays out of the control interrupts.** The fast interrupts publish only what the slow loop needs (winding and
+  common-mode current); the slow loop publishes only its control state (`id`, `iq`, the slewed references). Everything shown is
+  derived on demand from the ADC result and PWM compare registers by accessors in `drive.h` (`drive_winding_current()`,
+  `drive_vbus()`, `drive_winding_modulation()`, ...). PowerScope calls them from its stream interrupt at the lowest priority
+  (`ps_channels.c`), the PowerBench `jl_*` mirrors from the main loop. PowerScope falling behind its rate is the sign that the
+  CPU is overloaded. `drive_loop_khz()` (main-loop passes per ms) is a coarse load indicator: it falls as the interrupts take more.
+- **Sensor offsets** are estimated in the main loop from the ADC results while the gates are off (time constant follows the
+  main-loop rate, about 10..30 ms).
+- **CPU load, measured** (Release build, bare kit, main-loop iteration rate with and without the control interrupts running):
+  OFF 26.5 %, open loop 36.8 %. Earlier versions measured 55 % and 51 % before the offset estimate and per-leg conversions were
+  moved out of the interrupts. Lessons from profiling: a cycle counter inside the interrupts understated the load (entry and exit
+  cost 39 cycles with an empty handler and 84 when it uses the FPU while the main loop has an FPU context, against the 30 we
+  assumed), and moving work from the fast interrupts into the slow loop only moves it. Work with no timing requirement belongs in
+  the main loop. A fixed-point fast loop saved about 30 % of the fast interrupt but was not kept (`integer-fast-loop.patch`).
+- **Open-loop mode** (`DRIVE_MODE_OPEN_LOOP`, `jl_mode = 3`): `ol_mod`, `ol_freq_hz`, `ol_offset_turns` go straight to the duties once
+  per period from the slow loop; only the group 0 interrupt runs, the other three are disabled. All trips except the emergency
+  stop are ignored and enabling skips the offset, parameter and Vbus checks: the operator is responsible. The `jl_*` scalar
+  variables (command and status mirrors, copied by `drive_poll()`) exist because PowerBench can only access scalar globals.
+  A known open item: switching to a current mode while running trips `ISR_OVERRUN` (the slow loop occasionally runs longer than a period).
 
 ### Modulation of a winding
 
@@ -144,7 +160,7 @@ All checked every control period while the gates are driven; any trip turns the 
 | `COMMON_MODE` | `|(iX+iY)/2|` above `i_cm_trip_a` (default 0.3 A) for 100 µs |
 | `VBUS_LOW` / `VBUS_HIGH` | bus outside `vbus_min_v`..`vbus_max_v` (default 8..30 V; **hard cap 36 V**, the FETs are 40 V parts) for 200 µs |
 | `TRACKING` | current error above half the limit for 3 ms (wrong polarity, open winding); in voltage mode, current opposing the applied voltage for 5 ms |
-| `ISR_OVERRUN` | a fast interrupt above 80 % of its T/5 budget or a slow run longer than a period, three times in a row |
+| `ISR_OVERRUN` | the slow loop still running when the next period's request arrives, three times in a row |
 | `OFFSET` / `PARAMS` | reported when an enable is refused (`block_reason`) |
 
 Enable is honoured only on a **rising edge** of `g_drive_cmd.enable`, and only if there is no fault, offsets are valid, parameters are
@@ -161,7 +177,7 @@ Use PowerScope or the debugger on `g_drive`, `g_drive_cmd`, `g_drive_params`. Bu
    otherwise). Repeat for winding 2 with `v_beta_ref`.
 3. **Calibrate the current scale** against a known `R` or an external meter, then set `i_amps_per_count[]`.
 4. Set the motor `R`, `L`, `psi`; then `mode = HOLD`, `id_ref = 0.3`: the rotor aligns; `id` follows `id_ref`, `iq` stays near 0.
-5. Raise the bandwidth stepwise while watching `isr_cycles_max` and the current noise; try `mode = RAMP` at low `freq_e_hz`.
+5. Raise the bandwidth stepwise while watching `jl_overruns`, `jl_loop_khz` and the current noise; try `mode = RAMP` at low `freq_e_hz`.
 
 ## 9. Not yet done
 

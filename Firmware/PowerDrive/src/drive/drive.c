@@ -33,8 +33,8 @@
 /* current sensor offset: zero field gives mid-supply, so the raw offset must be close to half scale */
 #define OFFSET_MID_COUNTS       2048.0f
 #define OFFSET_TOLERANCE_COUNTS 400.0f
-#define OFFSET_EMA_FACTOR       (1.0f / 1024.0f)    /* 10 ms time constant at 100 kHz */
-#define OFFSET_VALID_SAMPLES    2048u           /* 20 ms at 100 kHz */
+#define OFFSET_EMA_FACTOR       (1.0f / 1024.0f)    /* per main-loop pass */
+#define OFFSET_VALID_SAMPLES    2048u           /* main-loop passes */
 
 /* protection debounce, in control periods */
 #define DEBOUNCE_VBUS           20u
@@ -43,8 +43,6 @@
 #define DEBOUNCE_POLARITY       500u            /* 5 ms */
 
 #define SLOW_OVERRUN_LIMIT      3u              /* slow loop still running when the next period's request arrives */
-#define ISR_ENTRY_EXIT_CYCLES   30u             /* exception stacking and return, not seen by the DWT window in the ISR */
-#define LOAD_WINDOW_CYCLES      180000u         /* CPU load is updated every 1 ms (at 180 MHz) */
 
 #define TWO_PI_F                6.28318530717958647692f
 
@@ -53,13 +51,11 @@ drive_params_t    g_drive_params;
 drive_telemetry_t g_drive;
 
 static current_ctrl_t s_cc;
-static float          s_offset[DRIVE_NUM_LEGS];     /* counts; estimated by the slow loop, used by the fast loops */
+static float          s_offset[DRIVE_NUM_LEGS];     /* counts; estimated by the main loop, used by the fast loops */
 static uint32_t       s_offset_samples;
 
-/* the fast loops leave only this behind (the slow loop derives all telemetry from it) */
-static volatile uint16_t s_raw[DRIVE_NUM_LEGS];
-static volatile uint16_t s_raw_vbus;
-static volatile float    s_v[2];                    /* last voltage command per winding, V */
+/* what the fast loops hand to the slow loop (telemetry is not stored: PowerScope reads the ADC and compare registers itself) */
+static volatile float    s_iw[2], s_icm[2];         /* winding and common-mode current, A */
 
 /* What the slow loop hands to the fast per-winding loops */
 typedef struct
@@ -88,6 +84,7 @@ static uint32_t s_vbus_cnt, s_cm_cnt, s_track_cnt, s_polarity_cnt, s_slow_overru
 static bool     s_open_loop_irqs;           /* the group 3, 4, 5 interrupts are disabled (open-loop mode) */
 static const IRQn_Type k_extra_irq[3] = { ADC_IRQ_W1_PEAK, ADC_IRQ_W2_VALLEY, ADC_IRQ_W2_PEAK };
 static const uint32_t  k_extra_mask[3] = { CY_HPPASS_INTR_SAR_RESULT_GROUP_3, CY_HPPASS_INTR_SAR_RESULT_GROUP_4, CY_HPPASS_INTR_SAR_RESULT_GROUP_5 };
+static float    s_loop_khz;
 static bool     s_neutral_done;             /* compares were set to 50 % since the drive left RUN */
 
 /* main-loop state */
@@ -149,24 +146,17 @@ static bool params_valid(const drive_params_t *p)
  *     v = v_ff + Kp * (i_ref - i)       duty_X = 0.5 + v / (2 Vbus)       duty_Y = 1 - duty_X
  * to the two legs. The reference, the feed-forward and 1/(2 Vbus) come from the slow loop. */
 
-static inline void fast_winding(unsigned w, bool sample_vbus)
+static inline void fast_winding(unsigned w)
 {
-    const uint32_t cyc_start = DWT->CYCCNT;
     const drive_params_t *p = &g_drive_params;
     const unsigned lx = 2u * w;
     const unsigned ly = lx + 1u;
 
-    const uint16_t raw_x = adc_read(k_adc_chan[lx]);
-    const uint16_t raw_y = adc_read(k_adc_chan[ly]);
-    s_raw[lx] = raw_x;
-    s_raw[ly] = raw_y;
-    if (sample_vbus)
-    {
-        s_raw_vbus = adc_read(ADC_SAMP_VBUS_CHAN_IDX);
-    }
-
-    const float ix = p->i_sign[lx] * ((float)raw_x - s_offset[lx]) * p->i_amps_per_count[lx];
-    const float iy = p->i_sign[ly] * ((float)raw_y - s_offset[ly]) * p->i_amps_per_count[ly];
+    const float ix = p->i_sign[lx] * ((float)adc_read(k_adc_chan[lx]) - s_offset[lx]) * p->i_amps_per_count[lx];
+    const float iy = p->i_sign[ly] * ((float)adc_read(k_adc_chan[ly]) - s_offset[ly]) * p->i_amps_per_count[ly];
+    const float i_w = 0.5f * (ix - iy);
+    s_iw[w] = i_w;
+    s_icm[w] = 0.5f * (ix + iy);
 
     const uint32_t state = g_drive.state;
     if (state == DRIVE_PRECHARGE || state == DRIVE_RUN)
@@ -180,43 +170,36 @@ static inline void fast_winding(unsigned w, bool sample_vbus)
     if (s_fast.run)
     {
         bool sat = false;
-        const float v = wc_step(s_fast.kp, s_fast.i_ref[w], 0.5f * (ix - iy), s_fast.v_ff[w], s_fast.v_limit, &sat);
+        const float v = wc_step(s_fast.kp, s_fast.i_ref[w], i_w, s_fast.v_ff[w], s_fast.v_limit, &sat);
         const float dx = 0.5f + v * s_fast.inv2vbus;
         pwm_set_winding_duty(w, dx, 1.0f - dx);
-        s_v[w] = v;
         if (sat) { s_fast.sat = true; }
     }
-
-    /* execution time: the running sum gives the CPU load, the maximum shows the worst case. A fast loop that is too slow
-     * shows up as the slow loop's overrun (it is starved) and, in the end, as a drive that cannot be controlled. */
-    const uint32_t cycles = DWT->CYCCNT - cyc_start;
-    g_drive.isr_busy_cycles += cycles + ISR_ENTRY_EXIT_CYCLES;
-    if (cycles > g_drive.isr_cycles_max) { g_drive.isr_cycles_max = cycles; }
 }
 
 static void isr_w1_valley(void)
 {
     Cy_HPPASS_SAR_Result_ClearInterrupt(CY_HPPASS_INTR_SAR_RESULT_GROUP_0);
-    fast_winding(0u, true);
+    fast_winding(0u);
     NVIC_SetPendingIRQ(SLOW_IRQ);           /* once per period */
 }
 
 static void isr_w1_peak(void)
 {
     Cy_HPPASS_SAR_Result_ClearInterrupt(CY_HPPASS_INTR_SAR_RESULT_GROUP_3);
-    fast_winding(0u, false);
+    fast_winding(0u);
 }
 
 static void isr_w2_valley(void)
 {
     Cy_HPPASS_SAR_Result_ClearInterrupt(CY_HPPASS_INTR_SAR_RESULT_GROUP_4);
-    fast_winding(1u, false);
+    fast_winding(1u);
 }
 
 static void isr_w2_peak(void)
 {
     Cy_HPPASS_SAR_Result_ClearInterrupt(CY_HPPASS_INTR_SAR_RESULT_GROUP_5);
-    fast_winding(1u, false);
+    fast_winding(1u);
 }
 
 /* ------------------------------------------------------------------------------------------------ */
@@ -225,9 +208,6 @@ static void isr_w2_peak(void)
 
 static void slow_isr(void)
 {
-    const uint32_t cyc_start = DWT->CYCCNT;
-    const uint32_t fast_start = g_drive.isr_busy_cycles;
-
     drive_telemetry_t *t = &g_drive;
     const drive_params_t *p = &g_drive_params;
     const drive_cmd_t *cmd = &g_drive_cmd;
@@ -253,37 +233,9 @@ static void slow_isr(void)
             }
         }
     }
-    /* measurements: the fast loops leave the raw ADC counts; in open loop the winding 2 groups have no interrupt, so read
-     * their (still converted) results here */
-    if (open_loop)
-    {
-        s_raw[2] = adc_read(k_adc_chan[2]);
-        s_raw[3] = adc_read(k_adc_chan[3]);
-    }
-    if (state == DRIVE_OFF || state == DRIVE_FAULT)         /* sensor offsets: tracked while the gates are off */
-    {
-        for (unsigned l = 0; l < DRIVE_NUM_LEGS; ++l)
-        {
-            s_offset[l] = (s_offset_samples == 0u) ? (float)s_raw[l] : s_offset[l] + ((float)s_raw[l] - s_offset[l]) * OFFSET_EMA_FACTOR;
-        }
-        if (s_offset_samples < OFFSET_VALID_SAMPLES) { ++s_offset_samples; }
-        t->offsets_valid = (s_offset_samples >= OFFSET_VALID_SAMPLES);
-    }
-    for (unsigned l = 0; l < DRIVE_NUM_LEGS; ++l)
-    {
-        t->raw_leg[l] = s_raw[l];
-        t->offset_counts[l] = s_offset[l];
-        t->i_leg[l] = p->i_sign[l] * ((float)s_raw[l] - s_offset[l]) * p->i_amps_per_count[l];
-    }
-    t->i_w1 = 0.5f * (t->i_leg[0] - t->i_leg[1]);
-    t->i_w2 = 0.5f * (t->i_leg[2] - t->i_leg[3]);
-    t->i_cm1 = 0.5f * (t->i_leg[0] + t->i_leg[1]);
-    t->i_cm2 = 0.5f * (t->i_leg[2] + t->i_leg[3]);
-    t->raw_vbus = s_raw_vbus;
-    t->vbus_v = (float)s_raw_vbus * VBUS_V_PER_COUNT;
-    const float i_w1 = t->i_w1;
-    const float i_w2 = t->i_w2;
-    const float vbus = t->vbus_v;
+    const float i_w1 = s_iw[0];
+    const float i_w2 = s_iw[1];             /* open loop: not updated (no winding 2 interrupt), and not used there */
+    const float vbus = drive_vbus();
 
     /* ---- protection (only while the gates are driven; per-leg overcurrent is in the fast loop) ---- */
     const bool driven = (state == DRIVE_PRECHARGE || state == DRIVE_RUN) && cmd->mode != DRIVE_MODE_OPEN_LOOP;
@@ -302,7 +254,7 @@ static void slow_isr(void)
         }
         if (state == DRIVE_RUN)
         {
-            if (fabsf(t->i_cm1) > p->i_cm_trip_a || fabsf(t->i_cm2) > p->i_cm_trip_a)
+            if (fabsf(s_icm[0]) > p->i_cm_trip_a || fabsf(s_icm[1]) > p->i_cm_trip_a)
             {
                 if (++s_cm_cnt >= DEBOUNCE_COMMON_MODE) { trip(DRIVE_FAULT_COMMON_MODE); }
             }
@@ -318,8 +270,6 @@ static void slow_isr(void)
     float v_beta = 0.0f;
     float id = 0.0f;
     float iq = 0.0f;
-    float vd = 0.0f;
-    float vq = 0.0f;
     bool sat = false;
 
     if (t->state == DRIVE_RUN)
@@ -343,8 +293,6 @@ static void slow_isr(void)
             v_beta = m * cs;
             v_ff[0] = v_alpha;
             v_ff[1] = v_beta;
-            id = i_w1;
-            iq = i_w2;
             cc_reset(&s_cc);
         }
         else if (mode == DRIVE_MODE_VOLTAGE)
@@ -423,15 +371,6 @@ static void slow_isr(void)
             v_ff[0] = out.v_ff[0];
             v_ff[1] = out.v_ff[1];
 
-            /* what the fast loops last commanded */
-            v_alpha = s_v[0];
-            v_beta = s_v[1];
-            t->duty[0] = 0.5f + v_alpha * 0.5f / vbus_div;
-            t->duty[1] = 1.0f - t->duty[0];
-            t->duty[2] = 0.5f + v_beta * 0.5f / vbus_div;
-            t->duty[3] = 1.0f - t->duty[2];
-            foc_park(v_alpha, v_beta, sn, cs, &vd, &vq);
-
             /* the current must follow the reference, else something is wrong (polarity, open winding) */
             const float ed = s_id_ref - id;
             const float eq = s_iq_ref - iq;
@@ -454,8 +393,6 @@ static void slow_isr(void)
             const float dx2 = 0.5f + 0.5f * v_beta;
             pwm_set_winding_duty(0u, dx1, 1.0f - dx1);
             pwm_set_winding_duty(1u, dx2, 1.0f - dx2);
-            t->duty[0] = dx1; t->duty[1] = 1.0f - dx1;
-            t->duty[2] = dx2; t->duty[3] = 1.0f - dx2;
             s_neutral_done = false;
         }
         else
@@ -482,32 +419,17 @@ static void slow_isr(void)
         {
             const float neutral[DRIVE_NUM_LEGS] = { 0.5f, 0.5f, 0.5f, 0.5f };
             pwm_set_duty(neutral);
-            for (unsigned k = 0; k < DRIVE_NUM_LEGS; ++k) { t->duty[k] = 0.5f; }
             s_neutral_done = true;
         }
     }
 
-    /* ---- telemetry ---- */
+    /* ---- the control state PowerScope shows (everything else it shows it derives itself) ---- */
     t->id = id;
     t->iq = iq;
     t->id_ref = s_id_ref;
     t->iq_ref = s_iq_ref;
-    t->vd = vd;
-    t->vq = vq;
-    t->v_alpha = v_alpha;
-    t->v_beta = v_beta;
-    t->saturated = sat;
-    t->freq_e_hz = s_freq_hz;
-    t->phase = s_phase;
-
-    /* ---- timing: wall time minus the fast interrupts that preempted this run ---- */
     ++t->isr_count;
-    uint32_t total = DWT->CYCCNT - cyc_start;
-    const uint32_t fast_during = t->isr_busy_cycles - fast_start;
-    total = (total > fast_during) ? (total - fast_during) : 0u;
-    t->slow_cycles = total;
-    t->slow_busy_cycles += total + ISR_ENTRY_EXIT_CYCLES;
-    if (total > t->slow_cycles_max) { t->slow_cycles_max = total; }
+
     /* a new period's request already pending means this run took longer than a period */
     if (NVIC_GetPendingIRQ(SLOW_IRQ) != 0u)
     {
@@ -575,11 +497,6 @@ static void apply_params_if_changed(void)
 
 void drive_init(void)
 {
-    /* cycle counter for execution time measurement */
-    CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
-    DWT->CYCCNT = 0u;
-    DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
-
     foc_init();
     memset(&g_drive_cmd, 0, sizeof g_drive_cmd);
     g_drive_cmd.mode = DRIVE_MODE_CURRENT_HOLD;
@@ -619,30 +536,77 @@ void drive_init(void)
     NVIC_EnableIRQ(SLOW_IRQ);
 }
 
-/* CPU load of the control interrupts (fast plus slow): busy cycles / elapsed cycles over a 1 ms window, both from the
- * DWT cycle counter. */
-static void update_cpu_load(void)
-{
-    static uint32_t last_cyc;
-    static uint32_t last_busy;
-    const uint32_t now = DWT->CYCCNT;
-    const uint32_t dt = now - last_cyc;
-    if (dt >= LOAD_WINDOW_CYCLES)
-    {
-        const uint32_t busy = g_drive.isr_busy_cycles + g_drive.slow_busy_cycles;   /* 32 bit reads, wrap-safe */
-        g_drive.cpu_load_pct = 100.0f * (float)(busy - last_busy) / (float)dt;
-        last_cyc = now;
-        last_busy = busy;
-    }
-}
-
 volatile bool     jl_enable, jl_clear_fault;
 volatile uint32_t jl_mode = DRIVE_MODE_CURRENT_HOLD;
 volatile float    jl_ol_mod, jl_ol_freq_hz, jl_ol_offset_turns;
 volatile float    jl_id_ref, jl_iq_ref, jl_freq_e_hz, jl_theta_e_turns, jl_v_alpha_ref, jl_v_beta_ref;
 volatile uint32_t jl_state, jl_faults, jl_block_reason;
-volatile float    jl_i_w1, jl_i_w2, jl_vbus_v, jl_cpu_load_pct;
-volatile uint32_t jl_period_count, jl_fast_busy_cycles, jl_slow_busy_cycles, jl_fast_cycles_max, jl_slow_cycles_max, jl_overruns;
+volatile float    jl_i_w1, jl_i_w2, jl_vbus_v, jl_loop_khz;
+volatile uint32_t jl_period_count, jl_overruns;
+
+/* Live measurements for telemetry. They read the ADC result registers and the PWM compare registers directly, so the control
+ * interrupts store nothing for them; PowerScope (lowest priority) and the debug mirrors call these. */
+float drive_leg_current(unsigned leg)
+{
+    const drive_params_t *p = &g_drive_params;
+    return p->i_sign[leg] * ((float)adc_read(k_adc_chan[leg]) - s_offset[leg]) * p->i_amps_per_count[leg];
+}
+
+float drive_winding_current(unsigned w)
+{
+    return 0.5f * (drive_leg_current(2u * w) - drive_leg_current(2u * w + 1u));
+}
+
+float drive_common_mode_current(unsigned w)
+{
+    return 0.5f * (drive_leg_current(2u * w) + drive_leg_current(2u * w + 1u));
+}
+
+float drive_vbus(void)
+{
+    return (float)adc_read(ADC_SAMP_VBUS_CHAN_IDX) * VBUS_V_PER_COUNT;
+}
+
+float drive_winding_modulation(unsigned w)
+{
+    return pwm_get_duty(2u * w) - pwm_get_duty(2u * w + 1u);       /* dx - dy = 2 * (dx - 0.5) */
+}
+
+float drive_loop_khz(void)
+{
+    return s_loop_khz;
+}
+
+/* Sensor offsets: estimated while the gates are off, from the ADC results directly. Main loop: the filter runs once per
+ * pass (time constant follows the loop rate, roughly 10..30 ms), plenty for a value that only matters with the gates off. */
+static void track_offsets(void)
+{
+    const uint32_t state = g_drive.state;
+    if (state == DRIVE_OFF || state == DRIVE_FAULT)
+    {
+        for (unsigned l = 0; l < DRIVE_NUM_LEGS; ++l)
+        {
+            const float raw = (float)adc_read(k_adc_chan[l]);
+            s_offset[l] = (s_offset_samples == 0u) ? raw : s_offset[l] + (raw - s_offset[l]) * OFFSET_EMA_FACTOR;
+        }
+        if (s_offset_samples < OFFSET_VALID_SAMPLES) { ++s_offset_samples; }
+        g_drive.offsets_valid = (s_offset_samples >= OFFSET_VALID_SAMPLES);
+    }
+}
+
+/* main loop passes per millisecond, a coarse indication of how much time the control interrupts leave: it drops as they take more */
+static void update_loop_rate(void)
+{
+    static uint32_t passes, last_ms;
+    ++passes;
+    const uint32_t now = motion_clock_millis();
+    if (now - last_ms >= 10u)
+    {
+        s_loop_khz = (float)passes / (float)(now - last_ms);
+        passes = 0u;
+        last_ms = now;
+    }
+}
 
 static void jl_sync(void)
 {
@@ -663,23 +627,20 @@ static void jl_sync(void)
     jl_state = g_drive.state;
     jl_faults = g_drive.faults;
     jl_block_reason = g_drive.block_reason;
-    jl_i_w1 = g_drive.i_w1;
-    jl_i_w2 = g_drive.i_w2;
-    jl_vbus_v = g_drive.vbus_v;
-    jl_cpu_load_pct = g_drive.cpu_load_pct;
+    jl_i_w1 = drive_winding_current(0u);
+    jl_i_w2 = drive_winding_current(1u);
+    jl_vbus_v = drive_vbus();
+    jl_loop_khz = s_loop_khz;
     jl_period_count = g_drive.isr_count;
-    jl_fast_busy_cycles = g_drive.isr_busy_cycles;
-    jl_slow_busy_cycles = g_drive.slow_busy_cycles;
-    jl_fast_cycles_max = g_drive.isr_cycles_max;
-    jl_slow_cycles_max = g_drive.slow_cycles_max;
     jl_overruns = g_drive.isr_overruns;
 }
 
 void drive_poll(void)
 {
+    track_offsets();
+    update_loop_rate();
     jl_sync();
     apply_params_if_changed();
-    update_cpu_load();
 
     const drive_cmd_t *c = &g_drive_cmd;
     const bool enable_rising = c->enable && !s_prev_enable;
@@ -699,12 +660,12 @@ void drive_poll(void)
             bool offsets_ok = g_drive.offsets_valid;
             for (unsigned k = 0; k < DRIVE_NUM_LEGS; ++k)
             {
-                if (fabsf(g_drive.offset_counts[k] - OFFSET_MID_COUNTS) > OFFSET_TOLERANCE_COUNTS) { reason = DRIVE_FAULT_OFFSET; break; }
+                if (fabsf(s_offset[k] - OFFSET_MID_COUNTS) > OFFSET_TOLERANCE_COUNTS) { reason = DRIVE_FAULT_OFFSET; break; }
             }
             if (!offsets_ok && reason == 0u) { reason = DRIVE_FAULT_OFFSET; }
             if (reason == 0u && !params_valid(&g_drive_params)) { reason = DRIVE_FAULT_PARAMS; }
-            if (reason == 0u && g_drive.vbus_v < g_drive_params.vbus_min_v) { reason = DRIVE_FAULT_VBUS_LOW; }
-            if (reason == 0u && g_drive.vbus_v > g_drive_params.vbus_max_v) { reason = DRIVE_FAULT_VBUS_HIGH; }
+            if (reason == 0u && drive_vbus() < g_drive_params.vbus_min_v) { reason = DRIVE_FAULT_VBUS_LOW; }
+            if (reason == 0u && drive_vbus() > g_drive_params.vbus_max_v) { reason = DRIVE_FAULT_VBUS_HIGH; }
             if (open_loop) { reason = 0u; }
             g_drive.block_reason = reason;
             if (reason == 0u)

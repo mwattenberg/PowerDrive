@@ -170,6 +170,11 @@ static inline void set_leg(unsigned i, float d)
     Cy_TCPWM_TriggerCaptureOrSwap_Single(k_legs[i].hw, k_legs[i].num);
 }
 
+float pwm_get_duty(unsigned leg)
+{
+    return 1.0f - (float)Cy_TCPWM_PWM_GetCompare0Val(k_legs[leg].hw, k_legs[leg].num) / (float)s_period_reg[leg];
+}
+
 void pwm_set_duty(const float duty[DRIVE_NUM_LEGS])
 {
     for (unsigned i = 0; i < DRIVE_NUM_LEGS; ++i)

@@ -20,16 +20,19 @@ void ps_channels_read(channel_data_t *ch)
 {
     static uint16_t heartbeat;
 
-    ch[0]  = sat16(g_drive.i_w1 * 1000.0f);
-    ch[1]  = sat16(g_drive.i_w2 * 1000.0f);
+    /* all derived here, at the lowest interrupt priority, from the ADC and PWM registers */
+    const float i_w1 = drive_winding_current(0u);
+    const float i_w2 = drive_winding_current(1u);
+    ch[0]  = sat16(i_w1 * 1000.0f);
+    ch[1]  = sat16(i_w2 * 1000.0f);
     ch[2]  = sat16(g_drive.id * 1000.0f);
     ch[3]  = sat16(g_drive.iq * 1000.0f);
     ch[4]  = sat16(g_drive.id_ref * 1000.0f);
     ch[5]  = sat16(g_drive.iq_ref * 1000.0f);
-    ch[6]  = sat16(g_drive.vbus_v * 100.0f);
-    ch[7]  = sat16(g_drive.v_alpha * 100.0f);
-    ch[8]  = sat16(g_drive.v_beta * 100.0f);
-    ch[9]  = sat16(g_drive.cpu_load_pct * 100.0f);
+    ch[6]  = sat16(drive_vbus() * 100.0f);
+    ch[7]  = sat16(drive_winding_modulation(0u) * 10000.0f);
+    ch[8]  = sat16(drive_winding_modulation(1u) * 10000.0f);
+    ch[9]  = sat16(drive_loop_khz() * 100.0f);
     ch[10] = (channel_data_t)g_drive.state;
     ch[11] = (channel_data_t)heartbeat++;
 }
