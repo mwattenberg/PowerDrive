@@ -29,7 +29,7 @@ void ps_channels_read(channel_data_t *ch)
     ch[6]  = sat16(g_drive.vbus_v * 100.0f);
     ch[7]  = sat16(g_drive.v_alpha * 100.0f);
     ch[8]  = sat16(g_drive.v_beta * 100.0f);
-    ch[9]  = sat16(g_drive.duty[0] * 1000.0f);
+    ch[9]  = sat16(g_drive.cpu_load_pct * 100.0f);
     ch[10] = (channel_data_t)g_drive.state;
     ch[11] = (channel_data_t)heartbeat++;
 }

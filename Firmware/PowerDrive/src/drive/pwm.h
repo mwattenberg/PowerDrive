@@ -1,8 +1,8 @@
 /*
  * pwm.h - the four half-bridge legs (TCPWM group 0, counters 0..3), centre aligned 100 kHz with HRPWM.
  *
- * Design: the PWM counters run permanently at 50 % duty from pwm_init(), so the ADC trigger counter stays
- * phase-locked to them and the loop timing never changes. What the gate drivers see is decided by the pin
+ * Design: the PWM counters run permanently at 50 % duty from pwm_init(), so the ADC triggers (CC1 matches of the
+ * legs themselves) stay phase-locked to them and the loop timing never changes. What the gate drivers see is decided by the pin
  * multiplexer:
  *   - disconnected: pins are GPIO outputs held low -> both gates of every leg off. This is the safe state
  *     (the same "enter high-Z" technique Infineon's motor control library uses). Entering it is a handful of
@@ -22,7 +22,7 @@
 /* Put every gate input low immediately. Call first thing after reset. Safe from any context. */
 void pwm_outputs_disconnect(void);
 
-/* Start the counters (50 % duty) and the ADC trigger counter. Outputs stay disconnected. */
+/* Start the counters (50 % duty). Outputs stay disconnected. */
 void pwm_init(void);
 
 /* Bench only: like pwm_init() but each leg gets its own half-period in PWM clocks (the leg's frequency is then
@@ -38,14 +38,20 @@ void pwm_outputs_connect(void);
 
 bool pwm_outputs_connected(void);
 
-/* Winding 2 (legs C, D) is interleaved by half a PWM period against winding 1 (legs A, B), which halves the
- * DC-link ripple current. The duties below keep their meaning: they are always the high-side duty of the leg.
+/* Winding 2 (legs C, D) is interleaved by a quarter PWM period (90 degrees) against winding 1 (legs A, B), which spreads
+ * the DC-link current pulses evenly (see pwm.c). The duties below are always the high-side duty of the leg.
  *
- * High-side duty fraction for each leg (0..1), clamped to PWM_DUTY_MIN..MAX. Applied at the next period
- * boundary (buffered compare). */
+ * High-side duty fraction for each leg (0..1), clamped to PWM_DUTY_MIN..MAX. Applied at the next carrier extreme
+ * (valley or peak) by the buffered compare. */
 void pwm_set_duty(const float duty[DRIVE_NUM_LEGS]);
 
-/* Move the ADC sampling instant, in PWM clocks after the counter's period start (default 10). */
-void pwm_set_adc_trigger_offset(uint32_t clocks);
+/* The same for the two legs of one winding (0 = A, B; 1 = C, D). This is what the fast current interrupts call. */
+void pwm_set_winding_duty(unsigned winding, float duty_hs_x, float duty_hs_y);
+
+/* ADC sampling instants of a winding. Each of the four legs raises one ADC trigger per period from its CC1 match:
+ * leg X (A or C) on the down slope, a little before its valley, leg Y (B or D) on the up slope, a little before its
+ * peak. The lead is in PWM clocks (180 MHz) before that extreme. Defaults are set in design.modus (180 = 1 us valley,
+ * 180 peak). Takes effect immediately; meant for start-up. */
+void pwm_set_adc_lead(unsigned winding, uint32_t valley_lead_clocks, uint32_t peak_lead_clocks);
 
 #endif /* PWM_H */

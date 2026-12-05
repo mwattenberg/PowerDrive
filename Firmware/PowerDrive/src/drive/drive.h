@@ -93,9 +93,14 @@ typedef struct
     volatile uint32_t faults;
     volatile uint32_t block_reason;     /* why enable was ignored: a DRIVE_FAULT_* flag or 0 */
     volatile uint32_t isr_count;
-    volatile uint32_t isr_cycles;       /* CPU cycles used by the last interrupt */
+    volatile uint32_t isr_cycles;       /* CPU cycles used by the last fast (per-winding) interrupt */
     volatile uint32_t isr_cycles_max;
     volatile uint32_t isr_overruns;
+    volatile uint32_t isr_busy_cycles;  /* running sum of the CPU cycles spent in the fast interrupts (wraps) */
+    volatile uint32_t slow_cycles;      /* CPU cycles of the last slow (field-oriented) loop run, without the fast interrupts that preempted it */
+    volatile uint32_t slow_cycles_max;
+    volatile uint32_t slow_busy_cycles; /* running sum for the slow loop (wraps) */
+    volatile float    cpu_load_pct;     /* control interrupts' share of the CPU, % (1 ms window, see drive_poll) */
     volatile bool     offsets_valid;
     volatile uint16_t raw_leg[DRIVE_NUM_LEGS];
     volatile uint16_t raw_vbus;

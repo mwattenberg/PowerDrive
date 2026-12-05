@@ -112,6 +112,8 @@ DEFINES=USBD_DISABLE_STANDARD_OUTPUT=1 USBD_NORTOS_TICKCNT_ENABLE=0
 # Bench builds (src/bench): fixed open-loop PWM with no protections.
 #   BENCH=1  every leg at its own frequency (identify pins);  BENCH=2  synchronised legs, mirrored duty per winding;
 #   BENCH=3  synchronised legs, a unique duty on each of the 8 pins.
+#   BENCH=4  open-loop sinusoidal modulation, winding 2 90 degrees behind winding 1 (a rotating vector);
+#            optional: BENCH_SINE_HZ=50 BENCH_SINE_AMPL=0.5 (amplitude as a fraction of Vbus, 0..0.9).
 ifeq ($(BENCH),1)
 DEFINES+=BENCH_PWM_PATTERN=1
 endif
@@ -120,6 +122,15 @@ DEFINES+=BENCH_PWM_PATTERN=2
 endif
 ifeq ($(BENCH),3)
 DEFINES+=BENCH_PWM_PATTERN=3
+endif
+ifeq ($(BENCH),4)
+DEFINES+=BENCH_PWM_PATTERN=4
+ifneq ($(BENCH_SINE_HZ),)
+DEFINES+=BENCH_SINE_HZ=$(BENCH_SINE_HZ).0f
+endif
+ifneq ($(BENCH_SINE_AMPL),)
+DEFINES+=BENCH_SINE_AMPL=$(BENCH_SINE_AMPL)f
+endif
 endif
 
 # Select softfloat or hardfp floating point. Default is softfloat.

@@ -30,28 +30,11 @@ void cc_step(current_ctrl_t *cc, const cc_input_t *in, cc_output_t *out)
     const float err_d = in->id_ref - in->id;
     const float err_q = in->iq_ref - in->iq;
     const float we = in->omega_e;
+    const float s = in->sin_e;
+    const float c = in->cos_e;
 
-    /* model feed-forward: resistive drop, cross coupling and back-EMF */
-    const float ff_d = cc->r * in->id_ref - we * cc->l * in->iq_ref;
-    const float ff_q = cc->r * in->iq_ref + we * cc->l * in->id_ref + we * cc->psi;
-
-    float vd = ff_d + cc->kp * err_d + cc->integral_d;
-    float vq = ff_q + cc->kp * err_q + cc->integral_q;
-
-    /* limit the voltage vector to what the bus can deliver */
-    bool sat = false;
-    const float mag2 = vd * vd + vq * vq;
-    const float lim2 = in->v_limit * in->v_limit;
-    if (mag2 > lim2 && mag2 > 0.0f)
-    {
-        const float scale = in->v_limit / sqrtf(mag2);
-        vd *= scale;
-        vq *= scale;
-        sat = true;
-    }
-
-    /* optional integrator: clamp it, and don't integrate further while the output is saturated */
-    if (cc->ki > 0.0f && !sat)
+    /* optional integrator in the field frame: clamp it, and don't integrate while a winding is saturated */
+    if (cc->ki > 0.0f && !cc->saturated)
     {
         const float clamp = 0.25f * in->v_limit;
         float id_i = cc->integral_d + cc->ki * err_d * cc->ts;
@@ -62,8 +45,14 @@ void cc_step(current_ctrl_t *cc, const cc_input_t *in, cc_output_t *out)
         cc->integral_q = iq_i;
     }
 
-    cc->saturated = sat;
-    out->vd = vd;
-    out->vq = vq;
-    out->saturated = sat;
+    /* references per winding (inverse Park of the field-frame references) */
+    const float ia = in->id_ref * c - in->iq_ref * s;
+    const float ib = in->id_ref * s + in->iq_ref * c;
+    out->i_ref[0] = ia;
+    out->i_ref[1] = ib;
+
+    /* model feed-forward: resistive drop, cross coupling (L di/dt of the rotating reference) and back-EMF,
+     * plus the integral trim rotated to the windings */
+    out->v_ff[0] = cc->r * ia - we * cc->l * ib - we * cc->psi * s + (cc->integral_d * c - cc->integral_q * s);
+    out->v_ff[1] = cc->r * ib + we * cc->l * ia + we * cc->psi * c + (cc->integral_d * s + cc->integral_q * c);
 }

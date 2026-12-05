@@ -9,7 +9,7 @@ the baseline: PWM, current sensing, protection and the dq current controller.
 | File | Role |
 |---|---|
 | `pwm.[ch]` | four HRPWM legs, safe/precharge/connected pin states |
-| `drive.[ch]` | 100 kHz control interrupt, protection, enable/fault state machine, parameters, telemetry |
+| `drive.[ch]` | four fast per-winding interrupts + slow loop, protection, enable/fault state machine, parameters, telemetry |
 | `current_ctrl.[ch]` | model-based dq current controller (hardware independent) |
 | `foc_math.[ch]` | sine table, Park / inverse Park, 32 bit phase arithmetic |
 | `drive_config.h` | fixed hardware constants (PWM, ADC scaling, leg mapping) |
@@ -27,22 +27,44 @@ Windings (a 2-phase bipolar stepper): **winding 1 = legs A (+) / B (−)**, **wi
   true): with only the up match the pulse is trailing-edge aligned and the duty no longer follows the compare value (found on the bench).
 - Compare values are buffered and take effect at the next period boundary, so a duty written in the interrupt is applied one
   period later: the loop has one sample of computation delay.
-- The ADC trigger comes from a counter that leg A reloads every period (`ADC_TRIGGER`, TCPWM group 1 counter 4), so sampling
-  stays locked to the PWM; its compare (default 10 clocks after the period start, i.e. the middle of the low-side on-time) can be
-  moved with `pwm_set_adc_trigger_offset()`.
-- The SAR converts VBUS and the four leg currents (group 0) and raises the "group 0 done" interrupt, which runs the control loop
-  (priority 1, above CAN). Measured execution time is in the telemetry (`isr_cycles`, budget 1800 cycles).
+- **Four ADC triggers per period, from the legs themselves.** Each leg's capture/compare 1 (CC1) raises a trigger a little before
+  one carrier extreme: legs A and C on the down slope (CC1 = lead, MatchDown only, just before the valley), legs B and D on the up
+  slope (CC1 = 900 - lead, MatchUp only, just before the peak). Default lead 180 clocks (1 us); `pwm_set_adc_lead()` changes it.
+  Leg A's trigger comes at t = 0, B's at T/2 - lead, C's at T/4, D's at 3T/4 - lead, so a trigger arrives every ~T/4 (400 kHz).
+  The compares are buffered with `SwapUnderflowOverflow`, so a new duty is taken over at both extremes.
+- Each trigger starts its own SAR group (design.modus): group 0 = winding 1 valley (VBUS, A, B), group 3 = winding 1 peak (A, B),
+  group 4 = winding 2 valley (C, D), group 5 = winding 2 peak (C, D). The sample-and-hold of a group's channels opens at the same
+  instant; the conversions follow one after the other.
+- **Fast interrupts** (one per group done, priority 1): read the winding's two leg currents, trip check, `v = v_ff + Kp*(i_ref - i)`,
+  `duty = 0.5 +- v/(2 Vbus)`, write both compares. Each winding is therefore updated twice per period at the carrier extremes, which
+  halves the control latency compared with one update per period (about 0.75 T instead of 1.5 T from sample to effect).
+- **Slow interrupt** (software-pended from the group 0 interrupt, priority 2 on the unused group 7 line): once per period. VBUS /
+  common-mode / tracking protection, Park of the measured winding currents, slewed references, `cc_step` (feed-forward, optional
+  dq integral trim), hand-over to the fast loops. Known limitation: the two winding currents it uses were sampled up to ~T/4 apart,
+  an angle error of omega_e * dt that is negligible at stepper speeds.
+- Telemetry: `isr_cycles(_max)` per fast interrupt (budget 360 cycles = T/5, the closest two triggers are 0.2 T apart),
+  `slow_cycles(_max)`, `cpu_load_pct` (all control interrupts, DWT cycle counter). Measured with the drive OFF on the bare kit: fast
+  185 cycles (max 220), slow 73 (max 179), load 55 %. The RUN-state cost has not been measured yet (no bus voltage on the kit).
 
 ### Modulation of a winding
 
 Each winding is driven by two legs with **mirrored duty about 50 %**, `dX = 0.5 + m/2` and `dY = 0.5 - m/2` (`m = v/Vbus`), on aligned carriers. The
 winding voltage is then a **3-level** waveform (+Vbus, 0, -Vbus) whose ripple has **twice the PWM frequency**, and the high-side pulses of
 the two legs nest symmetrically about the same centre. That is the low-ripple (unipolar) scheme; it depends on the carrier alignment above.
-The two windings are **interleaved by half a PWM period** (winding 2 = legs C, D), which cuts the DC-link ripple current. No extra counter is
-needed: a carrier shifted by T/2 equals swapping a leg's roles, so legs C and D drive their high-side pin from the counter's
-*complementary* output (pin routing in `design.modus`) and use the mirrored compare (`1 - d`, see `pwm.c`). `pwm_set_duty()` keeps its meaning:
-the value is always the leg's high-side duty. Both windings stay locked by the master sync counter.
-Measured on a scope: duties match within 0.02 %, the pulse centres of winding 1 and 2 are 5000 ns apart (exactly T/2 at 100 kHz), spread 1 ns.
+The two windings are **interleaved by a quarter of a PWM period** (90 degrees of the carrier; winding 2 = legs C, D, behind winding 1).
+Reason: with mirrored duty on a shared carrier, the DC-link current of one bridge flows in two pulses per period, centred a quarter
+period either side of the carrier peak whatever the modulation depth. A half-period shift would put the second bridge's pulses exactly
+on top of the first one's (no gain over aligned carriers); a quarter-period shift spreads the four pulses evenly, so the DC-link ripple
+is at 4x the PWM frequency. The shift comes from the master sync counter: its period event reloads legs A, B and its compare-0 match
+(450 clocks later) reloads legs C, D (`design.modus`), so there is no drift between the windings. `pwm_set_duty()` keeps its meaning:
+the value is always the leg's high-side duty.
+The ADC sample instant (leg A's valley) stays correct for both windings: the instants where a winding's ripple current equals its
+average (pulse centres and gap centres of its 3-level voltage) lie every quarter period, and a quarter-period shift maps that set onto itself.
+**Caveat, switching noise at the sample instant:** winding 1's switching edges cluster around T/4 and 3T/4 (at +-m1*T/4), winding 2's
+around 0 and T/2 (at +-m2*T/4). The sample at leg A's valley is therefore m2*T/4 away from the nearest winding-2 edge: no margin when
+winding 2 is near zero modulation (C and D then switch together there, which the differential (iC-iD) mostly rejects). A clean window
+exists only while m1+m2 < 1. The trigger offset (`pwm_set_adc_trigger_offset`) is the lever; to be tuned on the real power stage.
+Measured on a scope: winding 2 pulse centres 2500 ns behind winding 1 (exactly T/4 at 100 kHz), spread 3 ns, duties within 0.5 %.
 
 ## 3. Safe state
 
@@ -61,7 +83,7 @@ gate drivers see is chosen with the pin multiplexer (the technique used by Infin
 ## 4. Current sensing
 
 Each leg has a TLI5572-AE24E1 TMR sensor on `+3.3VA`, ADC reference = VDDA (ratiometric). The winding current is the **average of its
-two leg sensors**, `i_w = (iX − iY)/2`; the **common-mode** current `(iX + iY)/2` must be zero and trips as a ground-fault check.
+two leg sensors**, `i_w = (iX − iY)/2`; all channels are captured at the **same instant** (the PSC3 sample-and-hold of every channel opens on the one trigger, only the conversions run in sequence), so the four currents have no relative skew; the **common-mode** current `(iX + iY)/2` must be zero and trips as a ground-fault check.
 Sensor offsets are tracked whenever the gates are off (EMA, 10 ms time constant, valid after 20 ms) and frozen while driving; an
 offset more than 400 counts from mid-scale blocks enabling (missing or failed sensor).
 
@@ -73,20 +95,30 @@ offset more than 400 counts from mid-scale blocks enabling (missing or failed se
 ## 5. Controller
 
 The winding is the integrator. With a model of the winding (`R`, `L`, rotor flux `psi`) the controller commands the voltage the
-winding needs, and the inductance integrates the small remaining error:
+winding needs, and the inductance integrates the small remaining error. The work is a **cascade** so that the part that must run fast
+is tiny (`current_ctrl.h`):
 
 ```
-vd = R*id_ref - we*L*iq_ref                 + Kp*(id_ref - id) + integral_d
-vq = R*iq_ref + we*L*id_ref + we*psi        + Kp*(iq_ref - iq) + integral_q
-Kp = L * 2*pi * bandwidth
+outer loop (field oriented, slow):  Park of the measured currents, slewed dq references, optional dq integral trim,
+                                    inverse Park, and the model feed-forward per winding
+    i_alpha_ref = id_ref*cos - iq_ref*sin           i_beta_ref = id_ref*sin + iq_ref*cos
+    v_ff_alpha = R*i_alpha_ref - we*L*i_beta_ref  - we*psi*sin(theta) + trim_alpha
+    v_ff_beta  = R*i_beta_ref  + we*L*i_alpha_ref + we*psi*cos(theta) + trim_beta
+
+inner loop (per winding, fast, no transforms):
+    v = v_ff + Kp*(i_ref - i)          limited to +-Vbus*(duty_max - duty_min)*0.98      Kp = L * 2*pi * bandwidth
 ```
+
+The outer loop runs in the slow interrupt and the inner loop in the four fast ones (section 2). The refactor is numerically identical to the former dq form
+(checked against it on random inputs, difference 3e-14 V); the one behaviour change is that saturation is now per winding, which is
+what the two independent H-bridges can deliver, instead of a limit on the voltage vector.
 
 - **One tuning constant:** the current-loop bandwidth (default 1 kHz). It is a PI controller whose zero cancels the winding pole,
   without an integrator state that can wind up.
 - Feed-forward uses the references (clean signals); only the P term sees measurement noise.
 - Optional integrator `ki` (default 0): clamped to a quarter of the voltage limit, frozen while saturated. It only removes the
   steady-state error from a wrong `R` (Design/04 section 12.5: R will be tracked online).
-- The voltage vector is limited to `Vbus * (duty_max − duty_min) * 0.98`; the winding sees `(dX − dY) * Vbus`, both legs moving
+- Each winding's voltage is limited to `Vbus * (duty_max − duty_min) * 0.98`; the winding sees `(dX − dY) * Vbus`, both legs moving
   symmetrically about 50 %, with the bus voltage measured every period.
 - References are limited to `i_limit_a` (vector magnitude) and slewed (default 5 A/ms).
 
@@ -112,7 +144,7 @@ All checked every control period while the gates are driven; any trip turns the 
 | `COMMON_MODE` | `|(iX+iY)/2|` above `i_cm_trip_a` (default 0.3 A) for 100 µs |
 | `VBUS_LOW` / `VBUS_HIGH` | bus outside `vbus_min_v`..`vbus_max_v` (default 8..30 V; **hard cap 36 V**, the FETs are 40 V parts) for 200 µs |
 | `TRACKING` | current error above half the limit for 3 ms (wrong polarity, open winding); in voltage mode, current opposing the applied voltage for 5 ms |
-| `ISR_OVERRUN` | control interrupt above 80 % of the period, three times in a row |
+| `ISR_OVERRUN` | a fast interrupt above 80 % of its T/5 budget or a slow run longer than a period, three times in a row |
 | `OFFSET` / `PARAMS` | reported when an enable is refused (`block_reason`) |
 
 Enable is honoured only on a **rising edge** of `g_drive_cmd.enable`, and only if there is no fault, offsets are valid, parameters are

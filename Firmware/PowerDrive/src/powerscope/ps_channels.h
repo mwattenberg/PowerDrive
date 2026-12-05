@@ -14,7 +14,7 @@
  *    6  bus voltage                  100 per V
  *    7  winding 1 voltage command    100 per V
  *    8  winding 2 voltage command    100 per V
- *    9  leg A high-side duty         1000 per 1.0
+ *    9  control interrupt CPU load   100 per % (DWT cycle counter, 1 ms window)
  *   10  drive state                  1 per state (0 off, 1 precharge, 2 run, 3 fault)
  *   11  heartbeat counter            1 per frame (wraps): proves the stream is alive
  */
