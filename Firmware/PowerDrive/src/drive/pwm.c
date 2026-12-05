@@ -123,6 +123,12 @@ void pwm_set_duty(const float duty[DRIVE_NUM_LEGS])
          * The registers carry 6 extra HRPWM bits, which this value fills (resolution 1/64 clock = 87 ps). */
         const uint32_t cc0 = (uint32_t)((1.0f - d) * (float)PWM_PERIOD_REG + 0.5f);
         Cy_TCPWM_PWM_SetCompare0BufVal(k_legs[i].hw, k_legs[i].num, cc0);
+
+        /* On this TCPWM the buffered compare is only copied into the active register at the next terminal
+         * count after a swap has been requested; auto-reload alone does not do it (found on the bench: the
+         * buffer held the new duty while the active compare stayed at its start-up value). A software swap
+         * command arms it every time. */
+        Cy_TCPWM_TriggerCaptureOrSwap_Single(k_legs[i].hw, k_legs[i].num);
     }
 }
 

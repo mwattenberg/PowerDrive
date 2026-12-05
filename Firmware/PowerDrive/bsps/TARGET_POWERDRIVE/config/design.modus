@@ -2657,7 +2657,7 @@
                         <Param id="accuracyPpm" value="50"/>
                         <Param id="c0" value="3"/>
                         <Param id="cLoad" value="18"/>
-                        <Param id="driveLevel" value="10"/>
+                        <Param id="driveLevel" value="100"/>
                         <Param id="ecoFrequency" value="16.0000"/>
                         <Param id="esr" value="50"/>
                     </Parameters>

@@ -70,10 +70,10 @@ CONFIG=Debug
 # If set to "true" or "1", display full command-lines when building.
 VERBOSE=
 
-ifneq ($(findstring PSC3M6,$(TARGET)),)
-# Config file for postbuild sign, relocate and merge operations.
+# Config file for postbuild sign, relocate and merge operations. This used to be conditional on the target
+# name containing "PSC3M6", which our TARGET (POWERDRIVE) does not, so the image was never relocated to the
+# programmable (S-BUS) flash address and J-Link programming failed.
 COMBINE_SIGN_JSON?=configs/signer_combiner.json
-endif
 
 ################################################################################
 # Advanced Configuration

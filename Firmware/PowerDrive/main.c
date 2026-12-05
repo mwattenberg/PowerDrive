@@ -8,6 +8,7 @@
 #include "cy_pdl.h"
 #include "cybsp.h"
 
+#include "src/bench/bench_pwm.h"
 #include "src/board/board.h"
 #include "src/board/can_port.h"
 #include "src/board/motion_clock.h"
@@ -67,6 +68,9 @@ int main(void)
         CY_ASSERT(0);
     }
     pwm_outputs_disconnect();       /* gate inputs low before anything else can run */
+#ifdef BENCH_PWM_PATTERN
+    bench_pwm_run();                /* bench only: fixed open-loop PWM, never returns */
+#endif
     __enable_irq();
 
     motion_clock_init();
