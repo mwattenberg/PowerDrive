@@ -84,6 +84,9 @@ static float    s_freq_hz;                  /* slewed electrical frequency */
 static uint32_t s_phase;
 
 static uint32_t s_vbus_cnt, s_cm_cnt, s_track_cnt, s_polarity_cnt, s_overrun_cnt, s_slow_overrun_cnt;
+static bool     s_open_loop_irqs;           /* the group 3, 4, 5 interrupts are disabled (open-loop mode) */
+static const IRQn_Type k_extra_irq[3] = { ADC_IRQ_W1_PEAK, ADC_IRQ_W2_VALLEY, ADC_IRQ_W2_PEAK };
+static const uint32_t  k_extra_mask[3] = { CY_HPPASS_INTR_SAR_RESULT_GROUP_3, CY_HPPASS_INTR_SAR_RESULT_GROUP_4, CY_HPPASS_INTR_SAR_RESULT_GROUP_5 };
 static bool     s_neutral_done;             /* compares were set to 50 % since the drive left RUN */
 
 /* main-loop state */
@@ -114,6 +117,10 @@ static inline uint16_t adc_read(uint32_t chan)
 
 static void trip(uint32_t flags)
 {
+    if (g_drive_cmd.mode == DRIVE_MODE_OPEN_LOOP && flags != DRIVE_FAULT_ESTOP)
+    {
+        return;         /* open-loop bring-up mode: no protection, only the emergency stop works */
+    }
     s_fast.run = false;
     pwm_outputs_disconnect();
     g_drive.faults |= flags;
@@ -267,12 +274,33 @@ static void slow_isr(void)
     const drive_params_t *p = &g_drive_params;
     const drive_cmd_t *cmd = &g_drive_cmd;
     const uint32_t state = t->state;
+
+    /* Open loop needs no per-winding interrupts: only the group 0 interrupt (once per period, it also pends this loop) stays
+     * enabled. The other three groups still convert, so their results are there to be read. */
+    const bool open_loop = (cmd->mode == DRIVE_MODE_OPEN_LOOP);
+    if (open_loop != s_open_loop_irqs)
+    {
+        s_open_loop_irqs = open_loop;
+        for (unsigned k = 0; k < 3u; ++k)
+        {
+            if (open_loop)
+            {
+                NVIC_DisableIRQ(k_extra_irq[k]);
+            }
+            else
+            {
+                Cy_HPPASS_SAR_Result_ClearInterrupt(k_extra_mask[k]);
+                NVIC_ClearPendingIRQ(k_extra_irq[k]);
+                NVIC_EnableIRQ(k_extra_irq[k]);
+            }
+        }
+    }
     const float i_w1 = t->i_w1;
     const float i_w2 = t->i_w2;
     const float vbus = t->vbus_v;
 
     /* ---- protection (only while the gates are driven; per-leg overcurrent is in the fast loop) ---- */
-    const bool driven = (state == DRIVE_PRECHARGE || state == DRIVE_RUN);
+    const bool driven = (state == DRIVE_PRECHARGE || state == DRIVE_RUN) && cmd->mode != DRIVE_MODE_OPEN_LOOP;
     if (driven)
     {
         if (vbus < p->vbus_min_v || vbus > p->vbus_max_v)
@@ -317,7 +345,23 @@ static void slow_isr(void)
         float v_ff[2];
         float kp = 0.0f;
 
-        if (mode == DRIVE_MODE_VOLTAGE)
+        if (mode == DRIVE_MODE_OPEN_LOOP)
+        {
+            /* straight from the command, unslewed: duty = 0.5 + 0.5*m*sin, written here, once per period (no fast loops) */
+            s_freq_hz = cmd->ol_freq_hz;
+            s_phase += foc_phase_step(s_freq_hz, PWM_TS_S);
+            float sn, cs;
+            foc_sincos(s_phase + foc_phase_from_turns(cmd->ol_offset_turns), &sn, &cs);
+            const float m = cmd->ol_mod;
+            v_alpha = m * sn;
+            v_beta = m * cs;
+            v_ff[0] = v_alpha;
+            v_ff[1] = v_beta;
+            id = i_w1;
+            iq = i_w2;
+            cc_reset(&s_cc);
+        }
+        else if (mode == DRIVE_MODE_VOLTAGE)
         {
             const float step = p->v_slew_v_per_s * PWM_TS_S;
             s_v_alpha = slew(s_v_alpha, clampf(cmd->v_alpha_ref, -v_limit, v_limit), step);
@@ -413,6 +457,20 @@ static void slow_isr(void)
             }
         }
 
+        if (mode == DRIVE_MODE_OPEN_LOOP)
+        {
+            s_fast.run = false;
+            const float dx1 = 0.5f + 0.5f * v_alpha;
+            const float dx2 = 0.5f + 0.5f * v_beta;
+            pwm_set_winding_duty(0u, dx1, 1.0f - dx1);
+            pwm_set_winding_duty(1u, dx2, 1.0f - dx2);
+            t->duty[0] = dx1; t->duty[1] = 1.0f - dx1;
+            t->duty[2] = dx2; t->duty[3] = 1.0f - dx2;
+            fast_winding(1u, false);            /* winding 2's currents for the telemetry (its ADC group still converts) */
+            s_neutral_done = false;
+        }
+        else
+        {
         /* hand over to the fast loops (they run as soon as `run` is set) */
         s_fast.i_ref[0] = i_ref[0];
         s_fast.i_ref[1] = i_ref[1];
@@ -426,6 +484,7 @@ static void slow_isr(void)
             s_fast.run = true;
         }
         s_neutral_done = false;
+        }
     }
     else
     {
@@ -591,8 +650,41 @@ static void update_cpu_load(void)
     }
 }
 
+volatile bool     jl_enable, jl_clear_fault;
+volatile uint32_t jl_mode = DRIVE_MODE_CURRENT_HOLD;
+volatile float    jl_ol_mod, jl_ol_freq_hz, jl_ol_offset_turns;
+volatile float    jl_id_ref, jl_iq_ref, jl_freq_e_hz, jl_theta_e_turns, jl_v_alpha_ref, jl_v_beta_ref;
+volatile uint32_t jl_state, jl_faults, jl_block_reason;
+volatile float    jl_i_w1, jl_i_w2, jl_vbus_v, jl_cpu_load_pct;
+
+static void jl_sync(void)
+{
+    drive_cmd_t *c = &g_drive_cmd;
+    c->enable = jl_enable;
+    c->clear_fault = jl_clear_fault;
+    c->mode = jl_mode;
+    c->ol_mod = jl_ol_mod;
+    c->ol_freq_hz = jl_ol_freq_hz;
+    c->ol_offset_turns = jl_ol_offset_turns;
+    c->id_ref = jl_id_ref;
+    c->iq_ref = jl_iq_ref;
+    c->freq_e_hz = jl_freq_e_hz;
+    c->theta_e_turns = jl_theta_e_turns;
+    c->v_alpha_ref = jl_v_alpha_ref;
+    c->v_beta_ref = jl_v_beta_ref;
+
+    jl_state = g_drive.state;
+    jl_faults = g_drive.faults;
+    jl_block_reason = g_drive.block_reason;
+    jl_i_w1 = g_drive.i_w1;
+    jl_i_w2 = g_drive.i_w2;
+    jl_vbus_v = g_drive.vbus_v;
+    jl_cpu_load_pct = g_drive.cpu_load_pct;
+}
+
 void drive_poll(void)
 {
+    jl_sync();
     apply_params_if_changed();
     update_cpu_load();
 
@@ -610,6 +702,7 @@ void drive_poll(void)
             /* an enable request is only honoured on a rising edge, and only if everything checks out;
              * a blocked request is not retried by itself, so the drive never starts unexpectedly later */
             uint32_t reason = 0u;
+            const bool open_loop = (c->mode == DRIVE_MODE_OPEN_LOOP);     /* bring-up: no checks */
             bool offsets_ok = g_drive.offsets_valid;
             for (unsigned k = 0; k < DRIVE_NUM_LEGS; ++k)
             {
@@ -619,6 +712,7 @@ void drive_poll(void)
             if (!params_valid(&g_drive_params)) { reason = DRIVE_FAULT_PARAMS; }
             if (g_drive.vbus_v < g_drive_params.vbus_min_v) { reason = DRIVE_FAULT_VBUS_LOW; }
             if (g_drive.vbus_v > g_drive_params.vbus_max_v) { reason = DRIVE_FAULT_VBUS_HIGH; }
+            if (open_loop) { reason = 0u; }
             g_drive.block_reason = reason;
             if (reason == 0u)
             {

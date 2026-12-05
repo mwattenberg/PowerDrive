@@ -33,7 +33,8 @@ typedef enum
 {
     DRIVE_MODE_VOLTAGE = 0, /* open-loop winding voltages (v_alpha_ref, v_beta_ref): polarity and R checks */
     DRIVE_MODE_CURRENT_HOLD,/* field oriented at a fixed electrical angle: holds the rotor, zero speed */
-    DRIVE_MODE_CURRENT_RAMP /* field oriented, angle rotating at freq_e_hz (open loop) */
+    DRIVE_MODE_CURRENT_RAMP,/* field oriented, angle rotating at freq_e_hz (open loop) */
+    DRIVE_MODE_OPEN_LOOP    /* bring-up: modulation index ol_mod at ol_freq_hz, no current loop, NO PROTECTION (see below) */
 } drive_mode_t;
 
 /* fault flags (latched until cleared) */
@@ -59,6 +60,13 @@ typedef struct
     volatile float    v_beta_ref;
     volatile float    theta_e_turns;    /* electrical angle for hold, in turns (0..1) */
     volatile float    freq_e_hz;        /* electrical frequency for ramp, Hz */
+    /* DRIVE_MODE_OPEN_LOOP: winding 1 = ol_mod*sin(phi), winding 2 = ol_mod*cos(phi), phi = 2*pi*ol_freq_hz*t + offset.
+     * Applied directly, unslewed, as soon as written. ol_mod is the peak winding modulation (1 = full bus voltage, duty
+     * 0..1), independent of Vbus. Every trip except the emergency stop is ignored in this mode, and enabling skips the
+     * offset / parameter / Vbus checks. The operator is responsible. */
+    volatile float    ol_mod;
+    volatile float    ol_freq_hz;       /* may be negative */
+    volatile float    ol_offset_turns;
 } drive_cmd_t;
 
 /* Parameters: model, tuning, limits, calibration. Conservative defaults for first bring-up. */
@@ -118,6 +126,16 @@ typedef struct
     volatile uint32_t phase;                    /* electrical angle, 2^32 = 1 turn */
     volatile bool     saturated;
 } drive_telemetry_t;
+
+/* Scalar mirrors for PowerBench / J-Link: it can only read and write plain scalar globals, not struct members. The jl_*
+ * command variables are copied into g_drive_cmd by drive_poll() (so g_drive_cmd itself is overwritten), the jl_* status
+ * variables are copies of the telemetry. Write jl_mode = 3 (OPEN_LOOP), jl_ol_mod, jl_ol_freq_hz, then jl_enable = 1. */
+extern volatile bool     jl_enable, jl_clear_fault;
+extern volatile uint32_t jl_mode;
+extern volatile float    jl_ol_mod, jl_ol_freq_hz, jl_ol_offset_turns;
+extern volatile float    jl_id_ref, jl_iq_ref, jl_freq_e_hz, jl_theta_e_turns, jl_v_alpha_ref, jl_v_beta_ref;
+extern volatile uint32_t jl_state, jl_faults, jl_block_reason;
+extern volatile float    jl_i_w1, jl_i_w2, jl_vbus_v, jl_cpu_load_pct;
 
 extern drive_cmd_t        g_drive_cmd;
 extern drive_params_t     g_drive_params;
