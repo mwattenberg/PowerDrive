@@ -26,5 +26,9 @@
     {
         "asset-name": "mtb-srf",
         "locked-commit": "release-v1.2.1"
+    },
+    {
+        "asset-name": "emusb-device",
+        "locked-commit": "release-v2.2.1"
     }
 ]

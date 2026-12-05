@@ -17,6 +17,9 @@
 #include "src/drive/pwm.h"
 #include "src/duet/duet_node.h"
 #include "src/duet/duet_wire.h"
+#include "src/powerscope/PowerScope.h"
+#include "src/powerscope/PowerScope_USB.h"
+#include "src/powerscope/ps_channels.h"
 
 static const duet_ops_t k_duet_ops =
 {
@@ -99,6 +102,7 @@ int main(void)
     }
 
     drive_init();
+    PowerScope_init(ps_channels_read, &PowerScope_USB_transport);     /* USB telemetry stream */
 
     for (;;)
     {
@@ -110,6 +114,7 @@ int main(void)
         duet_node_poll(&s_node);
         can_port_poll();
         drive_poll();
+        PowerScope_task();
         update_leds(motion_clock_millis());
     }
 }

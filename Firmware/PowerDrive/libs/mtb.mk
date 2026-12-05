@@ -7,6 +7,7 @@
 SEARCH_TARGET_POWERDRIVE=bsps/TARGET_POWERDRIVE
 
 # The search paths for the included middleware
+SEARCH_emusb-device=$(patsubst %/,%,$(CY_GETLIBS_SHARED_PATH))/$(CY_GETLIBS_SHARED_NAME)/emusb-device/release-v2.2.1
 SEARCH_async-transfer=$(patsubst %/,%,$(CY_GETLIBS_SHARED_PATH))/$(CY_GETLIBS_SHARED_NAME)/async-transfer/release-v1.1.1
 SEARCH_cmsis=$(patsubst %/,%,$(CY_GETLIBS_SHARED_PATH))/$(CY_GETLIBS_SHARED_NAME)/cmsis/release-v6.1.1
 SEARCH_core-lib=$(patsubst %/,%,$(CY_GETLIBS_SHARED_PATH))/$(CY_GETLIBS_SHARED_NAME)/core-lib/release-v1.8.0
@@ -15,6 +16,7 @@ SEARCH_mtb-dsl-psc3m6=$(patsubst %/,%,$(CY_GETLIBS_SHARED_PATH))/$(CY_GETLIBS_SH
 SEARCH_mtb-srf=$(patsubst %/,%,$(CY_GETLIBS_SHARED_PATH))/$(CY_GETLIBS_SHARED_NAME)/mtb-srf/release-v1.2.1
 
 # Search libraries added to build
+SEARCH_MTB_MK+=$(SEARCH_emusb-device)
 SEARCH_MTB_MK+=$(SEARCH_async-transfer)
 SEARCH_MTB_MK+=$(SEARCH_cmsis)
 SEARCH_MTB_MK+=$(SEARCH_core-lib)
@@ -23,6 +25,7 @@ SEARCH_MTB_MK+=$(SEARCH_mtb-dsl-psc3m6)
 SEARCH_MTB_MK+=$(SEARCH_mtb-srf)
 
 -include $(CY_INTERNAL_APP_PATH)/importedbsp.mk
+COMPONENTS += MW_EMUSB_DEVICE
 COMPONENTS += MW_ASYNC_TRANSFER
 COMPONENTS += MW_CMSIS
 COMPONENTS += MW_CORE_LIB
@@ -31,7 +34,7 @@ COMPONENTS += MW_MTB_DSL_PSC3M6
 COMPONENTS += MW_MTB_SRF
 
 # Register map file
-DEVICE_PSC3M6FDS2AHQ1_SVD=$(SEARCH_mtb-dsl-psc3m6)/pdl/svd/psc3m6.svd
+DEVICE_PSC3M6GES3AHQ1_SVD=$(SEARCH_mtb-dsl-psc3m6)/pdl/svd/psc3m6.svd
 
 
 #

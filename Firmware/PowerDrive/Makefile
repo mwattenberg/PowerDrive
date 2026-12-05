@@ -89,7 +89,7 @@ COMBINE_SIGN_JSON?=configs/signer_combiner.json
 # ... then code in directories named COMPONENT_foo and COMPONENT_bar will be
 # added to the build
 #
-COMPONENTS=
+COMPONENTS=USBD_BASE
 
 # Like COMPONENTS, but disable optional code that was enabled by default.
 DISABLE_COMPONENTS=
@@ -105,7 +105,14 @@ SOURCES=
 INCLUDES=
 
 # Add additional defines to the build process (without a leading -D).
-DEFINES=
+# emUSB-Device for the PowerScope telemetry stream: no stack debug output, and no RTOS-less tick timer
+# (PowerScope_USB.c provides the 1 ms tick from SysTick).
+DEFINES=USBD_DISABLE_STANDARD_OUTPUT=1 USBD_NORTOS_TICKCNT_ENABLE=0
+
+# Bench build: make build BENCH=1 forces a fixed open-loop PWM pattern with no protections (src/bench).
+ifeq ($(BENCH),1)
+DEFINES+=BENCH_PWM_PATTERN
+endif
 
 # Select softfloat or hardfp floating point. Default is softfloat.
 VFP_SELECT=hardfp
