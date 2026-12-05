@@ -17,6 +17,7 @@
 #include "src/drive/pwm.h"
 #include "src/duet/duet_node.h"
 #include "src/duet/duet_wire.h"
+#include "src/board/tli49012.h"
 #include "src/board/xdp720.h"
 #include "src/powerscope/PowerScope.h"
 #include "src/powerscope/PowerScope_USB.h"
@@ -101,6 +102,9 @@ int main(void)
     {
         CY_ASSERT(0);
     }
+
+    /* position sensor SPI */
+    (void)tli49012_init();
 
     /* input eFuse: limits are volatile, so program them after every power-up */
     if (xdp720_init(XDP720_DEFAULT_ADDRESS))

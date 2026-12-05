@@ -10,6 +10,7 @@
 #include "cybsp.h"
 
 #include "../board/motion_clock.h"
+#include "../board/xdp720.h"
 #include "current_ctrl.h"
 #include "foc_math.h"
 #include "pwm.h"
@@ -128,6 +129,14 @@ static void trip(uint32_t flags)
 void drive_emergency_stop(void)
 {
     trip(DRIVE_FAULT_ESTOP);
+}
+
+/* The input eFuse feeds the DC link. With one fitted, the drive only runs while it reports power good; PWRGD also
+ * drops on any eFuse fault, which is why the pin is enough here (the cause is in jl_efuse_faults). On a bare kit
+ * without the part nothing is required. */
+static bool efuse_power_lost(void)
+{
+    return xdp720_present() && !xdp720_power_good();
 }
 
 static bool params_valid(const drive_params_t *p)
@@ -542,7 +551,7 @@ volatile float    jl_ol_mod, jl_ol_freq_hz, jl_ol_offset_turns;
 volatile float    jl_id_ref, jl_iq_ref, jl_freq_e_hz, jl_theta_e_turns, jl_v_alpha_ref, jl_v_beta_ref;
 volatile uint32_t jl_state, jl_faults, jl_block_reason;
 volatile float    jl_i_w1, jl_i_w2, jl_vbus_v, jl_loop_khz;
-volatile uint32_t jl_period_count, jl_overruns;
+volatile uint32_t jl_period_count, jl_overruns, jl_efuse_faults;
 
 /* Live measurements for telemetry. They read the ADC result registers and the PWM compare registers directly, so the control
  * interrupts store nothing for them; PowerScope (lowest priority) and the debug mirrors call these. */
@@ -633,6 +642,7 @@ static void jl_sync(void)
     jl_loop_khz = s_loop_khz;
     jl_period_count = g_drive.isr_count;
     jl_overruns = g_drive.isr_overruns;
+    jl_efuse_faults = xdp720_telemetry()->faults;
 }
 
 void drive_poll(void)
@@ -666,6 +676,7 @@ void drive_poll(void)
             if (reason == 0u && !params_valid(&g_drive_params)) { reason = DRIVE_FAULT_PARAMS; }
             if (reason == 0u && drive_vbus() < g_drive_params.vbus_min_v) { reason = DRIVE_FAULT_VBUS_LOW; }
             if (reason == 0u && drive_vbus() > g_drive_params.vbus_max_v) { reason = DRIVE_FAULT_VBUS_HIGH; }
+            if (reason == 0u && efuse_power_lost()) { reason = DRIVE_FAULT_EFUSE; }
             if (open_loop) { reason = 0u; }
             g_drive.block_reason = reason;
             if (reason == 0u)
@@ -683,7 +694,13 @@ void drive_poll(void)
         break;
 
     case DRIVE_PRECHARGE:
-        if (!c->enable)
+        if (efuse_power_lost())
+        {
+            const uint32_t irq = Cy_SysLib_EnterCriticalSection();
+            trip(DRIVE_FAULT_EFUSE);
+            Cy_SysLib_ExitCriticalSection(irq);
+        }
+        else if (!c->enable)
         {
             const uint32_t irq = Cy_SysLib_EnterCriticalSection();
             if (g_drive.state == DRIVE_PRECHARGE)
@@ -707,7 +724,13 @@ void drive_poll(void)
         break;
 
     case DRIVE_RUN:
-        if (!c->enable)
+        if (efuse_power_lost())
+        {
+            const uint32_t irq = Cy_SysLib_EnterCriticalSection();
+            trip(DRIVE_FAULT_EFUSE);
+            Cy_SysLib_ExitCriticalSection(irq);
+        }
+        else if (!c->enable)
         {
             const uint32_t irq = Cy_SysLib_EnterCriticalSection();
             if (g_drive.state == DRIVE_RUN)

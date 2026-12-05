@@ -161,6 +161,7 @@ All checked every control period while the gates are driven; any trip turns the 
 | `VBUS_LOW` / `VBUS_HIGH` | bus outside `vbus_min_v`..`vbus_max_v` (default 8..30 V; **hard cap 36 V**, the FETs are 40 V parts) for 200 µs |
 | `TRACKING` | current error above half the limit for 3 ms (wrong polarity, open winding); in voltage mode, current opposing the applied voltage for 5 ms |
 | `ISR_OVERRUN` | the slow loop still running when the next period's request arrives, three times in a row |
+| `EFUSE` | the input eFuse is not power-good (fitted eFuse only); also reported as `block_reason` when an enable is refused |
 | `OFFSET` / `PARAMS` | reported when an enable is refused (`block_reason`) |
 
 Enable is honoured only on a **rising edge** of `g_drive_cmd.enable`, and only if there is no fault, offsets are valid, parameters are
@@ -181,7 +182,7 @@ Use PowerScope or the debugger on `g_drive`, `g_drive_cmd`, `g_drive_params`. Bu
 
 ## 9. Not yet done
 
-- Velocity and position loops, encoder driver (TLI49012 over SCB0), commutation offset: next.
+- Velocity and position loops, using the angle in the controller (the SPI driver is done, section 12), commutation offset: next.
 - Dead-time voltage compensation (calibration C3) and adaptive dead time; at 44 ns and 12 V the dead-time error is about
   `Vbus * t_dead * f_pwm ≈ 53 mV` per edge pair, noticeable at low current.
 - Online R tracking, motor identification (Design/04 section 12.2 S1..S3).
@@ -228,5 +229,22 @@ hardware.** The bring-up checklist is at the bottom of `xdp720.h`.
 - **Not implemented yet:** PEC, READ_EIN energy (block read), other peak/valley values, SMBALERT/ARA, fault enable/mask, GPO
   and timer configuration, secondary-device settings. The configuration bit positions come from the datasheet's electrical table
   (the register bit-field chapter is not in v0.98); read every register back on the first board.
-- Not connected to the drive yet: an eFuse fault does not stop the drive, and the drive does not wait for PWRGD.
+- **In the state machine:** with the eFuse present (it answered at start-up), an enable is refused with `block_reason = EFUSE` unless
+  PWRGD is high, and losing PWRGD in `PRECHARGE` or `RUN` trips `EFUSE` (gates off, `FAULT`). PWRGD also drops on every eFuse fault,
+  so the cause is in `jl_efuse_faults` (STATUS_FAULTS). Without the part (bare kit) nothing is required. Open-loop mode ignores it
+  like every other protection. Clearing the drive fault does not clear the eFuse: call `xdp720_clear_faults()` first (not yet
+  wired to a command).
 
+## 12. Position sensor (TLI49012) over SPI
+
+`src/board/tli49012.c/.h`, from the datasheet chapter 4.5.1 (not yet run on hardware). SCB0 as SPI master on P9.0..P9.3
+(design.modus: mode 1, MSB first, 16 bit words, 5 Mbit/s). A transfer is one 32 bit frame (two words, nCS low):
+`address[7:1] R/W data[15:0] CRC8` out, `status[7:0] data[15:0] CRC8` back. Both CRCs are SAE J1850 and the response CRC is
+checked (the sensor inverts it to flag a read it could not serve). In-frame reads return the data in the same frame.
+API: `tli49012_read_register`, `tli49012_write_register`, `tli49012_read_angle`, `tli49012_stats` (status byte, frame, CRC,
+timeout and frame error counters). About 7 us per frame, blocking, one context only.
+
+Registers from the user manual (`infineon-tlx49012-usermanual-en.pdf`, chapter 8): angle_pred 0x0C (16 bit, 65536 = 360 deg,
+used for commutation), angle_vel 0x0E (signed, 0.112 counts per rpm), plus the LUT angle 0x0F, the IFE-latched angle and
+velocity 0x0A/0x0B, field strength 0x15, temperature 0x25. All allow the in-frame read.
+Not implemented: next-frame/extended access, the IFE synchronisation pin, sensor configuration, NVM programming.

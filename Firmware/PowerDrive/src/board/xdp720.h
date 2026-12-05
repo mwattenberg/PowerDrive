@@ -95,6 +95,9 @@ void xdp720_poll(uint32_t now_ms);
 /* Latest values (each updated as its register is read). */
 const xdp720_telemetry_t *xdp720_telemetry(void);
 
+/* True if the device answered at xdp720_init() (false on a bare kit without the eFuse). */
+bool xdp720_present(void);
+
 /* Bus transactions that failed since start; a rising count with a present device means a wiring or bus problem. */
 uint32_t xdp720_bus_errors(void);
 

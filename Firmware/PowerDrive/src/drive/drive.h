@@ -47,6 +47,7 @@ typedef enum
 #define DRIVE_FAULT_TRACKING      (1u << 6)   /* current does not follow the reference (wrong polarity/open winding) */
 #define DRIVE_FAULT_OFFSET        (1u << 7)   /* a current sensor offset is outside the plausible range */
 #define DRIVE_FAULT_PARAMS        (1u << 8)   /* invalid model/limits */
+#define DRIVE_FAULT_EFUSE         (1u << 9)   /* input eFuse not power-good (its own fault, or it was turned off) */
 
 /* Operator commands. */
 typedef struct
@@ -128,6 +129,7 @@ extern volatile float    jl_id_ref, jl_iq_ref, jl_freq_e_hz, jl_theta_e_turns, j
 extern volatile uint32_t jl_state, jl_faults, jl_block_reason;
 extern volatile float    jl_i_w1, jl_i_w2, jl_vbus_v, jl_loop_khz;
 extern volatile uint32_t jl_period_count, jl_overruns;
+extern volatile uint32_t jl_efuse_faults;     /* eFuse STATUS_FAULTS register (0 if the eFuse is absent) */
 
 extern drive_cmd_t        g_drive_cmd;
 extern drive_params_t     g_drive_params;

@@ -210,6 +210,11 @@ const xdp720_telemetry_t *xdp720_telemetry(void)
     return &s_tel;
 }
 
+bool xdp720_present(void)
+{
+    return s_present;
+}
+
 uint32_t xdp720_bus_errors(void)
 {
     return s_bus_errors;
