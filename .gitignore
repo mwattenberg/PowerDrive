@@ -25,3 +25,6 @@ Library/KiCad_WR-TBL (rev26c).zip
 # VESC bldc). Independent git repos, several hundred MB; the commits they were
 # read at are pinned in Design/04_firmware_duet_can.md section 0.
 firmware-ref/
+
+# ModusToolbox: downloaded libraries (restored from the .mtb/.mtbx files by `make getlibs`)
+Firmware/mtb_shared/
