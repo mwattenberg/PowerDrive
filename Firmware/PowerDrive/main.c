@@ -1,102 +1,88 @@
-/*******************************************************************************
-* File Name:   main.c
-*
-* Description: This is the source code for the Empty Application Example
-*              for ModusToolbox.
-*
-* Related Document: See README.md
-*
-*
-*******************************************************************************
-* (c) 2026, Infineon Technologies AG, or an affiliate of Infineon
-* Technologies AG. All rights reserved.
-* This software, associated documentation and materials ("Software") is
-* owned by Infineon Technologies AG or one of its affiliates ("Infineon")
-* and is protected by and subject to worldwide patent protection, worldwide
-* copyright laws, and international treaty provisions. Therefore, you may use
-* this Software only as provided in the license agreement accompanying the
-* software package from which you obtained this Software. If no license
-* agreement applies, then any use, reproduction, modification, translation, or
-* compilation of this Software is prohibited without the express written
-* permission of Infineon.
-*
-* Disclaimer: UNLESS OTHERWISE EXPRESSLY AGREED WITH INFINEON, THIS SOFTWARE
-* IS PROVIDED AS-IS, WITH NO WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
-* INCLUDING, BUT NOT LIMITED TO, ALL WARRANTIES OF NON-INFRINGEMENT OF
-* THIRD-PARTY RIGHTS AND IMPLIED WARRANTIES SUCH AS WARRANTIES OF FITNESS FOR A
-* SPECIFIC USE/PURPOSE OR MERCHANTABILITY.
-* Infineon reserves the right to make changes to the Software without notice.
-* You are responsible for properly designing, programming, and testing the
-* functionality and safety of your intended application of the Software, as
-* well as complying with any legal requirements related to its use. Infineon
-* does not guarantee that the Software will be free from intrusion, data theft
-* or loss, or other breaches ("Security Breaches"), and Infineon shall have
-* no liability arising out of any Security Breaches. Unless otherwise
-* explicitly approved by Infineon, the Software may not be used in any
-* application where a failure of the Product or any consequences of the use
-* thereof can reasonably be expected to result in personal injury.
-*******************************************************************************/
-
-
-/*******************************************************************************
-* Header Files
-*******************************************************************************/
-#include "mtb_hal.h"
+/*
+ * main.c - PowerDrive firmware entry point.
+ *
+ * Phase A (Design/04_firmware_duet_can.md section 14): the board joins the Duet
+ * CAN-FD bus as an expansion board: announces itself, tracks the master clock,
+ * and answers returnInfo / reset / standard requests. No motor control yet.
+ */
+#include "cy_pdl.h"
 #include "cybsp.h"
 
-/*******************************************************************************
-* Macros
-*******************************************************************************/
+#include "src/board/board.h"
+#include "src/board/can_port.h"
+#include "src/board/motion_clock.h"
+#include "src/duet/duet_node.h"
+#include "src/duet/duet_wire.h"
 
+static const duet_ops_t k_duet_ops =
+{
+    .send           = can_port_send,
+    .ticks          = motion_clock_ticks,
+    .millis         = motion_clock_millis,
+    .emergency_stop = board_emergency_stop,
+    .safe_state     = board_safe_state,
+    .reset          = board_reset,
+    .tx_idle        = can_port_tx_idle,
+    .unique_id      = board_unique_id,
+};
 
-/*******************************************************************************
-* Global Variables
-*******************************************************************************/
+static duet_node_t s_node;
 
+/* RUN LED pattern shows the link state at a glance:
+ *   waiting for the bus: slow blink | syncing: medium | announcing: fast | operational: mostly on */
+static void update_leds(uint32_t now_ms)
+{
+    static uint32_t last_toggle_ms;
+    static bool run_on;
+    uint32_t half_period_ms;
+    switch (s_node.state)
+    {
+    case DUET_STATE_SYNCING:     half_period_ms = 250u; break;
+    case DUET_STATE_ANNOUNCING:  half_period_ms = 100u; break;
+    case DUET_STATE_OPERATIONAL: half_period_ms = (run_on ? 900u : 100u); break;
+    case DUET_STATE_SAFE:        half_period_ms = 500u; break;
+    case DUET_STATE_WAIT_BUS:
+    default:                     half_period_ms = 1000u; break;
+    }
 
-/*******************************************************************************
-* Function Prototypes
-*******************************************************************************/
+    if ((uint32_t)(now_ms - last_toggle_ms) >= half_period_ms)
+    {
+        last_toggle_ms = now_ms;
+        run_on = !run_on;
+        Cy_GPIO_Write(PIN_LED_RUN_PORT, PIN_LED_RUN_PIN, run_on ? 1u : 0u);
+    }
+    Cy_GPIO_Write(PIN_LED_FAULT_PORT, PIN_LED_FAULT_PIN, (s_node.state == DUET_STATE_SAFE) ? 1u : 0u);
+}
 
-
-/*******************************************************************************
-* Function Definitions
-*******************************************************************************/
-
-/*******************************************************************************
-* Function Name: main
-********************************************************************************
-* Summary:
-* This is the main function for CPU. It...
-*    1.
-*    2.
-*
-* Parameters:
-*  void
-*
-* Return:
-*  int
-*
-*******************************************************************************/
 int main(void)
 {
-    cy_rslt_t result;
+    if (cybsp_init() != CY_RSLT_SUCCESS)
+    {
+        CY_ASSERT(0);
+    }
+    __enable_irq();
 
-    /* Initialize the device and board peripherals */
-    result = cybsp_init();
+    motion_clock_init();
 
-    /* Board init failed. Stop program execution */
-    if (result != CY_RSLT_SUCCESS)
+    /* TODO: read the address from EEPROM U16 (M952); until then every board uses the default,
+     * so commission one board at a time. */
+    const uint8_t address = DUET_DEFAULT_ADDRESS;
+
+    duet_node_init(&s_node, &k_duet_ops, address);
+    if (!can_port_init(address))
     {
         CY_ASSERT(0);
     }
 
-    /* Enable global interrupts */
-    __enable_irq();
-
     for (;;)
     {
+        can_frame_t frame;
+        while (can_port_receive(&frame))
+        {
+            duet_node_on_frame(&s_node, frame.id, frame.data, frame.len, frame.rx_ticks);
+        }
+        duet_node_poll(&s_node);
+        can_port_poll();
+        update_leds(motion_clock_millis());
     }
 }
-
-/* [] END OF FILE */

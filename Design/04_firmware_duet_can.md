@@ -4,7 +4,7 @@ Spec for making PowerDrive appear to RepRapFirmware (RRF) as a native Duet 3 CAN
 with one driver, so that it can be addressed as `<board>.0` in `M569`, `M906`, `M584` etc., and
 receive motion as time-scheduled move segments, not step pulses.
 
-**Status:** draft, not implemented.
+**Status:** Phase A (link) implemented in `Firmware/PowerDrive/src/` and compiling; not yet tested on a bus (see section 16).
 **Target host:** Duet 3 Mini 5+ running RRF 3.7.x, CAN at 1 Mbit/s, no bit-rate switching.
 **Target machine:** CoreXY with five PowerDrives on CAN: A, B, Z1, Z2, E.
 
@@ -621,10 +621,50 @@ debugging aid. Use a CAN-FD analyser to diff PowerDrive's replies and timing aga
 |---|---|
 | OQ-F1 | Licence: reuse Duet3Expansion code (firmware becomes GPLv3) or implement clean from this spec? |
 | OQ-F2 | Address selection hardware (rotary/DIP switch or jumpers) versus NVM-only `M952` commissioning |
-| OQ-F3 | PSOC C3 CAN-FD controller: hardware Rx timestamp source, and can it share the 750 kHz motion timer? |
-| OQ-F4 | Motion timer derivation from the 16 MHz crystal: exact 750 kHz or a fractional conversion |
+| OQ-F3 | ~~PSOC C3 CAN-FD controller: hardware Rx timestamp source, and can it share the 750 kHz motion timer?~~ **Resolved by design (section 16):** the controller's internal 16-bit timestamp counter (1 µs units at 1 Mbit/s) is used to back-date the 750 kHz timer read in the Rx interrupt. It does not need to share the timer. Verify jitter on the bus. |
+| OQ-F4 | ~~Motion timer derivation from the 16 MHz crystal: exact 750 kHz or a fractional conversion~~ **Resolved:** exactly 750 kHz = 180 MHz PLL / 240 (peri divider `CLK_MOTION`, counter `TIMER_MOTION`, TCPWM group 0 cnt 4, 32 bit). |
 | OQ-F5 | `M569.1` parameter semantics for PowerDrive's loop structure (and 3-phase BLDC vs 2-phase stepper mode) |
 | OQ-F6 | Which RRF version to pin for the first release; track CANlib changes after that |
-| OQ-F7 | PSOC C3 HRPWM: can the high-side and low-side edges of a leg be placed independently (asymmetric dead time per edge) at full HRPWM resolution? |
+| OQ-F7 | PSOC C3 HRPWM: can the high-side and low-side edges of a leg be placed independently (asymmetric dead time per edge) at full HRPWM resolution? **Partly answered:** the PWM block has separate `DeadClocks` / `DeadClocks_compl` (and buffered copies swapped on terminal count) with HRPWM tick fields, so per-edge dead time at HRPWM resolution looks possible. HRPWM requires a 160/180 MHz (or 80/100, 200/240) counter clock, hence 180 MHz. To confirm on silicon. |
 | OQ-F8 | Output stage is a series 2.2 µH inductor only (no filter capacitor), so the TMR sensors see motor current. Still open: ADC sampling at the PWM centre to avoid ripple aliasing, and switch-node dV/dt coupling into the TMR sensors, worse with GaN edges |
 | OQ-F9 | Encoder part, its INL spec, and magnet mounting tolerance; sets how much C6 must correct |
+
+## 16. Implementation notes (firmware, Phase A)
+
+Source layout in `Firmware/PowerDrive/`:
+
+| Path | Role |
+|---|---|
+| `src/duet/duet_wire.h` | CAN ID codec, message type numbers, DLC helpers, little-endian accessors |
+| `src/duet/timesync.[ch]` | time-sync estimator (section 6.2), hardware independent |
+| `src/duet/duet_node.[ch]` | protocol node: dispatch, standard reply with fragmentation, `returnInfo`, announce, startup/reset/emergency stop, lock supervision |
+| `src/board/can_port.[ch]` | CANFD0 channel 1: bit timing, receive filters, Tx queue, Rx ring, hardware timestamping |
+| `src/board/motion_clock.[ch]` | 750 kHz free-running clock |
+| `src/board/board.[ch]`, `board_info.h` | emergency stop, reset, unique ID, identity strings |
+
+Clocking (`design.modus`): DPLL 180 MHz for CPU/PWM (HRPWM needs 160/180 MHz); FLL 48 MHz for the CAN clock (so
+Duet's `CanTiming` values apply unchanged), USB and SCBs. CAN timing: prescaler 1, 36 + 11 + 1 quanta = 48 per bit,
+sample point 77 %, SJW 11.
+
+Decisions taken while implementing:
+- **Announce timing.** The reference boards announce as soon as the bus is active (a `timeSync` or `startup` was seen), not after
+  the 10-sync lock, so the main board finds them while still running `config.g`. PowerDrive does the same, every 250 ms until
+  `acknowledgeAnnounce`. This supersedes the "SYNCING then ANNOUNCING" ordering in section 5.
+- **Lock supervision** follows the reference: after any loss of lock, re-announce on regain with `isReconnect` set, and
+  `wasShutDown` set if the connection timeout expired meanwhile.
+- **Receive timestamps.** In the Rx interrupt the 750 kHz clock and the controller's timestamp counter are read back to back;
+  the frame's start time is `clock - 0.75 * (counter_now - rxts)`. The controller timestamps at start of frame, matching the
+  master's transmit timestamps.
+- **Receive filters** are hardware classic filters on the destination field only (own address, broadcast); the source and message
+  type are checked in software.
+- **Diagnostics** (`M122 B<n>`): four parts (100..103): version, time sync state, CAN counters, drive placeholder.
+
+Not yet implemented: address storage / `M952` (needs the U16 EEPROM layer), configuration messages (`m569`, currents, ...),
+status reports, motion. Unsupported configuration requests are answered with `errorNotSupported`.
+
+### Bring-up checklist (hardware needed)
+1. Power the board from USB or a low bus voltage, connect CAN H/L to the Duet 3 Mini 5+ (termination at both ends).
+2. `M122 B50` / `M115 B50` should answer; the board should appear in the DWC board list.
+3. `M122 B50` page "Time sync": state `operational`, synced `yes`, jitter within a few ticks (1 tick = 1.33 µs).
+4. If frames do not arrive: check `rx`/`ignored` counters (page "CAN"), the 48 MHz CAN clock and the transceiver standby/term pins.
+
