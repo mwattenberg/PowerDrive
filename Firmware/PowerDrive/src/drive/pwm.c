@@ -34,7 +34,16 @@ static const leg_t k_legs[DRIVE_NUM_LEGS] =
       PIN_PWM_D_HS_PORT, PIN_PWM_D_HS_NUM, PIN_PWM_D_HS_HSIOM, PIN_PWM_D_LS_PORT, PIN_PWM_D_LS_NUM, PIN_PWM_D_LS_HSIOM },
 };
 
+/* Winding 2 (legs C and D) is interleaved with winding 1 by half a PWM period. A carrier shifted by half a period is
+ * the same as swapping a leg's roles: its high-side pin is driven by the counter's COMPLEMENTARY output (see the pin
+ * routing in design.modus) and the compare is mirrored (duty 1 - d). The high-side pulse is then centred on the
+ * carrier valley instead of the peak, with no extra counter and no drift between the windings. */
+static const bool k_interleaved[DRIVE_NUM_LEGS] = { false, false, true, true };
+
 static volatile bool s_connected;
+
+/* period register value of each leg (clocks << HRPWM bits); duty is computed relative to it */
+static uint32_t s_period_reg[DRIVE_NUM_LEGS] = { PWM_PERIOD_REG, PWM_PERIOD_REG, PWM_PERIOD_REG, PWM_PERIOD_REG };
 
 /* ---- pin multiplexing ---- */
 
@@ -82,12 +91,25 @@ bool pwm_outputs_connected(void)
 
 /* ---- counters ---- */
 
-void pwm_init(void)
+static void start_all(const uint32_t half_period_clocks[DRIVE_NUM_LEGS])
 {
     for (unsigned i = 0; i < DRIVE_NUM_LEGS; ++i)
     {
         const leg_t *l = &k_legs[i];
-        if (Cy_TCPWM_PWM_Init(l->hw, l->num, l->config) != CY_TCPWM_SUCCESS)
+        cy_stc_tcpwm_pwm_config_t cfg = *l->config;
+        if (half_period_clocks != NULL)
+        {
+            cfg.reloadInputMode = 0x7U & 0x3U;      /* reload input disabled (as the generated code writes it): legs with
+                                                 * different periods cannot share the sync */
+            s_period_reg[i] = half_period_clocks[i] << PWM_HR_BITS;
+            cfg.period0 = s_period_reg[i];
+            cfg.period1 = s_period_reg[i];
+            cfg.compare0 = s_period_reg[i] / 2u;        /* start at 50 % of the leg's own period */
+            cfg.compare1 = s_period_reg[i] / 2u;
+            cfg.compare2 = s_period_reg[i] / 2u;
+            cfg.compare3 = s_period_reg[i] / 2u;
+        }
+        if (Cy_TCPWM_PWM_Init(l->hw, l->num, &cfg) != CY_TCPWM_SUCCESS)
         {
             CY_ASSERT(0);
         }
@@ -102,13 +124,41 @@ void pwm_init(void)
     }
     Cy_TCPWM_PWM_Enable(ADC_TRIGGER_HW, ADC_TRIGGER_NUM);
 
+    /* Master sync counter: its period event reloads all four leg counters, so their carriers are phase-locked
+     * with identical latency. Without this the legs would be started by four consecutive register writes and keep
+     * that skew (about 0.4 us per leg, measured) forever, which breaks the mirrored, nested pulse pattern of the two
+     * legs of a winding and adds a spurious pulse per period. Skipped when each leg has its own period (bench). */
+    const bool synchronised = (half_period_clocks == NULL);
+    if (synchronised)
+    {
+        if (Cy_TCPWM_PWM_Init(PWM_SYNC_HW, PWM_SYNC_NUM, &PWM_SYNC_config) != CY_TCPWM_SUCCESS)
+        {
+            CY_ASSERT(0);
+        }
+        Cy_TCPWM_PWM_Enable(PWM_SYNC_HW, PWM_SYNC_NUM);
+    }
+
     const uint32_t irq_state = Cy_SysLib_EnterCriticalSection();
     Cy_TCPWM_TriggerStart_Single(ADC_TRIGGER_HW, ADC_TRIGGER_NUM);
     for (unsigned i = 0; i < DRIVE_NUM_LEGS; ++i)       /* leg A first: it reloads the trigger counter */
     {
         Cy_TCPWM_TriggerStart_Single(k_legs[i].hw, k_legs[i].num);
     }
+    if (synchronised)
+    {
+        Cy_TCPWM_TriggerStart_Single(PWM_SYNC_HW, PWM_SYNC_NUM);    /* first period event aligns the legs */
+    }
     Cy_SysLib_ExitCriticalSection(irq_state);
+}
+
+void pwm_init(void)
+{
+    start_all(NULL);
+}
+
+void pwm_init_per_leg_period(const uint32_t half_period_clocks[DRIVE_NUM_LEGS])
+{
+    start_all(half_period_clocks);
 }
 
 void pwm_set_duty(const float duty[DRIVE_NUM_LEGS])
@@ -121,7 +171,8 @@ void pwm_set_duty(const float duty[DRIVE_NUM_LEGS])
 
         /* centre aligned: the high-side pulse width is 2*(PERIOD - CC0), so CC0 = PERIOD*(1 - duty).
          * The registers carry 6 extra HRPWM bits, which this value fills (resolution 1/64 clock = 87 ps). */
-        const uint32_t cc0 = (uint32_t)((1.0f - d) * (float)PWM_PERIOD_REG + 0.5f);
+        const float d_counter = k_interleaved[i] ? (1.0f - d) : d;   /* duty of the counter's own output */
+        const uint32_t cc0 = (uint32_t)((1.0f - d_counter) * (float)s_period_reg[i] + 0.5f);
         Cy_TCPWM_PWM_SetCompare0BufVal(k_legs[i].hw, k_legs[i].num, cc0);
 
         /* On this TCPWM the buffered compare is only copied into the active register at the next terminal

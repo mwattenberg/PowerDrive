@@ -109,9 +109,17 @@ INCLUDES=
 # (PowerScope_USB.c provides the 1 ms tick from SysTick).
 DEFINES=USBD_DISABLE_STANDARD_OUTPUT=1 USBD_NORTOS_TICKCNT_ENABLE=0
 
-# Bench build: make build BENCH=1 forces a fixed open-loop PWM pattern with no protections (src/bench).
+# Bench builds (src/bench): fixed open-loop PWM with no protections.
+#   BENCH=1  every leg at its own frequency (identify pins);  BENCH=2  synchronised legs, mirrored duty per winding;
+#   BENCH=3  synchronised legs, a unique duty on each of the 8 pins.
 ifeq ($(BENCH),1)
-DEFINES+=BENCH_PWM_PATTERN
+DEFINES+=BENCH_PWM_PATTERN=1
+endif
+ifeq ($(BENCH),2)
+DEFINES+=BENCH_PWM_PATTERN=2
+endif
+ifeq ($(BENCH),3)
+DEFINES+=BENCH_PWM_PATTERN=3
 endif
 
 # Select softfloat or hardfp floating point. Default is softfloat.

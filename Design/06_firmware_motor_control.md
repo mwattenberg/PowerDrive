@@ -21,6 +21,10 @@ Windings (a 2-phase bipolar stepper): **winding 1 = legs A (+) / B (−)**, **wi
 
 - PWM: centre aligned, 100 kHz, counter clock 180 MHz, 900 counts per half period, **HRPWM 6 bits: 86.8 ps per step**.
   Dead time 8 clocks (44 ns) on both edges, to be tuned (Design/04 section 12.3).
+- **The four legs are phase-locked in hardware.** A master counter (`PWM_SYNC`, TCPWM group 0 counter 7, period 1800 clocks) reloads all four leg
+  counters on its period event, with identical latency, so their carriers line up. Starting the legs with four software writes would leave a
+  fixed skew of about 0.4 us per leg (measured). The compare must act in **both** count directions (`Compare0MatchDown` and `Compare0MatchUp`
+  true): with only the up match the pulse is trailing-edge aligned and the duty no longer follows the compare value (found on the bench).
 - Compare values are buffered and take effect at the next period boundary, so a duty written in the interrupt is applied one
   period later: the loop has one sample of computation delay.
 - The ADC trigger comes from a counter that leg A reloads every period (`ADC_TRIGGER`, TCPWM group 1 counter 4), so sampling
@@ -28,6 +32,17 @@ Windings (a 2-phase bipolar stepper): **winding 1 = legs A (+) / B (−)**, **wi
   moved with `pwm_set_adc_trigger_offset()`.
 - The SAR converts VBUS and the four leg currents (group 0) and raises the "group 0 done" interrupt, which runs the control loop
   (priority 1, above CAN). Measured execution time is in the telemetry (`isr_cycles`, budget 1800 cycles).
+
+### Modulation of a winding
+
+Each winding is driven by two legs with **mirrored duty about 50 %**, `dX = 0.5 + m/2` and `dY = 0.5 - m/2` (`m = v/Vbus`), on aligned carriers. The
+winding voltage is then a **3-level** waveform (+Vbus, 0, -Vbus) whose ripple has **twice the PWM frequency**, and the high-side pulses of
+the two legs nest symmetrically about the same centre. That is the low-ripple (unipolar) scheme; it depends on the carrier alignment above.
+The two windings are **interleaved by half a PWM period** (winding 2 = legs C, D), which cuts the DC-link ripple current. No extra counter is
+needed: a carrier shifted by T/2 equals swapping a leg's roles, so legs C and D drive their high-side pin from the counter's
+*complementary* output (pin routing in `design.modus`) and use the mirrored compare (`1 - d`, see `pwm.c`). `pwm_set_duty()` keeps its meaning:
+the value is always the leg's high-side duty. Both windings stay locked by the master sync counter.
+Measured on a scope: duties match within 0.02 %, the pulse centres of winding 1 and 2 are 5000 ns apart (exactly T/2 at 100 kHz), spread 1 ns.
 
 ## 3. Safe state
 
@@ -124,3 +139,23 @@ Use PowerScope or the debugger on `g_drive`, `g_drive_cmd`, `g_drive_params`. Bu
 - Online R tracking, motor identification (Design/04 section 12.2 S1..S3).
 - Temperature and 5 V monitoring (the slow ADC group is configured but not triggered), `FAULT_HW` readback, eFuse supervision.
 - Duet glue: `setMotorCurrents`, `setDriverStates`, `m569`; `board_safe_state()` still just trips.
+
+## 10. Verified on a scope (bench build, bare PSC3M6 kit)
+
+`make build BENCH=3` runs a fixed pattern with a different duty on each of the eight pins, so a capture identifies its pins by duty alone.
+Four scope channels (500 MS/s) against the programmed pattern:
+
+| pin | programmed (minus 44 ns dead-time gap) | measured |
+|---|---|---|
+| P9.4 (leg C high side) | 54.56 % | 54.57 % |
+| P8.3 (leg B low side) | 64.56 % | 64.54 % |
+| P8.2 (leg B high side) | 34.56 % | 34.57 % |
+| P8.0 (leg A high side) | 14.56 % | 14.56 % |
+
+- period 9999 ns (100.01 kHz); duty accuracy about 2 ns;
+- dead time about 44 ns on both transitions of a complementary pair;
+- pulse centres of the four legs within about 4 ns (before synchronisation, up to 750 ns apart).
+
+Other bench patterns: `BENCH=1` gives every leg its own frequency (identify pins by frequency, legs unsynchronised by design), `BENCH=2` a mirrored
+70/30 and 60/40 pattern. System clocks read 180 MHz from the running firmware; the PowerScope USB stream runs at 30.00 kHz.
+

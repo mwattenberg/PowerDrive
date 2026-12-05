@@ -25,6 +25,11 @@ void pwm_outputs_disconnect(void);
 /* Start the counters (50 % duty) and the ADC trigger counter. Outputs stay disconnected. */
 void pwm_init(void);
 
+/* Bench only: like pwm_init() but each leg gets its own half-period in PWM clocks (the leg's frequency is then
+ * 180 MHz / (2 * half_period)), so a leg can be told apart on a scope by its frequency. Duty is still set with
+ * pwm_set_duty(), relative to each leg's own period. */
+void pwm_init_per_leg_period(const uint32_t half_period_clocks[DRIVE_NUM_LEGS]);
+
 /* Low-side gates on, high-side off. Used for a few ms before connecting, to charge the bootstraps. */
 void pwm_precharge_begin(void);
 
@@ -33,7 +38,10 @@ void pwm_outputs_connect(void);
 
 bool pwm_outputs_connected(void);
 
-/* High-side duty fraction for each leg (0..1), clamped to PWM_DUTY_MIN..MAX. Applied at the next period
+/* Winding 2 (legs C, D) is interleaved by half a PWM period against winding 1 (legs A, B), which halves the
+ * DC-link ripple current. The duties below keep their meaning: they are always the high-side duty of the leg.
+ *
+ * High-side duty fraction for each leg (0..1), clamped to PWM_DUTY_MIN..MAX. Applied at the next period
  * boundary (buffered compare). */
 void pwm_set_duty(const float duty[DRIVE_NUM_LEGS]);
 
