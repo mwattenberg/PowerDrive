@@ -20,3 +20,8 @@ Library/KiCad_WR-USB (rev26e)/
 Library/KiCad_WR-USB (rev26e).zip
 Library/KiCad_WE-TPC (rev26b).zip
 Library/KiCad_WR-TBL (rev26c).zip
+
+# Local clones of reference firmware (RepRapFirmware, CANlib, Duet3Expansion,
+# VESC bldc). Independent git repos, several hundred MB; the commits they were
+# read at are pinned in Design/04_firmware_duet_can.md section 0.
+firmware-ref/

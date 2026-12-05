@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "konnect": {
+      "command": "C:\\Users\\Martin\\Documents\\KiCad\\10.0\\3rdparty\\plugins\\com_github_mixelpixx_konnect\\bin\\konnect.exe",
+      "env": {
+        "KICAD_API_SOCKET": "ipc://C:\\Users\\Martin\\AppData\\Local\\Temp\\kicad\\api.sock"
+      }
+    }
+  }
+}
