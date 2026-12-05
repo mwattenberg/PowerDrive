@@ -17,6 +17,7 @@
 #include "src/drive/pwm.h"
 #include "src/duet/duet_node.h"
 #include "src/duet/duet_wire.h"
+#include "src/board/bringup.h"
 #include "src/board/tli49012.h"
 #include "src/board/xdp720.h"
 #include "src/powerscope/PowerScope.h"
@@ -127,7 +128,7 @@ int main(void)
         duet_node_poll(&s_node);
         can_port_poll();
         drive_poll();
-        xdp720_poll(motion_clock_millis());
+        bringup_poll(motion_clock_millis());
         PowerScope_task();
         update_leds(motion_clock_millis());
     }

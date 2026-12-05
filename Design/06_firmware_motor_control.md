@@ -248,3 +248,29 @@ Registers from the user manual (`infineon-tlx49012-usermanual-en.pdf`, chapter 8
 used for commutation), angle_vel 0x0E (signed, 0.112 counts per rpm), plus the LUT angle 0x0F, the IFE-latched angle and
 velocity 0x0A/0x0B, field strength 0x15, temperature 0x25. All allow the in-frame read.
 Not implemented: next-frame/extended access, the IFE synchronisation pin, sensor configuration, NVM programming.
+
+## 13. First bring-up with a stepper, read-back in PowerBench
+
+`src/board/bringup.c` mirrors both devices into scalar globals (`bringup_poll()` from the main loop: sensor about every
+millisecond, eFuse registers one per 5 ms). Together with the drive's own `jl_i_w1`, `jl_i_w2`, `jl_vbus_v`, `jl_state`, `jl_faults`,
+`jl_block_reason`, `jl_overruns` this is the whole commissioning set.
+
+| group | variables |
+|---|---|
+| command | `jl_mode` (3 = open loop), `jl_ol_mod`, `jl_ol_freq_hz`, `jl_ol_offset_turns`, `jl_enable`, `jl_clear_fault` |
+| winding current | `jl_i_w1`, `jl_i_w2` (DC at zero frequency), `jl_vbus_v` |
+| encoder | `jl_enc_angle_deg`, `jl_enc_rpm`, `jl_enc_theta_e_turns` (electrical, raw) vs `jl_cmd_theta_e_turns` (commanded), `jl_enc_status`, `jl_enc_ok`, `jl_enc_mag_ok`, `jl_enc_vec_len`, counters `jl_enc_frames/crc_errors/timeouts/frame_errors`, command `jl_enc_clear_status` |
+| eFuse | `jl_efuse_present`, `jl_efuse_pgood`, `jl_efuse_fault_pin`, `jl_efuse_vin_v`, `_vout_v`, `_iout_a`, `_pin_w`, `_temp_mosfet_c`, `_temp_ctrl_c`, `_status_word`, `_faults`, `_warnings`, `_bus_errors`, command `jl_efuse_clear_faults` |
+
+Sequence (bus 12 V first):
+
+1. Power up with the gates off: `jl_efuse_present = 1`, `jl_efuse_pgood = 1`, `jl_efuse_vin_v` equals the supply, `jl_efuse_faults = 0`; `jl_enc_ok = 1`,
+   `jl_enc_mag_ok = 1`, `jl_enc_crc_errors` constant. Write `jl_enc_clear_status = 1` once to clear the power-up RST bit.
+2. `jl_mode = 3`, `jl_ol_freq_hz = 0`, `jl_ol_mod` about 0.05, `jl_enable = 1`: DC winding currents show in `jl_i_w1` / `jl_i_w2`
+   (check sign and `V/R`), compare `jl_efuse_iout_a` with the sum of what the supply delivers. Step `jl_ol_offset_turns`: the rotor
+   moves to each field angle and `jl_enc_angle_deg` follows (direction and 4 steps per electrical cycle).
+3. Raise `jl_ol_freq_hz` slowly: `jl_enc_rpm = 60 * f / pole pairs` (50 for a 1.8 deg motor), and `jl_enc_theta_e_turns` follows
+   `jl_cmd_theta_e_turns` with a constant lag. Their difference at standstill with a light load is the commutation offset.
+
+Reading the sensor from the main loop means it must not also be used from an interrupt (one SPI context).
+Not covered: the encoder is not yet used by the controller; `jl_enc_temp_raw` is the unscaled register.

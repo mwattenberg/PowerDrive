@@ -581,6 +581,16 @@ float drive_winding_modulation(unsigned w)
     return pwm_get_duty(2u * w) - pwm_get_duty(2u * w + 1u);       /* dx - dy = 2 * (dx - 0.5) */
 }
 
+float drive_phase_turns(void)
+{
+    uint32_t phase = s_phase;
+    if (g_drive_cmd.mode == DRIVE_MODE_OPEN_LOOP)
+    {
+        phase += foc_phase_from_turns(g_drive_cmd.ol_offset_turns);
+    }
+    return (float)(phase >> 8) * (1.0f / 16777216.0f);
+}
+
 float drive_loop_khz(void)
 {
     return s_loop_khz;

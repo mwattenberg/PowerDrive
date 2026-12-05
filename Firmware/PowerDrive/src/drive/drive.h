@@ -117,6 +117,7 @@ float drive_winding_current(unsigned winding);      /* A: 0 = alpha (legs A, B),
 float drive_common_mode_current(unsigned winding);  /* A */
 float drive_vbus(void);                             /* V */
 float drive_winding_modulation(unsigned winding);   /* -1..1: (duty X - duty Y), the winding voltage as a fraction of Vbus */
+float drive_phase_turns(void);                      /* commanded electrical angle in turns 0..1 (open loop: including its offset) */
 float drive_loop_khz(void);                         /* main loop passes per ms: falls as the control interrupts take more CPU */
 
 /* Scalar mirrors for PowerBench / J-Link: it can only read and write plain scalar globals, not struct members. The jl_*
