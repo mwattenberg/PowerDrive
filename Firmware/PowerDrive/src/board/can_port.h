@@ -13,6 +13,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "../duet/duet_wire.h"
+
 typedef struct
 {
     uint32_t id;            /* 29-bit identifier */
@@ -33,8 +35,9 @@ typedef struct
     uint32_t max_rx_latency_us;
 } can_stats_t;
 
-/* Configure the controller for the given board address and start it. */
-bool can_port_init(uint8_t own_address);
+/* Configure the controller for the given board address and bit timing (which must satisfy
+ * duet_timing_valid()) and start it. */
+bool can_port_init(uint8_t own_address, const duet_can_timing_t *timing);
 
 /* Queue a frame (main-loop context). `len` is padded with zeros to a valid CAN-FD length. */
 bool can_port_send(uint32_t id, const uint8_t *data, uint8_t len);

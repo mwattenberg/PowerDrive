@@ -640,7 +640,9 @@ Source layout in `Firmware/PowerDrive/`:
 | `src/duet/duet_node.[ch]` | protocol node: dispatch, standard reply with fragmentation, `returnInfo`, announce, startup/reset/emergency stop, lock supervision |
 | `src/board/can_port.[ch]` | CANFD0 channel 1: bit timing, receive filters, Tx queue, Rx ring, hardware timestamping |
 | `src/board/motion_clock.[ch]` | 750 kHz free-running clock |
-| `src/board/board.[ch]`, `board_info.h` | emergency stop, reset, unique ID, identity strings |
+| `src/board/eeprom.[ch]`, `nvm.[ch]` | U16 EEPROM driver and A/B-copy persistent settings (CAN address, timing) |
+| `src/board/board.[ch]`, `board_info.h` | emergency stop, reset, unique ID, identity strings, M952 glue |
+| `src/util/crc32.[ch]` | CRC-32 for the NVM blocks |
 
 Clocking (`design.modus`): DPLL 180 MHz for CPU/PWM (HRPWM needs 160/180 MHz); FLL 48 MHz for the CAN clock (so
 Duet's `CanTiming` values apply unchanged), USB and SCBs. CAN timing: prescaler 1, 36 + 11 + 1 quanta = 48 per bit,
@@ -659,12 +661,22 @@ Decisions taken while implementing:
   type are checked in software.
 - **Diagnostics** (`M122 B<n>`): four parts (100..103): version, time sync state, CAN counters, drive placeholder.
 
-Not yet implemented: address storage / `M952` (needs the U16 EEPROM layer), configuration messages (`m569`, currents, ...),
-status reports, motion. Unsupported configuration requests are answered with `errorNotSupported`.
+**Address storage and `M952`** (`src/board/eeprom.*`, `src/board/nvm.*`): the 24LC64 is driven over SCB2 (400 kHz, 32 byte pages,
+ACK polling for the write cycle). Settings are stored in CRC-32 protected, sequence-numbered A/B blocks as laid out in
+`nvm.h` (header 0x0000, identity A/B 0x0020/0x0040; board and motor blocks reserved at 0x0100..). A write always goes to the older
+copy and is read back immediately. The identity block holds the CAN address and the bit timing. At boot a valid identity
+sets the address and timing; a blank or damaged EEPROM falls back to address 50 and the Duet default timing (so commission one
+board at a time). `M952 B<old> A<new>` is accepted only for the board's current address, requires `newAddressInverted == ~newAddress`,
+rejects timing the controller cannot run (tseg1/tseg2 of at least 2 quanta, period 8..385), and with neither an address nor
+timing it reports the current settings. Changes take effect after a reset (`M999 B<n>`).
+
+Not yet implemented: configuration messages (`m569`, currents, ...), status reports, motion. Unsupported configuration
+requests are answered with `errorNotSupported`.
 
 ### Bring-up checklist (hardware needed)
 1. Power the board from USB or a low bus voltage, connect CAN H/L to the Duet 3 Mini 5+ (termination at both ends).
-2. `M122 B50` / `M115 B50` should answer; the board should appear in the DWC board list.
+2. `M122 B50` / `M115 B50` should answer (page "CAN" also shows the EEPROM state); the board should appear in the DWC board list.
 3. `M122 B50` page "Time sync": state `operational`, synced `yes`, jitter within a few ticks (1 tick = 1.33 µs).
-4. If frames do not arrive: check `rx`/`ignored` counters (page "CAN"), the 48 MHz CAN clock and the transceiver standby/term pins.
+4. Commissioning: `M952 B50 A51`, then `M999 B50` and check `M115 B51`; power-cycle and confirm the address persists.
+5. If frames do not arrive: check `rx`/`ignored` counters (page "CAN"), the 48 MHz CAN clock and the transceiver standby/term pins.
 

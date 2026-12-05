@@ -10,8 +10,10 @@
 #define DUET_NODE_H
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
+#include "duet_wire.h"
 #include "timesync.h"
 
 typedef enum
@@ -35,12 +37,21 @@ typedef struct
     void     (*reset)(void);                    /* reset the MCU; does not return */
     bool     (*tx_idle)(void);                  /* true when every queued frame has been sent */
     void     (*unique_id)(uint8_t id[16]);      /* zero padded die ID */
+
+    /* Persist a new CAN address and/or bit timing (M952); they take effect after the next reset.
+     * `new_address` 0 and `timing` NULL mean "leave unchanged". Returns false if it could not be stored. */
+    bool     (*store_identity)(uint8_t new_address, const duet_can_timing_t *timing);
+    /* One line describing the persistent storage state, for M122. */
+    void     (*nvm_summary)(char *buf, size_t cap);
+    /* A few lines describing the drive (state, faults, bus voltage, currents), for M122. */
+    void     (*drive_summary)(char *buf, size_t cap);
 } duet_ops_t;
 
 typedef struct
 {
     const duet_ops_t *ops;
     uint8_t           address;
+    duet_can_timing_t timing;           /* the timing the controller is running with */
     duet_state_t      state;
     timesync_t        sync;
 
@@ -70,7 +81,7 @@ typedef struct
 #define DUET_CONNECTION_TIMEOUT_MS  10000u
 #define DUET_STARTUP_GRACE_MS       5000u
 
-void duet_node_init(duet_node_t *n, const duet_ops_t *ops, uint8_t address);
+void duet_node_init(duet_node_t *n, const duet_ops_t *ops, uint8_t address, const duet_can_timing_t *timing);
 
 /* Handle one received frame. `rx_ticks` is the local clock at the start of the frame. */
 void duet_node_on_frame(duet_node_t *n, uint32_t id, const uint8_t *data, unsigned len, uint32_t rx_ticks);

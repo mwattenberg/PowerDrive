@@ -25,15 +25,11 @@
 #define RX_FIFO0_ELEMENTS   16u
 #define MESSAGE_RAM_SIZE    4096u
 
-/* Duet timing: 48 time quanta per bit at the 48 MHz CAN clock, i.e. prescaler 1, 1 sync quantum
- * + 36 (tseg1) + 11 (tseg2), SJW 11. The PDL takes register values, i.e. quanta minus 1. */
-static const cy_stc_canfd_bitrate_t k_nominal_bitrate =
-{
-    .prescaler     = 1u - 1u,
-    .timeSegment1  = 36u - 1u,
-    .timeSegment2  = 11u - 1u,
-    .syncJumpWidth = 11u - 1u,
-};
+/* Nominal bit timing. Duet describes timing in quanta of the 48 MHz CAN clock, and our CAN clock is
+ * 48 MHz, so prescaler 1 reproduces it exactly: bit = 1 sync quantum + tseg1 + tseg2, with
+ * tseg1 = nTseg1 and tseg2 = period - 1 - nTseg1. The default (48 quanta, tseg1 36, tseg2 11, SJW 11)
+ * gives 1 Mbit/s with a 77 % sample point. The PDL takes register values, i.e. quanta minus 1. */
+static cy_stc_canfd_bitrate_t s_nominal_bitrate;
 /* The data phase is unused (no bit-rate switching) but must hold valid values: 1 Mbit/s as 16 quanta. */
 static const cy_stc_canfd_bitrate_t k_data_bitrate =
 {
@@ -172,9 +168,14 @@ static void set_address_filters(uint8_t address)
     k_f0[1].efid1 = DUET_BROADCAST_ADDRESS;
 }
 
-bool can_port_init(uint8_t own_address)
+bool can_port_init(uint8_t own_address, const duet_can_timing_t *timing)
 {
     set_address_filters(own_address);
+    const uint16_t tseg2 = duet_timing_tseg2(timing);
+    s_nominal_bitrate.prescaler = 0u;
+    s_nominal_bitrate.timeSegment1 = (uint32_t)timing->n_tseg1 - 1u;
+    s_nominal_bitrate.timeSegment2 = (uint32_t)tseg2 - 1u;
+    s_nominal_bitrate.syncJumpWidth = (uint32_t)timing->n_jump_width - 1u;
     s_stats.min_rx_latency_us = UINT32_MAX;
 
     const cy_stc_canfd_config_t cfg =
@@ -183,7 +184,7 @@ bool can_port_init(uint8_t own_address)
         .rxCallback = rx_callback,
         .errorCallback = error_callback,
         .canFDMode = true,                          /* ISO CAN-FD frames; BRS is simply never requested */
-        .bitrate = &k_nominal_bitrate,
+        .bitrate = &s_nominal_bitrate,
         .fastBitrate = &k_data_bitrate,
         .tdcConfig = &k_tdc,
         .sidFilterConfig = &k_sid_cfg,

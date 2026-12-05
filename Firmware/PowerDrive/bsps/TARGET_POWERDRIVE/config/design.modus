@@ -2842,7 +2842,7 @@
                         <Param id="DeadClocks_hrpwm" value="0"/>
                         <Param id="Duty_Dithering" value="128"/>
                         <Param id="EnableCC1ParallelPath" value="false"/>
-                        <Param id="EnableCompare0Swap" value="false"/>
+                        <Param id="EnableCompare0Swap" value="true"/>
                         <Param id="EnableCompare1Swap" value="false"/>
                         <Param id="EnablePeriodSwap" value="false"/>
                         <Param id="ImmediateKill" value="false"/>
@@ -2923,7 +2923,7 @@
                         <Param id="DeadClocks_hrpwm" value="0"/>
                         <Param id="Duty_Dithering" value="128"/>
                         <Param id="EnableCC1ParallelPath" value="false"/>
-                        <Param id="EnableCompare0Swap" value="false"/>
+                        <Param id="EnableCompare0Swap" value="true"/>
                         <Param id="EnableCompare1Swap" value="false"/>
                         <Param id="EnablePeriodSwap" value="false"/>
                         <Param id="ImmediateKill" value="false"/>
@@ -3004,7 +3004,7 @@
                         <Param id="DeadClocks_hrpwm" value="0"/>
                         <Param id="Duty_Dithering" value="128"/>
                         <Param id="EnableCC1ParallelPath" value="false"/>
-                        <Param id="EnableCompare0Swap" value="false"/>
+                        <Param id="EnableCompare0Swap" value="true"/>
                         <Param id="EnableCompare1Swap" value="false"/>
                         <Param id="EnablePeriodSwap" value="false"/>
                         <Param id="ImmediateKill" value="false"/>
@@ -3085,7 +3085,7 @@
                         <Param id="DeadClocks_hrpwm" value="0"/>
                         <Param id="Duty_Dithering" value="128"/>
                         <Param id="EnableCC1ParallelPath" value="false"/>
-                        <Param id="EnableCompare0Swap" value="false"/>
+                        <Param id="EnableCompare0Swap" value="true"/>
                         <Param id="EnableCompare1Swap" value="false"/>
                         <Param id="EnablePeriodSwap" value="false"/>
                         <Param id="ImmediateKill" value="false"/>
@@ -3874,7 +3874,7 @@
                         <Param id="dirSampEn4r" value="false"/>
                         <Param id="dirSampEn5r" value="false"/>
                         <Param id="dirSampEn6r" value="false"/>
-                        <Param id="dirSampEn7r" value="false"/>
+                        <Param id="dirSampEn7r" value="true"/>
                         <Param id="dirSampEn8r" value="true"/>
                         <Param id="dirSampEn9r" value="true"/>
                         <Param id="dirSampEn10r" value="true"/>

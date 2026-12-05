@@ -143,4 +143,79 @@ static inline uint8_t duet_len_to_dlc(uint8_t len)
     return 15u;
 }
 
+/* ---- CAN bit timing as carried in setAddressAndNormalTiming (M952) ----
+ * Expressed in time quanta of the 48 MHz Duet CAN clock. Wire layout (10 bytes):
+ *   u16 period | u16 nTseg1 | u16 nJumpWidth | u16 (dataRateMultiplier:4, dTseg1:8, spare:4) | u16 (dJumpWidth:8, spare:8)
+ * period = quanta per bit; nTseg1 = quanta from the start of the bit to the sample point, minus 1
+ * (so Duet's default 36 puts the sample point 37 quanta into a 48 quanta bit). */
+#define DUET_CAN_CLOCK_HZ           48000000u
+#define DUET_CAN_TIMING_WIRE_LEN    10u
+#define DUET_CAN_TIMING_UNSET       0xFFFFu
+
+typedef struct
+{
+    uint16_t period;
+    uint16_t n_tseg1;
+    uint16_t n_jump_width;
+    uint8_t  data_rate_mult;    /* data rate / nominal rate - 1; 0 or 0x0F = no bit rate switching */
+    uint8_t  d_tseg1;
+    uint8_t  d_jump_width;
+} duet_can_timing_t;
+
+static inline void duet_timing_default(duet_can_timing_t *t)
+{
+    t->period = 48u;            /* 1 Mbit/s */
+    t->n_tseg1 = 36u;           /* sample point 77 % */
+    t->n_jump_width = 11u;
+    t->data_rate_mult = 0u;
+    t->d_tseg1 = 0u;
+    t->d_jump_width = 0u;
+}
+
+/* Quanta available for tseg2 (after sync segment and tseg1). */
+static inline uint16_t duet_timing_tseg2(const duet_can_timing_t *t)
+{
+    return (uint16_t)(t->period - 1u - t->n_tseg1);
+}
+
+/* Usable on the PSOC CAN-FD controller at prescaler 1: nominal tseg1 2..256 and tseg2 2..128 quanta
+ * (the controller stores them minus 1 and needs a non-zero value), jump width 1..tseg2. */
+static inline bool duet_timing_valid(const duet_can_timing_t *t)
+{
+    if (t->period < 8u || t->period > 385u || t->n_tseg1 < 2u || t->n_tseg1 > (uint16_t)(t->period - 3u))
+    {
+        return false;
+    }
+    const uint16_t tseg2 = duet_timing_tseg2(t);
+    return t->n_tseg1 <= 256u && tseg2 >= 2u && tseg2 <= 128u
+        && t->n_jump_width >= 1u && t->n_jump_width <= tseg2;
+}
+
+/* `avail` is the number of bytes present; main boards before RRF 3.7 omit the data phase fields. */
+static inline void duet_timing_parse(duet_can_timing_t *t, const uint8_t *p, size_t avail)
+{
+    t->period = duet_rd16(p + 0);
+    t->n_tseg1 = duet_rd16(p + 2);
+    t->n_jump_width = duet_rd16(p + 4);
+    t->data_rate_mult = 0u;
+    t->d_tseg1 = 0u;
+    t->d_jump_width = 0u;
+    if (avail >= DUET_CAN_TIMING_WIRE_LEN)
+    {
+        const uint16_t w = duet_rd16(p + 6);
+        t->data_rate_mult = (uint8_t)(w & 0xFu);
+        t->d_tseg1 = (uint8_t)((w >> 4) & 0xFFu);
+        t->d_jump_width = (uint8_t)(duet_rd16(p + 8) & 0xFFu);
+    }
+}
+
+static inline void duet_timing_serialize(const duet_can_timing_t *t, uint8_t *p)
+{
+    duet_wr16(p + 0, t->period);
+    duet_wr16(p + 2, t->n_tseg1);
+    duet_wr16(p + 4, t->n_jump_width);
+    duet_wr16(p + 6, (uint16_t)((t->data_rate_mult & 0xFu) | ((uint16_t)t->d_tseg1 << 4)));
+    duet_wr16(p + 8, (uint16_t)t->d_jump_width);
+}
+
 #endif /* DUET_WIRE_H */

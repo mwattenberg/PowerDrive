@@ -164,17 +164,24 @@ static void return_info(duet_node_t *n, uint16_t request_id, uint8_t type, unsig
     }
 
     case DUET_INFO_DIAGNOSTICS_0 + 2:
+    {
         extra = LAST_DIAGNOSTICS_PART;
-        snprintf(text, sizeof text,
+        int o = snprintf(text, sizeof text,
                  "CAN address %u: rx %lu, ignored %lu, unknown %lu, tx %lu, tx failed %lu, announces %lu, sync losses %lu",
                  (unsigned)n->address, (unsigned long)n->rx_frames, (unsigned long)n->rx_ignored,
                  (unsigned long)n->rx_unknown, (unsigned long)n->tx_ok, (unsigned long)n->tx_failed,
                  (unsigned long)n->announces_sent, (unsigned long)n->sync_losses);
+        if (o > 0 && (size_t)o + 2u < sizeof text)
+        {
+            text[o++] = '\n';
+            n->ops->nvm_summary(text + o, sizeof text - (size_t)o);
+        }
         break;
+    }
 
     case DUET_INFO_DIAGNOSTICS_0 + 3:
         extra = LAST_DIAGNOSTICS_PART;
-        snprintf(text, sizeof text, "Drivers: motor control not yet implemented");
+        n->ops->drive_summary(text, sizeof text);
         break;
 
     case DUET_INFO_FIRMWARE_VERSION:
@@ -222,6 +229,81 @@ static void schedule_reset(duet_node_t *n)
 {
     n->reset_pending = true;
     n->reset_deadline_ms = n->ops->millis() + 100u;     /* upper bound for the reply to leave the bus */
+}
+
+/* M952: change the CAN address and/or bit timing. Payload: u16 requestId | u8 oldAddress | u8 newAddress |
+ * u8 ~newAddress | u8 doSetTiming (0xB6 = timing follows) | 10 byte CanTiming. Takes effect after a reset. */
+#define SET_TIMING_MAGIC   0xB6u
+#define M952_MIN_LEN       12u      /* header (6) + the three mandatory timing fields (6) */
+
+static void report_timing(const duet_node_t *n, char *text, size_t cap)
+{
+    const duet_can_timing_t *t = &n->timing;
+    const unsigned bit_rate = (unsigned)(DUET_CAN_CLOCK_HZ / t->period);
+    const unsigned sample_pc = (unsigned)(((uint32_t)(t->n_tseg1 + 1u) * 100u) / t->period);
+    snprintf(text, cap, "CAN address %u, bit rate %u bit/s (%u quanta), sample point %u%%, jump width %u",
+             (unsigned)n->address, bit_rate, (unsigned)t->period, sample_pc, (unsigned)t->n_jump_width);
+}
+
+static void set_address_and_timing(duet_node_t *n, uint16_t request_id, const uint8_t *data, unsigned len)
+{
+    char text[100];
+    if (len < M952_MIN_LEN)
+    {
+        send_reply(n, request_id, DUET_RESULT_ERROR, 0u, "bad M952 message length");
+        return;
+    }
+
+    const uint8_t old_address = data[2];
+    const uint8_t new_address = data[3];
+    const uint8_t new_address_inverted = data[4];
+    const bool set_timing = (data[5] == SET_TIMING_MAGIC);
+
+    if (old_address != n->address)
+    {
+        send_reply(n, request_id, DUET_RESULT_ERROR, 0u, "Received ChangeAddress message for wrong board");
+        return;
+    }
+
+    /* the address is only taken if the inverted copy matches: guards against corrupted frames */
+    const bool set_address = (new_address != 0u && new_address < DUET_BROADCAST_ADDRESS
+                              && new_address == (uint8_t)~new_address_inverted);
+
+    duet_can_timing_t timing;
+    if (set_timing)
+    {
+        duet_timing_parse(&timing, data + 6, len - 6u);
+        if (!duet_timing_valid(&timing))
+        {
+            send_reply(n, request_id, DUET_RESULT_ERROR, 0u, "CAN timing not supported by this board");
+            return;
+        }
+    }
+
+    if (!set_address && !set_timing)
+    {
+        report_timing(n, text, sizeof text);        /* nothing to change: report the current setting */
+        send_reply(n, request_id, DUET_RESULT_OK, 0u, text);
+        return;
+    }
+
+    if (!n->ops->store_identity(set_address ? new_address : 0u, set_timing ? &timing : NULL))
+    {
+        send_reply(n, request_id, DUET_RESULT_ERROR, 0u, "Failed to write the settings to the EEPROM");
+        return;
+    }
+
+    int o = snprintf(text, sizeof text, "Board %u:", (unsigned)n->address);
+    if (set_address)
+    {
+        o += snprintf(text + o, sizeof text - (size_t)o, " new address %u", (unsigned)new_address);
+    }
+    if (set_timing)
+    {
+        o += snprintf(text + o, sizeof text - (size_t)o, "%s new CAN timing", set_address ? "," : "");
+    }
+    (void)snprintf(text + o, sizeof text - (size_t)o, " saved, takes effect after reset");
+    send_reply(n, request_id, DUET_RESULT_OK, 0u, text);
 }
 
 void duet_node_on_frame(duet_node_t *n, uint32_t id, const uint8_t *data, unsigned len, uint32_t rx_ticks)
@@ -322,8 +404,7 @@ void duet_node_on_frame(duet_node_t *n, uint32_t id, const uint8_t *data, unsign
     }
 
     case DUET_MSG_SET_ADDRESS_AND_TIMING:
-        /* Needs the EEPROM (U16) storage layer; see Design/04 section 3. */
-        send_reply(n, request_id, DUET_RESULT_ERROR, 0u, "address storage not implemented yet");
+        set_address_and_timing(n, request_id, data, len);
         return;
 
     default:
@@ -354,11 +435,12 @@ bool duet_node_is_synced(const duet_node_t *n)
     return timesync_is_synced(&n->sync, n->ops->millis());
 }
 
-void duet_node_init(duet_node_t *n, const duet_ops_t *ops, uint8_t address)
+void duet_node_init(duet_node_t *n, const duet_ops_t *ops, uint8_t address, const duet_can_timing_t *timing)
 {
     memset(n, 0, sizeof *n);
     n->ops = ops;
     n->address = address;
+    n->timing = *timing;
     n->state = DUET_STATE_WAIT_BUS;
     n->connection_timeout_ms = DUET_CONNECTION_TIMEOUT_MS;
     timesync_init(&n->sync);

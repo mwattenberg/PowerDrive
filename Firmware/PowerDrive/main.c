@@ -11,6 +11,9 @@
 #include "src/board/board.h"
 #include "src/board/can_port.h"
 #include "src/board/motion_clock.h"
+#include "src/board/nvm.h"
+#include "src/drive/drive.h"
+#include "src/drive/pwm.h"
 #include "src/duet/duet_node.h"
 #include "src/duet/duet_wire.h"
 
@@ -24,6 +27,9 @@ static const duet_ops_t k_duet_ops =
     .reset          = board_reset,
     .tx_idle        = can_port_tx_idle,
     .unique_id      = board_unique_id,
+    .store_identity = board_store_identity,
+    .nvm_summary    = board_nvm_summary,
+    .drive_summary  = board_drive_summary,
 };
 
 static duet_node_t s_node;
@@ -60,19 +66,35 @@ int main(void)
     {
         CY_ASSERT(0);
     }
+    pwm_outputs_disconnect();       /* gate inputs low before anything else can run */
     __enable_irq();
 
     motion_clock_init();
 
-    /* TODO: read the address from EEPROM U16 (M952); until then every board uses the default,
-     * so commission one board at a time. */
-    const uint8_t address = DUET_DEFAULT_ADDRESS;
+    /* CAN address and bit timing come from the EEPROM (set with M952); a blank or damaged EEPROM
+     * leaves the defaults, so commission new boards one at a time. */
+    uint8_t address = DUET_DEFAULT_ADDRESS;
+    duet_can_timing_t timing;
+    duet_timing_default(&timing);
 
-    duet_node_init(&s_node, &k_duet_ops, address);
-    if (!can_port_init(address))
+    nvm_init();
+    nvm_identity_t stored;
+    if (nvm_load_identity(&stored))
+    {
+        address = stored.can_address;
+        if (stored.timing_valid)
+        {
+            timing = stored.timing;
+        }
+    }
+
+    duet_node_init(&s_node, &k_duet_ops, address, &timing);
+    if (!can_port_init(address, &timing))
     {
         CY_ASSERT(0);
     }
+
+    drive_init();
 
     for (;;)
     {
@@ -83,6 +105,7 @@ int main(void)
         }
         duet_node_poll(&s_node);
         can_port_poll();
+        drive_poll();
         update_leds(motion_clock_millis());
     }
 }
