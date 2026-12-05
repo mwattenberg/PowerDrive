@@ -11,6 +11,8 @@ Read in order:
 | [01_architecture.md](01_architecture.md) | 1 — Architecture | Block diagram, sheet tree, per-sheet interface tables, global net list |
 | [02_design_calculations.md](02_design_calculations.md) | 2 — Calculations | The complete list of numbers that must be computed, with status |
 | [03_bom_candidates.md](03_bom_candidates.md) | 3 — Part selection | Real parts picked for Q7, half-bridge FETs, gate driver, current sensor, input connector |
+| [04_firmware_duet_can.md](04_firmware_duet_can.md) | Firmware | Duet 3 CAN-FD expansion protocol: how PowerDrive appears to RepRapFirmware as a CAN driver board |
+| [05_rev2_notes.md](05_rev2_notes.md) | Rev 2 | Changes for the next board revision (commutation-loop vias, output snubber footprints) and the matching rev 1 bring-up checks |
 
 Datasheets for selected parts live in [`Datasheets/`](Datasheets/). Workflow rules for this
 folder live in the `kicad-design-workflow` skill. No KiCAD interaction happens for Phases 0–3;
