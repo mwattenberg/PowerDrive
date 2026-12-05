@@ -185,7 +185,8 @@ Use PowerScope or the debugger on `g_drive`, `g_drive_cmd`, `g_drive_params`. Bu
 - Dead-time voltage compensation (calibration C3) and adaptive dead time; at 44 ns and 12 V the dead-time error is about
   `Vbus * t_dead * f_pwm ≈ 53 mV` per edge pair, noticeable at low current.
 - Online R tracking, motor identification (Design/04 section 12.2 S1..S3).
-- Temperature and 5 V monitoring (the slow ADC group is configured but not triggered), `FAULT_HW` readback, eFuse supervision.
+- Temperature and 5 V monitoring (the slow ADC group is configured but not triggered), `FAULT_HW` readback, and connecting the eFuse
+  telemetry/faults (section 11) to the drive state machine (`FAULT`/`PWRGD` pins, `STATUS_FAULTS`).
 - Duet glue: `setMotorCurrents`, `setDriverStates`, `m569`; `board_safe_state()` still just trips.
 
 ## 10. Verified on a scope (bench build, bare PSC3M6 kit)
@@ -206,4 +207,26 @@ Four scope channels (500 MS/s) against the programmed pattern:
 
 Other bench patterns: `BENCH=1` gives every leg its own frequency (identify pins by frequency, legs unsynchronised by design), `BENCH=2` a mirrored
 70/30 and 60/40 pattern. System clocks read 180 MHz from the running firmware; the PowerScope USB stream runs at 30.00 kHz.
+
+## 11. Input eFuse (XDP720) over PMBus
+
+`src/board/xdp720.c/.h`, on the internal I2C bus (SCB2, P7.0 SCL / P7.1 SDA) that the EEPROM shares through `src/board/i2c_bus.c`
+(one master context; main-loop context only). **Written from the preliminary datasheet v0.98 without the part: nothing has run on
+hardware.** The bring-up checklist is at the bottom of `xdp720.h`.
+
+- **Address 0x10** (ADDR pin open = PRIMARY, PMBUS_CFG default). `xdp720_init()` probes it; if it does not answer, every call is a no-op.
+- **Telemetry** `xdp720_poll()` (main loop) reads one register per call, at most every 5 ms: VIN, VOUT, IOUT, PIN, MOSFET and
+  controller temperature, STATUS_WORD, STATUS_FAULTS, STATUS_WARNS. Direct-format coefficients from Table 14 are applied inside
+  (V: m 4653 R -2; I: m 24668 R -4; P: m 4486 R -1; temperatures with offsets). Current and power depend on the IMON resistor
+  (`rimon_kohm`, **2 k is the datasheet example, confirm against the schematic**) and gain (18.2 uA/A default).
+- **Configuration** `xdp720_configure()` writes the input UV/OV fault and warning limits, the overcurrent warning, system, local
+  and severe overcurrent limits, start-up current, OVIN backup limit and IMON gain. It runs at every start (volatile memory only;
+  OTP is deliberately not touched). Proposed values (`xdp720_config_defaults`, review under OQ-32): UV fault 20 V / warn 22 V,
+  OV fault 58 V / warn 54 V, OC warn 15 A, system OC 25 A, local OC 30 A, severe OC 44 A.
+- Also: `xdp720_clear_faults()`, `xdp720_set_output()` (OPERATION), `xdp720_read_iout_peak()`, FAULT and PWRGD pin readers, raw word
+  access.
+- **Not implemented yet:** PEC, READ_EIN energy (block read), other peak/valley values, SMBALERT/ARA, fault enable/mask, GPO
+  and timer configuration, secondary-device settings. The configuration bit positions come from the datasheet's electrical table
+  (the register bit-field chapter is not in v0.98); read every register back on the first board.
+- Not connected to the drive yet: an eFuse fault does not stop the drive, and the drive does not wait for PWRGD.
 

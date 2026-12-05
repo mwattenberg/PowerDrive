@@ -17,6 +17,7 @@
 #include "src/drive/pwm.h"
 #include "src/duet/duet_node.h"
 #include "src/duet/duet_wire.h"
+#include "src/board/xdp720.h"
 #include "src/powerscope/PowerScope.h"
 #include "src/powerscope/PowerScope_USB.h"
 #include "src/powerscope/ps_channels.h"
@@ -101,6 +102,14 @@ int main(void)
         CY_ASSERT(0);
     }
 
+    /* input eFuse: limits are volatile, so program them after every power-up */
+    if (xdp720_init(XDP720_DEFAULT_ADDRESS))
+    {
+        xdp720_config_t efuse;
+        xdp720_config_defaults(&efuse);
+        (void)xdp720_configure(&efuse);
+    }
+
     drive_init();
     PowerScope_init(ps_channels_read, &PowerScope_USB_transport);     /* USB telemetry stream */
 
@@ -114,6 +123,7 @@ int main(void)
         duet_node_poll(&s_node);
         can_port_poll();
         drive_poll();
+        xdp720_poll(motion_clock_millis());
         PowerScope_task();
         update_leds(motion_clock_millis());
     }
