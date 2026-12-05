@@ -136,6 +136,7 @@ extern volatile float    jl_ol_mod, jl_ol_freq_hz, jl_ol_offset_turns;
 extern volatile float    jl_id_ref, jl_iq_ref, jl_freq_e_hz, jl_theta_e_turns, jl_v_alpha_ref, jl_v_beta_ref;
 extern volatile uint32_t jl_state, jl_faults, jl_block_reason;
 extern volatile float    jl_i_w1, jl_i_w2, jl_vbus_v, jl_cpu_load_pct;
+extern volatile uint32_t jl_period_count, jl_fast_busy_cycles, jl_slow_busy_cycles, jl_fast_cycles_max, jl_slow_cycles_max, jl_overruns;
 
 extern drive_cmd_t        g_drive_cmd;
 extern drive_params_t     g_drive_params;
