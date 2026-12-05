@@ -16676,7 +16676,7 @@
 				)
 			)
 		)
-		(property "Value" "24AA01"
+		(property "Value" "24LC64"
 			(at 309.88 167.64 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16697,7 +16697,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/24AA0-24LC01B-24FC01-Data-Sheet-20001711L.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/aemDocuments/documents/MPD/ProductDocuments/DataSheets/24AA64-24FC64-24LC64-64-Kbit-I2C-Serial-EEPROM-DS20001189.pdf"
 			(at 309.88 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -16708,7 +16708,7 @@
 				)
 			)
 		)
-		(property "Description" "1Kbit I2C Serial EEPROM, fixed address 0x50 (A0-A2 not connected), SOIC-8"
+		(property "Description" "64Kbit I2C Serial EEPROM, 2-byte word address, 32-byte page, fixed address 0x50 (A0-A2 not bonded), SOT-23-5"
 			(at 309.88 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -16719,7 +16719,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C122877"
+		(property "LCSC" "C511267"
 			(at 309.88 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -16730,7 +16730,7 @@
 				)
 			)
 		)
-		(property "MPN" "24AA01T-I/OT"
+		(property "MPN" "24LC64T-I/OT"
 			(at 309.88 157.48 0)
 			(hide yes)
 			(show_name no)
