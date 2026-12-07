@@ -1,0 +1,297 @@
+diff --git a/Firmware/PowerDrive/src/drive/drive.c b/Firmware/PowerDrive/src/drive/drive.c
+index 3abe744..649d937 100644
+--- a/Firmware/PowerDrive/src/drive/drive.c
++++ b/Firmware/PowerDrive/src/drive/drive.c
+@@ -33,7 +33,7 @@
+ /* current sensor offset: zero field gives mid-supply, so the raw offset must be close to half scale */
+ #define OFFSET_MID_COUNTS       2048.0f
+ #define OFFSET_TOLERANCE_COUNTS 400.0f
+-#define OFFSET_EMA_FACTOR       (1.0f / 2048.0f)    /* 10 ms time constant at 200 kHz per leg */
++#define OFFSET_EMA_SHIFT        11u                 /* 1/2048: 10 ms time constant at 200 kHz per leg */
+ #define OFFSET_VALID_SAMPLES    4096u           /* 20 ms at 200 kHz per leg */
+ 
+ /* protection debounce, in control periods */
+@@ -57,22 +57,37 @@ drive_params_t    g_drive_params;
+ drive_telemetry_t g_drive;
+ 
+ static current_ctrl_t s_cc;
+-static float          s_offset[DRIVE_NUM_LEGS];
+ static uint32_t       s_offset_samples[2];          /* per winding */
+ 
+-/* What the slow loop hands to the fast per-winding loops */
++/* The fast loops are integer only (no FPU context, no conversions). Units: currents Q10 (1 LSB = 1/1024 A), offsets in
++ * counts * 256, voltages as compare-register units: delta_cc = v * PERIOD_REG / (2 Vbus), so leg X gets
++ * cc0 = PERIOD/2 - delta and leg Y cc0 = PERIOD/2 + delta (see pwm.c). The slow loop converts everything to and from float. */
+ typedef struct
+ {
+-    volatile float i_ref[2];        /* A, per winding */
+-    volatile float v_ff[2];         /* V, feed-forward voltage per winding */
+-    volatile float kp;              /* V/A */
+-    volatile float v_limit;         /* V, per winding */
+-    volatile float inv2vbus;        /* 0.5 / Vbus: duty = 0.5 + v * inv2vbus */
+-    volatile bool  run;             /* the fast loops drive the PWM only while this is set */
+-    volatile bool  sat;             /* a fast loop hit its voltage limit since the slow loop last looked */
++    volatile int32_t i_ref_q[2];    /* Q10 A, per winding */
++    volatile int32_t ff_cc[2];      /* feed-forward, compare units */
++    volatile int32_t kp16;          /* compare units per Q10 A, times 65536 */
++    volatile int32_t lim_cc;        /* delta limit, compare units */
++    volatile int32_t gain12[DRIVE_NUM_LEGS];    /* sign * A/count * 1024 * 4096 */
++    volatile int32_t trip256[DRIVE_NUM_LEGS];   /* overcurrent threshold in counts * 256 */
++    volatile bool    run;           /* the fast loops drive the PWM only while this is set */
++    volatile bool    sat;           /* a fast loop hit its limit since the slow loop last looked */
+ } fast_ctrl_t;
+ static fast_ctrl_t s_fast;
+ 
++/* what the fast loops measured, for the slow loop (which fills the float telemetry from it) */
++static struct
++{
++    volatile uint16_t raw[DRIVE_NUM_LEGS];
++    volatile uint16_t raw_vbus;
++    volatile int32_t  off_q8[DRIVE_NUM_LEGS];   /* counts * 256 */
++    volatile int32_t  ileg_q[DRIVE_NUM_LEGS];   /* Q10 A */
++    volatile int32_t  iw_q[2];
++    volatile int32_t  icm_q[2];
++    volatile int32_t  delta_cc[2];
++    volatile bool     offsets_valid;
++} s_m;
++
+ static const uint8_t k_adc_chan[DRIVE_NUM_LEGS] =
+ {
+     ADC_SAMP_IPHSA_CHAN_IDX, ADC_SAMP_IPHSB_CHAN_IDX, ADC_SAMP_IPHSC_CHAN_IDX, ADC_SAMP_IPHSD_CHAN_IDX,
+@@ -152,17 +167,16 @@ static inline void fast_winding(unsigned w, bool sample_vbus)
+ {
+     const uint32_t cyc_start = DWT->CYCCNT;
+     drive_telemetry_t *t = &g_drive;
+-    const drive_params_t *p = &g_drive_params;
+     const unsigned lx = 2u * w;
+     const unsigned ly = lx + 1u;
+ 
+-    const uint16_t raw_x = adc_read(k_adc_chan[lx]);
+-    const uint16_t raw_y = adc_read(k_adc_chan[ly]);
++    const int32_t rx = (int32_t)adc_read(k_adc_chan[lx]);
++    const int32_t ry = (int32_t)adc_read(k_adc_chan[ly]);
++    s_m.raw[lx] = (uint16_t)rx;
++    s_m.raw[ly] = (uint16_t)ry;
+     if (sample_vbus)
+     {
+-        const uint16_t raw_vbus = adc_read(ADC_SAMP_VBUS_CHAN_IDX);
+-        t->raw_vbus = raw_vbus;
+-        t->vbus_v = (float)raw_vbus * VBUS_V_PER_COUNT;
++        s_m.raw_vbus = adc_read(ADC_SAMP_VBUS_CHAN_IDX);
+     }
+ 
+     /* sensor offsets: tracked whenever the gates are off, frozen while driving */
+@@ -171,36 +185,36 @@ static inline void fast_winding(unsigned w, bool sample_vbus)
+     {
+         if (s_offset_samples[w] == 0u)
+         {
+-            s_offset[lx] = (float)raw_x;
+-            s_offset[ly] = (float)raw_y;
++            s_m.off_q8[lx] = rx << 8;
++            s_m.off_q8[ly] = ry << 8;
+         }
+         else
+         {
+-            s_offset[lx] += ((float)raw_x - s_offset[lx]) * OFFSET_EMA_FACTOR;
+-            s_offset[ly] += ((float)raw_y - s_offset[ly]) * OFFSET_EMA_FACTOR;
++            s_m.off_q8[lx] += ((rx << 8) - s_m.off_q8[lx]) >> OFFSET_EMA_SHIFT;
++            s_m.off_q8[ly] += ((ry << 8) - s_m.off_q8[ly]) >> OFFSET_EMA_SHIFT;
+         }
+-        t->offset_counts[lx] = s_offset[lx];
+-        t->offset_counts[ly] = s_offset[ly];
+         if (s_offset_samples[w] < OFFSET_VALID_SAMPLES)
+         {
+             ++s_offset_samples[w];
+         }
+-        t->offsets_valid = (s_offset_samples[0] >= OFFSET_VALID_SAMPLES) && (s_offset_samples[1] >= OFFSET_VALID_SAMPLES);
++        s_m.offsets_valid = (s_offset_samples[0] >= OFFSET_VALID_SAMPLES) && (s_offset_samples[1] >= OFFSET_VALID_SAMPLES);
+     }
+ 
+-    const float ix = p->i_sign[lx] * ((float)raw_x - s_offset[lx]) * p->i_amps_per_count[lx];
+-    const float iy = p->i_sign[ly] * ((float)raw_y - s_offset[ly]) * p->i_amps_per_count[ly];
+-    t->raw_leg[lx] = raw_x;
+-    t->raw_leg[ly] = raw_y;
+-    t->i_leg[lx] = ix;
+-    t->i_leg[ly] = iy;
+-    const float i_w = 0.5f * (ix - iy);
+-    if (w == 0u) { t->i_w1 = i_w; t->i_cm1 = 0.5f * (ix + iy); }
+-    else         { t->i_w2 = i_w; t->i_cm2 = 0.5f * (ix + iy); }
++    const int32_t dx = (rx << 8) - s_m.off_q8[lx];
++    const int32_t dy = (ry << 8) - s_m.off_q8[ly];
++    const int32_t ix = (int32_t)(((int64_t)dx * s_fast.gain12[lx]) >> 20);
++    const int32_t iy = (int32_t)(((int64_t)dy * s_fast.gain12[ly]) >> 20);
++    const int32_t iw = (ix - iy) >> 1;
++    s_m.ileg_q[lx] = ix;
++    s_m.ileg_q[ly] = iy;
++    s_m.iw_q[w] = iw;
++    s_m.icm_q[w] = (ix + iy) >> 1;
+ 
+     if (state == DRIVE_PRECHARGE || state == DRIVE_RUN)
+     {
+-        if (fabsf(ix) > p->i_leg_trip_a || fabsf(iy) > p->i_leg_trip_a)
++        const int32_t adx = (dx < 0) ? -dx : dx;
++        const int32_t ady = (dy < 0) ? -dy : dy;
++        if (adx > s_fast.trip256[lx] || ady > s_fast.trip256[ly])
+         {
+             trip(DRIVE_FAULT_OVERCURRENT);
+         }
+@@ -208,14 +222,14 @@ static inline void fast_winding(unsigned w, bool sample_vbus)
+ 
+     if (s_fast.run)
+     {
+-        bool sat = false;
+-        const float v = wc_step(s_fast.kp, s_fast.i_ref[w], i_w, s_fast.v_ff[w], s_fast.v_limit, &sat);
+-        const float dx = 0.5f + v * s_fast.inv2vbus;
+-        const float dy = 1.0f - dx;
+-        pwm_set_winding_duty(w, dx, dy);
+-        t->duty[lx] = dx;
+-        t->duty[ly] = dy;
+-        if (sat) { s_fast.sat = true; }
++        const int32_t err = s_fast.i_ref_q[w] - iw;
++        int32_t delta = s_fast.ff_cc[w] + (int32_t)(((int64_t)s_fast.kp16 * err) >> 16);
++        const int32_t lim = s_fast.lim_cc;
++        if (delta > lim)       { delta = lim;  s_fast.sat = true; }
++        else if (delta < -lim) { delta = -lim; s_fast.sat = true; }
++        const int32_t half = (int32_t)(PWM_PERIOD_REG / 2u);
++        pwm_set_winding_cc(w, (uint32_t)(half - delta), (uint32_t)(half + delta));
++        s_m.delta_cc[w] = delta;
+     }
+ 
+     const uint32_t cycles = DWT->CYCCNT - cyc_start;
+@@ -295,6 +309,13 @@ static void slow_isr(void)
+             }
+         }
+     }
++
++    /* what the slow loop itself needs from the fast loops' integer measurements */
++    t->i_w1 = (float)s_m.iw_q[0] * (1.0f / 1024.0f);
++    t->i_w2 = (float)s_m.iw_q[1] * (1.0f / 1024.0f);
++    t->i_cm1 = (float)s_m.icm_q[0] * (1.0f / 1024.0f);
++    t->i_cm2 = (float)s_m.icm_q[1] * (1.0f / 1024.0f);
++    t->vbus_v = (float)s_m.raw_vbus * VBUS_V_PER_COUNT;
+     const float i_w1 = t->i_w1;
+     const float i_w2 = t->i_w2;
+     const float vbus = t->vbus_v;
+@@ -472,13 +493,20 @@ static void slow_isr(void)
+         else
+         {
+         /* hand over to the fast loops (they run as soon as `run` is set) */
+-        s_fast.i_ref[0] = i_ref[0];
+-        s_fast.i_ref[1] = i_ref[1];
+-        s_fast.v_ff[0] = v_ff[0];
+-        s_fast.v_ff[1] = v_ff[1];
+-        s_fast.kp = kp;
+-        s_fast.v_limit = v_limit;
+-        s_fast.inv2vbus = 0.5f / vbus_div;
++        const float k_cc = (float)PWM_PERIOD_REG / (2.0f * vbus_div);       /* compare units per volt */
++        float lim = v_limit * k_cc;
++        const float lim_hard = (0.5f - PWM_DUTY_MIN) * (float)PWM_PERIOD_REG;
++        if (lim > lim_hard) { lim = lim_hard; }
++        s_fast.i_ref_q[0] = (int32_t)(i_ref[0] * 1024.0f);
++        s_fast.i_ref_q[1] = (int32_t)(i_ref[1] * 1024.0f);
++        s_fast.ff_cc[0] = (int32_t)(v_ff[0] * k_cc);
++        s_fast.ff_cc[1] = (int32_t)(v_ff[1] * k_cc);
++        s_fast.kp16 = (int32_t)(kp * k_cc * 64.0f);                         /* * 65536 / 1024 */
++        s_fast.lim_cc = (int32_t)lim;
++        const float dx1 = 0.5f + (float)s_m.delta_cc[0] * (1.0f / (float)PWM_PERIOD_REG);
++        const float dx2 = 0.5f + (float)s_m.delta_cc[1] * (1.0f / (float)PWM_PERIOD_REG);
++        t->duty[0] = dx1; t->duty[1] = 1.0f - dx1;
++        t->duty[2] = dx2; t->duty[3] = 1.0f - dx2;
+         if (t->state == DRIVE_RUN)              /* a trip above must not be undone */
+         {
+             s_fast.run = true;
+@@ -577,11 +605,18 @@ static void load_defaults(void)
+ static void apply_params_if_changed(void)
+ {
+     const drive_params_t *p = &g_drive_params;
+-    const float snap[6] = { p->r_ohm, p->l_henry, p->psi_vs_per_rad, p->bandwidth_hz, p->ki, 0.0f };
++    const float snap[6] = { p->r_ohm, p->l_henry, p->psi_vs_per_rad, p->bandwidth_hz, p->ki, p->i_leg_trip_a + p->i_amps_per_count[0] + p->i_amps_per_count[1] + p->i_amps_per_count[2] + p->i_amps_per_count[3]
++                           + p->i_sign[0] + 3.0f * p->i_sign[1] + 7.0f * p->i_sign[2] + 11.0f * p->i_sign[3] };
+     if (memcmp(snap, s_param_snapshot, sizeof snap) != 0)
+     {
+         const uint32_t irq = Cy_SysLib_EnterCriticalSection();
+         cc_configure(&s_cc, p->r_ohm, p->l_henry, p->psi_vs_per_rad, p->bandwidth_hz, p->ki, PWM_TS_S);
++        for (unsigned l = 0; l < DRIVE_NUM_LEGS; ++l)
++        {
++            const float apc = p->i_amps_per_count[l];
++            s_fast.gain12[l] = (int32_t)(p->i_sign[l] * apc * (1024.0f * 4096.0f));
++            s_fast.trip256[l] = (int32_t)(p->i_leg_trip_a / apc * 256.0f);
++        }
+         memcpy(s_param_snapshot, snap, sizeof snap);
+         Cy_SysLib_ExitCriticalSection(irq);
+     }
+@@ -607,7 +642,8 @@ void drive_init(void)
+     g_drive.state = DRIVE_OFF;
+     pwm_init();
+ 
+-    memset((void *)&s_fast, 0, sizeof s_fast);
++    s_fast.run = false;
++    s_fast.sat = false;
+     s_neutral_done = false;
+ 
+     /* the four fast interrupts: one per ADC group, each triggered by one leg's CC1 match */
+@@ -657,6 +693,20 @@ volatile float    jl_id_ref, jl_iq_ref, jl_freq_e_hz, jl_theta_e_turns, jl_v_alp
+ volatile uint32_t jl_state, jl_faults, jl_block_reason;
+ volatile float    jl_i_w1, jl_i_w2, jl_vbus_v, jl_cpu_load_pct;
+ 
++/* the rest of the float telemetry, from the fast loops' integers: main loop, not time critical */
++static void update_telemetry(void)
++{
++    drive_telemetry_t *t = &g_drive;
++    for (unsigned l = 0; l < DRIVE_NUM_LEGS; ++l)
++    {
++        t->raw_leg[l] = s_m.raw[l];
++        t->offset_counts[l] = (float)s_m.off_q8[l] * (1.0f / 256.0f);
++        t->i_leg[l] = (float)s_m.ileg_q[l] * (1.0f / 1024.0f);
++    }
++    t->raw_vbus = s_m.raw_vbus;
++    t->offsets_valid = s_m.offsets_valid;
++}
++
+ static void jl_sync(void)
+ {
+     drive_cmd_t *c = &g_drive_cmd;
+@@ -684,6 +734,7 @@ static void jl_sync(void)
+ 
+ void drive_poll(void)
+ {
++    update_telemetry();
+     jl_sync();
+     apply_params_if_changed();
+     update_cpu_load();
+diff --git a/Firmware/PowerDrive/src/drive/pwm.c b/Firmware/PowerDrive/src/drive/pwm.c
+index acc2ab1..be2acef 100644
+--- a/Firmware/PowerDrive/src/drive/pwm.c
++++ b/Firmware/PowerDrive/src/drive/pwm.c
+@@ -184,6 +184,16 @@ void pwm_set_winding_duty(unsigned winding, float duty_hs_x, float duty_hs_y)
+     set_leg(2u * winding + 1u, duty_hs_y);
+ }
+ 
++void pwm_set_winding_cc(unsigned winding, uint32_t cc0_x, uint32_t cc0_y)
++{
++    const unsigned x = 2u * winding;
++    const unsigned y = x + 1u;
++    Cy_TCPWM_PWM_SetCompare0BufVal(k_legs[x].hw, k_legs[x].num, cc0_x);
++    Cy_TCPWM_TriggerCaptureOrSwap_Single(k_legs[x].hw, k_legs[x].num);
++    Cy_TCPWM_PWM_SetCompare0BufVal(k_legs[y].hw, k_legs[y].num, cc0_y);
++    Cy_TCPWM_TriggerCaptureOrSwap_Single(k_legs[y].hw, k_legs[y].num);
++}
++
+ void pwm_set_adc_lead(unsigned winding, uint32_t valley_lead_clocks, uint32_t peak_lead_clocks)
+ {
+     const unsigned x = 2u * winding;
+diff --git a/Firmware/PowerDrive/src/drive/pwm.h b/Firmware/PowerDrive/src/drive/pwm.h
+index 6590ecb..06661a1 100644
+--- a/Firmware/PowerDrive/src/drive/pwm.h
++++ b/Firmware/PowerDrive/src/drive/pwm.h
+@@ -48,6 +48,10 @@ void pwm_set_duty(const float duty[DRIVE_NUM_LEGS]);
+ /* The same for the two legs of one winding (0 = A, B; 1 = C, D). This is what the fast current interrupts call. */
+ void pwm_set_winding_duty(unsigned winding, float duty_hs_x, float duty_hs_y);
+ 
++/* Integer fast path: the compare-0 register values (clocks << PWM_HR_BITS, already within 0..PWM_PERIOD_REG) of the two legs of
++ * one winding, centre aligned: cc0 = PERIOD * (1 - duty). No float, no clamping. Used by the fast current interrupts. */
++void pwm_set_winding_cc(unsigned winding, uint32_t cc0_x, uint32_t cc0_y);
++
+ /* ADC sampling instants of a winding. Each of the four legs raises one ADC trigger per period from its CC1 match:
+  * leg X (A or C) on the down slope, a little before its valley, leg Y (B or D) on the up slope, a little before its
+  * peak. The lead is in PWM clocks (180 MHz) before that extreme. Defaults are set in design.modus (180 = 1 us valley,
