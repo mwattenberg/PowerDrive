@@ -2853,7 +2853,7 @@
 				)
 			)
 		)
-		(property "Value" "SMCJ60A"
+		(property "Value" "SMAJ36A"
 			(at 72.39 45.72 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2863,7 +2863,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SMC"
+		(property "Footprint" "Diode_SMD:D_SMA"
 			(at 68.58 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -2874,7 +2874,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2312041002_hongjiacheng-SMAJ36A_C19077550.pdf"
 			(at 68.58 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -2885,7 +2885,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "TVS 400 W, 36 V standoff, 58.1 V clamp, SMA (bus capped at ~36 V to match 40 V FETs)"
 			(at 68.58 45.72 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2895,18 +2895,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C224057"
-			(at 68.58 45.72 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "SMCJ60A"
+		(property "LCSC" "C19077550"
 			(at 68.58 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -2917,7 +2906,18 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Littelfuse"
+		(property "MPN" "SMAJ36A"
+			(at 68.58 45.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "hongjiacheng"
 			(at 68.58 45.72 0)
 			(hide yes)
 			(show_name no)

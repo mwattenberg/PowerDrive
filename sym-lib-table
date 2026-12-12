@@ -7,4 +7,5 @@
 	(lib (name "WR_TBL") (type "KiCad") (uri "${KIPRJMOD}/Library/KiCad_WR-TBL (rev26b)/symbols/Connector_Wurth_WR-TBL.kicad_sym") (options "") (descr ""))
 	(lib (name "WE_HCC") (type "KiCad") (uri "${KIPRJMOD}/Library/KiCad_WE-HCC (rev26b)/symbols/Inductor_Wurth_WE-HCC.kicad_sym") (options "") (descr ""))
 	(lib (name "WR_USB") (type "KiCad") (uri "${KIPRJMOD}/Library/KiCad_WR-USB (rev26e)/symbols/Connector_Wurth_WR-USB.kicad_sym") (options "") (descr ""))
+	(lib (name "WE_CNSW") (type "KiCad") (uri "${KIPRJMOD}/Library/KiCad_WE-CNSW (rev26c)/symbols/Inductor_Wurth_WE-CNSW.kicad_sym") (options "") (descr "Wurth WE-CNSW common mode line filters"))
 )

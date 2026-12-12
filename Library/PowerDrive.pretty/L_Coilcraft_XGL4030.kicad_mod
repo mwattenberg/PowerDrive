@@ -3,9 +3,9 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "Coilcraft XGL4030 shielded power inductor, 4.0x4.0mm body, molded. Land pattern per Coilcraft datasheet (pads 2.37x3.4mm, 3.35mm pitch). Smaller replacement for XAL5030, same 2.2uH (XGL4030-222).")
+	(descr "Coilcraft XGL4030 shielded power inductor, 4.0x4.0mm body. Oversized universal land pattern: 5.0x5.0mm pad extent (pads 2.05x5.0mm, 0.9mm inner gap kept from the XGL4030 pattern) so 4x4 to 5x5mm inductors can be fitted.")
 	(property "Reference" "REF**"
-		(at 0 -2.95 0)
+		(at 0 -3.7 0)
 		(layer "F.SilkS")
 		(uuid "0630ff10-f228-475d-ab61-ec5b59af11c1")
 		(effects
@@ -16,7 +16,7 @@
 		)
 	)
 	(property "Value" "L_Coilcraft_XGL4030"
-		(at 0 2.95 0)
+		(at 0 3.7 0)
 		(layer "F.Fab")
 		(uuid "3e25b0fe-f64a-48d6-880c-d29c85b889ce")
 		(effects
@@ -51,8 +51,8 @@
 	(attr smd)
 	(duplicate_pad_numbers_are_jumpers no)
 	(fp_rect
-		(start -2.2 -2.3)
-		(end 2.2 2.3)
+		(start -2.7 -2.7)
+		(end 2.7 2.7)
 		(stroke
 			(width 0.12)
 			(type solid)
@@ -62,8 +62,8 @@
 		(uuid "8efd2189-06bb-4c91-b9d9-be2e4dee3e7a")
 	)
 	(fp_circle
-		(center -3.41 0)
-		(end -3.26 0)
+		(center -3.25 0)
+		(end -3.1 0)
 		(stroke
 			(width 0.1)
 			(type solid)
@@ -73,8 +73,8 @@
 		(uuid "e5af42fb-d2c9-4d3e-937f-b56624dacb51")
 	)
 	(fp_rect
-		(start -2.3 -2.4)
-		(end 2.3 2.4)
+		(start -2.75 -2.75)
+		(end 2.75 2.75)
 		(stroke
 			(width 0.05)
 			(type solid)
@@ -96,14 +96,14 @@
 		(uuid "e3913a4f-4635-4444-bd22-94a0e92e616e")
 	)
 	(pad "1" smd rect
-		(at -1.2 0)
-		(size 1.5 3.534998)
+		(at -1.475 0)
+		(size 2.05 5)
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(uuid "861ad00c-9a93-4dbb-b33c-814fe0eaa0b5")
 	)
 	(pad "2" smd rect
-		(at 1.2 0)
-		(size 1.5 3.5)
+		(at 1.475 0)
+		(size 2.05 5)
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(uuid "45501c8b-dce8-4285-b386-b63994124d1b")
 	)
