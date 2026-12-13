@@ -34,7 +34,7 @@
   (fp_line (start 2.9 -2.9) (end 2.9 2.9)
     (stroke (width 0.1) (type solid)) (layer "F.Fab") (tstamp 59b14258-31b5-4079-85d3-47f58163dcbe))
   (pad "1" smd custom (at -3 0) (size 0.3 6.3) (layers "F.Cu" "F.Paste" "F.Mask")
-    (zone_connect 0) (thermal_bridge_angle 45)
+    (zone_connect 2) (thermal_bridge_angle 45)
     (options (clearance outline) (anchor rect))
     (primitives
       (gr_poly
@@ -74,7 +74,7 @@
         (width 0) (fill yes))
     ) (tstamp b0651a18-f829-4954-8869-32bff50db4c5))
   (pad "2" smd custom (at 3 0) (size 0.3 6.3) (layers "F.Cu" "F.Paste" "F.Mask")
-    (zone_connect 0) (thermal_bridge_angle 45)
+    (zone_connect 2) (thermal_bridge_angle 45)
     (options (clearance outline) (anchor rect))
     (primitives
       (gr_poly
