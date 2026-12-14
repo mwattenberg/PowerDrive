@@ -4608,7 +4608,7 @@
 		(dnp no)
 		(uuid "cb982997-30e2-4fe2-afdd-6607d7bf64fb")
 		(property "Reference" "C1"
-			(at 87.376 59.69 0)
+			(at 90.6 61.3 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4618,7 +4618,7 @@
 			)
 		)
 		(property "Value" "100nF 100V"
-			(at 88.392 65.278 0)
+			(at 94.6 63.2 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5449,7 +5449,7 @@
 		(dnp no)
 		(uuid "fc9b75f3-c9d0-4991-ab87-4b1c5d7a15e8")
 		(property "Reference" "C2"
-			(at 98.552 74.93 0)
+			(at 96 76.1 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5459,7 +5459,7 @@
 			)
 		)
 		(property "Value" "1uF"
-			(at 99.06 80.01 0)
+			(at 96.2 78.5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

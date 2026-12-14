@@ -3733,6 +3733,7 @@
 		)
 		(property "Value" "GND"
 			(at 81.28 91.44 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3976,6 +3977,7 @@
 		)
 		(property "Value" "GND"
 			(at 121.92 91.44 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4421,6 +4423,7 @@
 		)
 		(property "Value" "GND"
 			(at 81.28 111.76 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4590,7 +4593,7 @@
 		(dnp no)
 		(uuid "f39d5129-8c31-44cd-bee4-cc8cc7f6cee2")
 		(property "Reference" "L8"
-			(at 173.99 104.14 0)
+			(at 173.99 86.7 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4600,7 +4603,7 @@
 			)
 		)
 		(property "Value" "744232090"
-			(at 173.99 101.6 0)
+			(at 173.99 88.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

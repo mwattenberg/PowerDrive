@@ -3782,7 +3782,7 @@
 		(dnp no)
 		(uuid "00d154a5-4290-492f-9541-fead0feffb1f")
 		(property "Reference" "R28"
-			(at 176.022 106.68 90)
+			(at 177.400 105.730 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3792,7 +3792,7 @@
 			)
 		)
 		(property "Value" "50m"
-			(at 173.99 106.68 90)
+			(at 177.400 107.630 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3894,7 +3894,7 @@
 		(dnp no)
 		(uuid "06dddb8c-1b98-4235-a497-b328230bd0dd")
 		(property "Reference" "U17"
-			(at 109.22 102.87 0)
+			(at 109.2 96.8 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3904,7 +3904,7 @@
 			)
 		)
 		(property "Value" "TDF10A01BG"
-			(at 109.22 127 0)
+			(at 109.2 98.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4082,7 +4082,7 @@
 		(dnp no)
 		(uuid "168d2cab-992e-48a2-89a0-0db48a31a524")
 		(property "Reference" "R115"
-			(at 144.272 124.46 90)
+			(at 146.253 123.510 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4092,7 +4092,7 @@
 			)
 		)
 		(property "Value" "15k"
-			(at 142.24 124.46 90)
+			(at 145.650 125.410 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4362,7 +4362,7 @@
 		(dnp no)
 		(uuid "37a15b98-8c58-4831-b4f9-c936bedb16bd")
 		(property "Reference" "R114"
-			(at 144.272 111.76 90)
+			(at 146.253 110.810 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4372,7 +4372,7 @@
 			)
 		)
 		(property "Value" "47k"
-			(at 142.494 111.252 90)
+			(at 145.650 112.710 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4617,25 +4617,25 @@
 		(dnp no)
 		(uuid "3ba5b639-fcd3-4e68-bc30-d4522ce6b445")
 		(property "Reference" "C110"
-			(at 125.095 127 0)
+			(at 129.473 128.590 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				
 			)
 		)
 		(property "Value" "1uF"
-			(at 125.095 132.08 0)
+			(at 128.870 130.490 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
@@ -5274,25 +5274,25 @@
 		(dnp no)
 		(uuid "5f701e99-5a99-4fe6-8724-cbf86e1d3982")
 		(property "Reference" "C67"
-			(at 154.305 106.68 0)
+			(at 158.080 108.270 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				
 			)
 		)
 		(property "Value" "22uF 25V"
-			(at 154.305 111.76 0)
+			(at 161.096 110.170 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
@@ -5454,25 +5454,25 @@
 		(dnp no)
 		(uuid "74a4ffa2-1fb7-44a3-9185-e7b23abc1917")
 		(property "Reference" "C109"
-			(at 125.095 105.41 0)
+			(at 129.473 107.000 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				
 			)
 		)
 		(property "Value" "100nF 50V"
-			(at 125.095 110.49 0)
+			(at 132.489 108.900 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
@@ -5557,25 +5557,25 @@
 		(dnp no)
 		(uuid "7bdb03c7-df7d-4db5-97c3-5b2a4806c0d9")
 		(property "Reference" "C111"
-			(at 81.915 107.95 0)
+			(at 86.293 109.540 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				
 			)
 		)
 		(property "Value" "1uF 25V"
-			(at 81.915 113.03 0)
+			(at 88.103 111.440 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
@@ -5660,7 +5660,7 @@
 		(dnp no)
 		(uuid "7ea724c8-d26a-4b54-8ab8-11a8cb3055df")
 		(property "Reference" "R26"
-			(at 90.932 121.92 90)
+			(at 85.490 120.970 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5670,7 +5670,7 @@
 			)
 		)
 		(property "Value" "27.4k"
-			(at 88.9 121.92 90)
+			(at 84.284 122.870 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6508,25 +6508,25 @@
 		(dnp no)
 		(uuid "ac162af1-7e7b-48ee-b77d-4c5167308fd7")
 		(property "Reference" "C6"
-			(at 46.355 46.99 0)
+			(at 39.1 56 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				
 			)
 		)
 		(property "Value" "100nF 100V"
-			(at 45.72 44.958 0)
+			(at 39.1 57.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
@@ -6941,25 +6941,25 @@
 		(dnp no)
 		(uuid "ce272c3a-5822-40cf-80b2-725da956ab65")
 		(property "Reference" "C70"
-			(at 69.215 107.95 0)
+			(at 64.170 109.540 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				
 			)
 		)
 		(property "Value" "22uF 25V"
-			(at 69.215 113.03 0)
+			(at 61.154 111.440 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
@@ -7044,7 +7044,7 @@
 		(dnp no)
 		(uuid "ce919b2f-01eb-4848-82bd-0ae46e96d0d5")
 		(property "Reference" "C7"
-			(at 93.472 37.846 0)
+			(at 91.436 38.420 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7054,7 +7054,7 @@
 			)
 		)
 		(property "Value" "100nF 50V"
-			(at 94.234 40.64 0)
+			(at 95.659 40.320 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7144,25 +7144,25 @@
 		(dnp no)
 		(uuid "d06400f6-69e6-43bc-b885-562540338ab2")
 		(property "Reference" "C5"
-			(at 31.115 46.99 0)
+			(at 26.674 48.580 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				
 			)
 		)
 		(property "Value" "100nF 100V"
-			(at 31.496 52.324 0)
+			(at 21.848 50.480 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
@@ -7246,25 +7246,25 @@
 		(dnp no)
 		(uuid "d490ea73-f53d-4e57-97a4-13a96456e221")
 		(property "Reference" "C12"
-			(at 174.625 111.76 0)
+			(at 169.580 113.350 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				
 			)
 		)
 		(property "Value" "47uF 10V"
-			(at 174.625 116.84 0)
+			(at 166.564 115.250 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
@@ -7349,7 +7349,7 @@
 		(dnp no)
 		(uuid "edf53d8a-eae3-4db8-9b5d-054821a3f193")
 		(property "Reference" "R40"
-			(at 129.54 42.164 90)
+			(at 132.950 41.910 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7550,7 +7550,7 @@
 		(dnp no)
 		(uuid "f614d864-1e05-4bde-ac7a-4afb717370fe")
 		(property "Reference" "C9"
-			(at 121.666 53.594 0)
+			(at 120.647 49.990 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7560,7 +7560,7 @@
 			)
 		)
 		(property "Value" "22uF 25V"
-			(at 122.682 55.88 0)
+			(at 124.266 51.890 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7650,25 +7650,25 @@
 		(dnp no)
 		(uuid "f82ba104-296b-4a55-b388-44403617ed58")
 		(property "Reference" "C38"
-			(at 183.515 106.68 0)
+			(at 187.290 108.270 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				
 			)
 		)
 		(property "Value" "22uF 25V"
-			(at 183.515 111.76 0)
+			(at 190.306 110.170 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
