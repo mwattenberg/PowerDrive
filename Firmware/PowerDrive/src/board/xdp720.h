@@ -43,6 +43,7 @@ typedef struct
     float vin_ov_warn_v;
     float vin_uv_fault_v;
     float vin_uv_warn_v;
+    float vout_uv_fault_v;      /* output undervoltage fault; keep below vin_uv_fault_v (datasheet 3.12.1.3) */
 
     /* Current limits at the MOSFET (amps). */
     float iout_oc_warn_a;       /* warning only */
@@ -110,6 +111,9 @@ bool xdp720_clear_faults(void);
 
 /* Turn the MOSFET off or on through OPERATION (in conjunction with the EN pin). */
 bool xdp720_set_output(bool on);
+
+/* Set the input undervoltage fault and warning limits (volatile). For bench bring-up from a low supply. */
+bool xdp720_set_uv_limits(float fault_v, float warn_v);
 
 /* Peak MOSFET current since the last call (the eFuse clears it on read). */
 bool xdp720_read_iout_peak(float *amps);

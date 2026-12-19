@@ -12,6 +12,8 @@ static cy_stc_scb_spi_context_t s_ctx;
 static bool s_initialised;
 static tli49012_stats_t s_stats;
 
+volatile uint8_t g_tli_tx[4], g_tli_rx[4];   /* last frame, bring-up debug */
+
 uint8_t tli49012_crc8(const uint8_t *data, unsigned len)
 {
     uint8_t crc = 0xFFu;                                /* seed */
@@ -104,6 +106,9 @@ static bool transact(uint8_t reg, bool write, uint16_t data, uint8_t clear_statu
         ++s_stats.timeouts;
         return false;
     }
+
+    /* bring-up debug: raw bytes of the last frame, readable through J-Link / PowerBench */
+    for (unsigned i = 0; i < 4u; i++) { g_tli_tx[i] = tx[i]; g_tli_rx[i] = rx[i]; }
 
     /* the response CRC covers the request's 7 bit address (with a leading zero) and the three response bytes */
     const uint8_t covered[4] = { (uint8_t)(tx[0] >> 1), rx[0], rx[1], rx[2] };

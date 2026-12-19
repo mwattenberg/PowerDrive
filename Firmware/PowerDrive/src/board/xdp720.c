@@ -16,6 +16,7 @@
 #define CMD_VIN_OV_WARN_LIMIT    0x57u
 #define CMD_VIN_UV_WARN_LIMIT    0x58u
 #define CMD_VIN_UV_FAULT_LIMIT   0x59u
+#define CMD_VOUT_UV_FAULT_LIMIT  0x44u       /* power-up default 0x05D1 = about 32 V: trips OUV on any lower bus */
 #define CMD_STATUS_WORD          0x79u
 #define CMD_READ_VIN             0x88u
 #define CMD_READ_VOUT            0x8Bu
@@ -142,6 +143,7 @@ void xdp720_config_defaults(xdp720_config_t *cfg)
     cfg->vin_ov_warn_v    = 54.0f;
     cfg->vin_uv_fault_v   = 20.0f;     /* below the 24 V minimum bus (A-04) with margin for sag */
     cfg->vin_uv_warn_v    = 22.0f;
+    cfg->vout_uv_fault_v  = 18.0f;     /* below the input UV limit, as the datasheet recommends (OUV vs UV latch-off) */
     cfg->iout_oc_warn_a   = 15.0f;     /* ceiling is 10.42 A, 20.83 A worst case (D-30) */
     cfg->sys_oc_fault_a   = 25.0f;
     cfg->local_oc_fault_a = 30.0f;
@@ -174,6 +176,7 @@ bool xdp720_configure(const xdp720_config_t *cfg)
         && xdp720_write_word(CMD_VIN_OV_WARN_LIMIT,  volts_to_code(cfg->vin_ov_warn_v))
         && xdp720_write_word(CMD_VIN_UV_FAULT_LIMIT, volts_to_code(cfg->vin_uv_fault_v))
         && xdp720_write_word(CMD_VIN_UV_WARN_LIMIT,  volts_to_code(cfg->vin_uv_warn_v))
+        && xdp720_write_word(CMD_VOUT_UV_FAULT_LIMIT, volts_to_code(cfg->vout_uv_fault_v))
         && xdp720_write_word(CMD_IOUT_OC_WARN_LIMIT, amps_to_code(cfg->iout_oc_warn_a))
         && update_field(CMD_I_SNS_CFG_1, 0x7FFFu, (uint16_t)((sys_oc << 7) | local_oc))
         && update_field(CMD_I_SNS_CFG_2, 0x01FFu, (uint16_t)((soc << 3) | (cfg->start_ilim & 7u)))
@@ -244,6 +247,14 @@ bool xdp720_set_output(bool on)
         return false;
     }
     return true;
+}
+
+bool xdp720_set_uv_limits(float fault_v, float warn_v)
+{
+    /* Volatile (not OTP). Bring-up use: lets the switch close from a low bench supply. */
+    return xdp720_write_word(CMD_VIN_UV_FAULT_LIMIT, volts_to_code(fault_v))
+        && xdp720_write_word(CMD_VIN_UV_WARN_LIMIT,  volts_to_code(warn_v))
+        && xdp720_write_word(CMD_VOUT_UV_FAULT_LIMIT, volts_to_code(fault_v * 0.5f));
 }
 
 bool xdp720_read_iout_peak(float *amps)

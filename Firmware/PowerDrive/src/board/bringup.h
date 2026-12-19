@@ -42,7 +42,15 @@ extern volatile float    jl_efuse_temp_mosfet_c, jl_efuse_temp_ctrl_c;
 extern volatile uint32_t jl_efuse_status_word, jl_efuse_warnings;
 extern volatile uint32_t jl_efuse_bus_errors;
 extern volatile uint32_t jl_efuse_clear_faults;   /* command: write 1 to send CLEAR_FAULTS, reset to 0 by the main loop */
+extern volatile uint32_t jl_adc_raw[16];          /* raw SAR results per channel */
+extern volatile float    jl_efuse_uv_fault_v;     /* bench: set > 0 to program that UV fault limit (warn = 0), then OFF/ON + CLEAR_FAULTS */
+extern volatile uint32_t jl_efuse_uv_result;      /* 0 idle, 1 applied, 2 bus error */
 /* jl_efuse_faults (STATUS_FAULTS) is defined with the drive mirrors in drive.h */
+
+/* ---- EEPROM self-test (see bringup.c) ---- */
+extern volatile uint32_t jl_eeprom_run_test;     /* command: write 1 to run, reset to 0 by the main loop */
+extern volatile uint32_t jl_eeprom_test;         /* 0 idle, 1 pass, 2 no ACK, 3 write failed, 4 read failed, 5 mismatch, 6 aliasing */
+extern volatile uint32_t jl_eeprom_mismatch_index, jl_eeprom_test_count;
 
 void bringup_poll(uint32_t now_ms);
 

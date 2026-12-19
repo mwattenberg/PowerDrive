@@ -55,7 +55,7 @@ APPNAME=mtb-example-ce240786-empty-app
 # IAR     -- IAR Compiler (must be installed separately)
 #
 # See also: CY_COMPILER_PATH below
-TOOLCHAIN=GCC_ARM
+TOOLCHAIN = GCC_ARM
 
 # Default build configuration. Options include:
 #
@@ -114,6 +114,12 @@ DEFINES=USBD_DISABLE_STANDARD_OUTPUT=1 USBD_NORTOS_TICKCNT_ENABLE=0
 #   BENCH=3  synchronised legs, a unique duty on each of the 8 pins.
 #   BENCH=4  open-loop sinusoidal modulation, winding 2 90 degrees behind winding 1 (a rotating vector);
 #            optional: BENCH_SINE_HZ=50 BENCH_SINE_AMPL=0.5 (amplitude as a fraction of Vbus, 0..0.9).
+ifeq ($(NOECO),1)
+DEFINES+=APP_NO_ECO=1
+endif
+ifeq ($(LEDTEST),1)
+DEFINES+=LED_TEST=1
+endif
 ifeq ($(BENCH),1)
 DEFINES+=BENCH_PWM_PATTERN=1
 endif

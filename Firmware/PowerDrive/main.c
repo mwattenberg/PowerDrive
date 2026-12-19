@@ -24,6 +24,17 @@
 #include "src/powerscope/PowerScope_USB.h"
 #include "src/powerscope/ps_channels.h"
 
+#ifdef LED_TEST
+/* LED_TEST=1 (make LEDTEST=1): tolerate a failing clock (e.g. crystal not starting) so main() is reached; the device
+ * then runs from the internal oscillator. Only blinks D2/D3, nothing else is started. */
+volatile uint32_t g_clock_error;
+volatile uint32_t g_eco_result[16], g_eco_status[16], g_eco_cfg[16], g_eco_config2_default;
+void cycfg_ClockStartupError(uint32_t error)
+{
+    g_clock_error = error;
+}
+#endif
+
 static const duet_ops_t k_duet_ops =
 {
     .send           = can_port_send,
@@ -69,11 +80,48 @@ static void update_leds(uint32_t now_ms)
 
 int main(void)
 {
+#ifdef LED_TEST
+    /* no cybsp_init(): its clock setup would hang on the missing crystal; run on the default clock */
+    Cy_GPIO_Pin_Init(PIN_LED_RUN_PORT, PIN_LED_RUN_PIN, &PIN_LED_RUN_config);
+    Cy_GPIO_Pin_Init(PIN_LED_FAULT_PORT, PIN_LED_FAULT_PIN, &PIN_LED_FAULT_config);
+    /* ECO diagnostic: try several crystal settings, result per try in g_eco_result[] (0 = started, 1 = bad param,
+     * 2 = timeout), status register after each try in g_eco_status[]. 100 ms timeout each. */
+    {
+        /* ECO on and left on, default trims from the driver, so the crystal pins can be probed */
+        (void)Cy_GPIO_Pin_FastInit(GPIO_PRT1, 0, CY_GPIO_DM_ANALOG, 0UL, HSIOM_SEL_GPIO);
+        (void)Cy_GPIO_Pin_FastInit(GPIO_PRT1, 1, CY_GPIO_DM_ANALOG, 0UL, HSIOM_SEL_GPIO);
+        g_eco_result[0] = (uint32_t)Cy_SysClk_EcoConfigure(16000000UL, 21u, 50u, 500u);
+        SRSS_CLK_ECO_CONFIG |= SRSS_CLK_ECO_CONFIG_ECO_EN_Msk;
+        Cy_SysLib_DelayUs(30000u);
+        g_eco_status[0] = SRSS_CLK_ECO_STATUS & 3u;
+        g_eco_config2_default = SRSS_CLK_ECO_CONFIG2;
+    }
+    for (;;)
+    {
+        Cy_GPIO_Write(PIN_LED_RUN_PORT, PIN_LED_RUN_PIN, 1u);
+        Cy_GPIO_Write(PIN_LED_FAULT_PORT, PIN_LED_FAULT_PIN, 0u);
+        for (volatile uint32_t i = 0; i < 4800u; i++) { }
+        Cy_GPIO_Write(PIN_LED_RUN_PORT, PIN_LED_RUN_PIN, 0u);
+        Cy_GPIO_Write(PIN_LED_FAULT_PORT, PIN_LED_FAULT_PIN, 1u);
+        for (volatile uint32_t i = 0; i < 4800u; i++) { }
+    }
+#endif
     if (cybsp_init() != CY_RSLT_SUCCESS)
     {
         CY_ASSERT(0);
     }
     pwm_outputs_disconnect();       /* gate inputs low before anything else can run */
+#ifdef LED_TEST
+    for (;;)
+    {
+        Cy_GPIO_Write(PIN_LED_RUN_PORT, PIN_LED_RUN_PIN, 1u);
+        Cy_GPIO_Write(PIN_LED_FAULT_PORT, PIN_LED_FAULT_PIN, 0u);
+        Cy_SysLib_Delay(300u);
+        Cy_GPIO_Write(PIN_LED_RUN_PORT, PIN_LED_RUN_PIN, 0u);
+        Cy_GPIO_Write(PIN_LED_FAULT_PORT, PIN_LED_FAULT_PIN, 1u);
+        Cy_SysLib_Delay(300u);
+    }
+#endif
 #ifdef BENCH_PWM_PATTERN
     bench_pwm_run();                /* bench only: fixed open-loop PWM, never returns */
 #endif
