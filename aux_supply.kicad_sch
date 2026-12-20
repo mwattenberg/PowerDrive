@@ -160,6 +160,172 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Device:D_Zener"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "D_Zener"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Zener diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "D_Zener_0_1"
+				(polyline
+					(pts
+						(xy -1.27 -1.27) (xy -1.27 1.27) (xy -0.762 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 0) (xy -1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -1.27) (xy 1.27 1.27) (xy -1.27 0) (xy 1.27 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "D_Zener_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Device:FerriteBead"
 			(pin_numbers
 				(hide yes)
@@ -2849,6 +3015,12 @@
 		(uuid "bd2c4240-1ac2-4eb2-919f-c7bb713f7571")
 	)
 	(junction
+		(at 142.24 69.85)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c65bb0fe-e1b4-4908-bfc9-3d84b6f37cb8")
+	)
+	(junction
 		(at 153.67 102.87)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -2895,6 +3067,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "eb9bb583-8698-4d9d-9bf0-38df2871584f")
+	)
+	(junction
+		(at 198.12 102.87)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "fb120d1f-8302-4b6d-83b8-23528b6637bb")
 	)
 	(junction
 		(at 142.24 102.87)
@@ -3102,6 +3280,16 @@
 	)
 	(wire
 		(pts
+			(xy 142.24 35.56) (xy 142.24 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3e3a8d6d-a4ee-41b2-ba99-1611874454bd")
+	)
+	(wire
+		(pts
 			(xy 129.54 35.56) (xy 142.24 35.56)
 		)
 		(stroke
@@ -3212,6 +3400,16 @@
 	)
 	(wire
 		(pts
+			(xy 157.48 53.34) (xy 157.48 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "61b0d63e-8a15-4ddd-91e1-f2e7ec27cb1c")
+	)
+	(wire
+		(pts
 			(xy 68.58 102.87) (xy 93.98 102.87)
 		)
 		(stroke
@@ -3312,6 +3510,16 @@
 	)
 	(wire
 		(pts
+			(xy 142.24 35.56) (xy 157.48 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7998d6d4-440a-4181-91e5-9e4f79927a13")
+	)
+	(wire
+		(pts
 			(xy 129.54 35.56) (xy 129.54 38.1)
 		)
 		(stroke
@@ -3339,16 +3547,6 @@
 			(type default)
 		)
 		(uuid "7abe1d47-0b10-4889-84b3-046e961e775b")
-	)
-	(wire
-		(pts
-			(xy 142.24 35.56) (xy 142.24 45.72)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7b3aa37f-a7b7-4580-8fa8-662df756892d")
 	)
 	(wire
 		(pts
@@ -3382,6 +3580,16 @@
 	)
 	(wire
 		(pts
+			(xy 157.48 35.56) (xy 157.48 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7e1454e2-d2e3-499d-8c51-a8cd453e0bcc")
+	)
+	(wire
+		(pts
 			(xy 81.28 114.3) (xy 81.28 116.84)
 		)
 		(stroke
@@ -3409,6 +3617,16 @@
 			(type default)
 		)
 		(uuid "87ff8f01-c2b1-42c3-96e1-905dc9c82bd1")
+	)
+	(wire
+		(pts
+			(xy 142.24 69.85) (xy 157.48 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "88a28ce3-7eb6-4e16-9f3b-83799a55a8bd")
 	)
 	(wire
 		(pts
@@ -3592,6 +3810,16 @@
 	)
 	(wire
 		(pts
+			(xy 198.12 115.57) (xy 198.12 118.11)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bacedbf0-5def-4bda-bc7e-874cca4a9060")
+	)
+	(wire
+		(pts
 			(xy 93.98 107.95) (xy 93.98 102.87)
 		)
 		(stroke
@@ -3732,6 +3960,16 @@
 	)
 	(wire
 		(pts
+			(xy 198.12 102.87) (xy 198.12 107.95)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f7dbe5a8-b7a0-4800-95f0-5cd006086692")
+	)
+	(wire
+		(pts
 			(xy 129.54 35.56) (xy 116.84 35.56)
 		)
 		(stroke
@@ -3782,7 +4020,7 @@
 		(dnp no)
 		(uuid "00d154a5-4290-492f-9541-fead0feffb1f")
 		(property "Reference" "R28"
-			(at 177.400 105.730 0)
+			(at 177.4 105.73 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3792,7 +4030,7 @@
 			)
 		)
 		(property "Value" "50m"
-			(at 177.400 107.630 0)
+			(at 177.4 107.63 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3995,6 +4233,83 @@
 	)
 	(symbol
 		(lib_id "power:GND")
+		(at 198.12 118.11 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0dba3934-8794-443b-8221-6ace50a23609")
+		(property "Reference" "#PWR0120"
+			(at 198.12 124.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 198.12 121.92 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 198.12 118.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 198.12 118.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 198.12 118.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "dd4e2896-67ce-40ac-a116-280bc800eb1b")
+		)
+		(instances
+			(project "PowerDrive"
+				(path "/b54e10b6-e0ae-46ff-a5a2-f30ba0add07f/46e0d46f-bec9-44f6-a041-a13cad7cf0c8"
+					(reference "#PWR0120")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
 		(at 109.22 134.62 0)
 		(unit 1)
 		(body_style 1)
@@ -4082,7 +4397,7 @@
 		(dnp no)
 		(uuid "168d2cab-992e-48a2-89a0-0db48a31a524")
 		(property "Reference" "R115"
-			(at 146.253 123.510 0)
+			(at 146.253 123.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4092,7 +4407,7 @@
 			)
 		)
 		(property "Value" "15k"
-			(at 145.650 125.410 0)
+			(at 145.65 125.41 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4250,6 +4565,230 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:D_Zener")
+		(at 157.48 49.53 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "22a46d9d-c285-4671-819e-9d51983eb0ae")
+		(property "Reference" "D11"
+			(at 160.02 49.53 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "BZT52C5V6"
+			(at 154.94 49.53 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SOD-123"
+			(at 157.48 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 157.48 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "5.6V 500mW zener clamp on +5V rail (overvoltage backstop)"
+			(at 157.48 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C173406"
+			(at 157.48 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "BZT52C5V6"
+			(at 157.48 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "JLCPCB"
+			(at 157.48 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "ce37e878-b4a8-4a8d-8cb6-ee2ba7b96f1a")
+		)
+		(pin "1"
+			(uuid "ea7615d4-224a-4ca3-b5ef-c46521ed7fd7")
+		)
+		(instances
+			(project "PowerDrive"
+				(path "/b54e10b6-e0ae-46ff-a5a2-f30ba0add07f/46e0d46f-bec9-44f6-a041-a13cad7cf0c8"
+					(reference "D11")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:D_Zener")
+		(at 198.12 111.76 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "274e7388-5332-41e2-ab87-1ac442129a55")
+		(property "Reference" "D10"
+			(at 200.66 111.76 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "BZT52C3V9"
+			(at 195.58 111.76 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SOD-123"
+			(at 198.12 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 198.12 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "3.9V 500mW zener clamp on +3.3V rail (MCU overvoltage backstop)"
+			(at 198.12 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C2114"
+			(at 198.12 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "BZT52C3V9"
+			(at 198.12 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "JLCPCB"
+			(at 198.12 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "04295308-7fd5-471c-9165-1a918154bf13")
+		)
+		(pin "1"
+			(uuid "3f9a4a8a-9200-4a06-a31e-2ffdacc3946c")
+		)
+		(instances
+			(project "PowerDrive"
+				(path "/b54e10b6-e0ae-46ff-a5a2-f30ba0add07f/46e0d46f-bec9-44f6-a041-a13cad7cf0c8"
+					(reference "D10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:L")
 		(at 133.35 102.87 90)
 		(unit 1)
@@ -4270,7 +4809,7 @@
 				)
 			)
 		)
-		(property "Value" "22uH_SWPA4030S220MT"
+		(property "Value" "4.7uH_74404042047"
 			(at 133.35 100.965 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4280,7 +4819,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_Sunlord_SWPA4030S"
+		(property "Footprint" "PowerDrive:L_Wurth_WE-LQS-4018"
 			(at 133.35 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -4302,7 +4841,7 @@
 				)
 			)
 		)
-		(property "Description" "Inductor"
+		(property "Description" "WE-LQS 4018 (4.0x3.7x1.8 mm) semi-shielded power inductor 4.7uH, 5V to 3.3V buck at 1 MHz FCCM"
 			(at 133.35 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -4313,7 +4852,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C83472"
+		(property "LCSC" ""
 			(at 133.35 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -4324,7 +4863,29 @@
 				)
 			)
 		)
-		(property "Sourcing" "JLCPCB"
+		(property "Sourcing" "Self"
+			(at 133.35 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "74404042047"
+			(at 133.35 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Wurth Elektronik"
 			(at 133.35 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -4362,7 +4923,7 @@
 		(dnp no)
 		(uuid "37a15b98-8c58-4831-b4f9-c936bedb16bd")
 		(property "Reference" "R114"
-			(at 146.253 110.810 0)
+			(at 146.253 110.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4372,7 +4933,7 @@
 			)
 		)
 		(property "Value" "47k"
-			(at 145.650 112.710 0)
+			(at 145.65 112.71 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4617,25 +5178,23 @@
 		(dnp no)
 		(uuid "3ba5b639-fcd3-4e68-bc30-d4522ce6b445")
 		(property "Reference" "C110"
-			(at 129.473 128.590 0)
+			(at 129.473 128.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Value" "1uF"
-			(at 128.870 130.490 0)
+			(at 128.87 130.49 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
@@ -5274,25 +5833,23 @@
 		(dnp no)
 		(uuid "5f701e99-5a99-4fe6-8724-cbf86e1d3982")
 		(property "Reference" "C67"
-			(at 158.080 108.270 0)
+			(at 158.08 108.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Value" "22uF 25V"
-			(at 161.096 110.170 0)
+			(at 161.096 110.17 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
@@ -5454,25 +6011,23 @@
 		(dnp no)
 		(uuid "74a4ffa2-1fb7-44a3-9185-e7b23abc1917")
 		(property "Reference" "C109"
-			(at 129.473 107.000 0)
+			(at 129.473 107 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Value" "100nF 50V"
-			(at 132.489 108.900 0)
+			(at 132.489 108.9 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
@@ -5557,25 +6112,23 @@
 		(dnp no)
 		(uuid "7bdb03c7-df7d-4db5-97c3-5b2a4806c0d9")
 		(property "Reference" "C111"
-			(at 86.293 109.540 0)
+			(at 86.293 109.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Value" "1uF 25V"
-			(at 88.103 111.440 0)
+			(at 88.103 111.44 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
@@ -5660,7 +6213,7 @@
 		(dnp no)
 		(uuid "7ea724c8-d26a-4b54-8ab8-11a8cb3055df")
 		(property "Reference" "R26"
-			(at 85.490 120.970 0)
+			(at 85.49 120.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5670,7 +6223,7 @@
 			)
 		)
 		(property "Value" "27.4k"
-			(at 84.284 122.870 0)
+			(at 84.284 122.87 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6515,7 +7068,6 @@
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Value" "100nF 100V"
@@ -6526,7 +7078,6 @@
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
@@ -6941,25 +7492,23 @@
 		(dnp no)
 		(uuid "ce272c3a-5822-40cf-80b2-725da956ab65")
 		(property "Reference" "C70"
-			(at 64.170 109.540 0)
+			(at 64.17 109.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Value" "22uF 25V"
-			(at 61.154 111.440 0)
+			(at 61.154 111.44 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
@@ -7044,7 +7593,7 @@
 		(dnp no)
 		(uuid "ce919b2f-01eb-4848-82bd-0ae46e96d0d5")
 		(property "Reference" "C7"
-			(at 91.436 38.420 0)
+			(at 91.436 38.42 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7054,7 +7603,7 @@
 			)
 		)
 		(property "Value" "100nF 50V"
-			(at 95.659 40.320 0)
+			(at 95.659 40.32 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7144,25 +7693,23 @@
 		(dnp no)
 		(uuid "d06400f6-69e6-43bc-b885-562540338ab2")
 		(property "Reference" "C5"
-			(at 26.674 48.580 0)
+			(at 26.674 48.58 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Value" "100nF 100V"
-			(at 21.848 50.480 0)
+			(at 21.848 50.48 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
@@ -7246,25 +7793,23 @@
 		(dnp no)
 		(uuid "d490ea73-f53d-4e57-97a4-13a96456e221")
 		(property "Reference" "C12"
-			(at 169.580 113.350 0)
+			(at 169.58 113.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Value" "47uF 10V"
-			(at 166.564 115.250 0)
+			(at 166.564 115.25 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
@@ -7349,7 +7894,7 @@
 		(dnp no)
 		(uuid "edf53d8a-eae3-4db8-9b5d-054821a3f193")
 		(property "Reference" "R40"
-			(at 132.950 41.910 0)
+			(at 132.95 41.91 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7550,7 +8095,7 @@
 		(dnp no)
 		(uuid "f614d864-1e05-4bde-ac7a-4afb717370fe")
 		(property "Reference" "C9"
-			(at 120.647 49.990 0)
+			(at 120.647 49.99 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7560,7 +8105,7 @@
 			)
 		)
 		(property "Value" "22uF 25V"
-			(at 124.266 51.890 0)
+			(at 124.266 51.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7650,25 +8195,23 @@
 		(dnp no)
 		(uuid "f82ba104-296b-4a55-b388-44403617ed58")
 		(property "Reference" "C38"
-			(at 187.290 108.270 0)
+			(at 187.29 108.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Value" "22uF 25V"
-			(at 190.306 110.170 0)
+			(at 190.306 110.17 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"

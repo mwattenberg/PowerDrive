@@ -4053,7 +4053,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SRV05-4"
+		(property "Value" "TVS3V3L4U"
 			(at 180.34 138.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4075,7 +4075,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub/Collateral/SRV05-4-D.PDF"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C28642315.html"
 			(at 172.72 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -4086,7 +4086,7 @@
 				)
 			)
 		)
-		(property "Description" "ESD Protection Diodes with Low Clamping Voltage, SOT-23-6"
+		(property "Description" "4-line 3.3V ESD TVS array, SOT-23-6 (pin 2 GND, pin 5 NC)"
 			(at 172.72 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -4097,7 +4097,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C7420376"
+		(property "LCSC" "C28642315"
 			(at 172.72 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -4119,7 +4119,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "hongjiacheng"
+		(property "Manufacturer" "TECH PUBLIC"
 			(at 172.72 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -4130,7 +4130,7 @@
 				)
 			)
 		)
-		(property "MPN" "SRV05-4"
+		(property "MPN" "TVS3V3L4U"
 			(at 172.72 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -4847,7 +4847,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "Sourcing" "Self"
+			(at 173.99 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Transistor_FET:AO3401A")
 		(at 147.32 78.74 90)

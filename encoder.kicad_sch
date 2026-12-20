@@ -3011,25 +3011,23 @@
 		(dnp no)
 		(uuid "1341a590-45de-4831-88ee-d8c9cab09bf8")
 		(property "Reference" "C105"
-			(at 178.433 134.940 0)
+			(at 178.433 134.94 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Value" "100nF 50V"
-			(at 181.449 136.840 0)
+			(at 181.449 136.84 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
@@ -3864,7 +3862,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SRV05-4"
+		(property "Value" "TVS3V3L4U"
 			(at 137.16 104.14 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3908,7 +3906,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C7420376"
+		(property "LCSC" "C28642315"
 			(at 134.62 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -3919,7 +3917,7 @@
 				)
 			)
 		)
-		(property "MPN" "SRV05-4"
+		(property "MPN" "TVS3V3L4U"
 			(at 134.62 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -3930,7 +3928,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "hongjiacheng"
+		(property "Manufacturer" "TECH PUBLIC"
 			(at 134.62 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -4145,25 +4143,23 @@
 		(dnp no)
 		(uuid "755e2094-8d35-4792-ba88-e339f62efdec")
 		(property "Reference" "C106"
-			(at 40.007 143.830 0)
+			(at 40.007 143.83 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Value" "100nF 50V"
-			(at 36.991 145.730 0)
+			(at 36.991 145.73 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
@@ -4845,25 +4841,23 @@
 		(dnp no)
 		(uuid "c759e2b0-6332-43f9-860a-13f776a0220d")
 		(property "Reference" "C107"
-			(at 89.533 147.640 0)
+			(at 89.533 147.64 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Value" "1nF"
-			(at 88.930 149.540 0)
+			(at 88.93 149.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
@@ -5102,25 +5096,23 @@
 		(dnp no)
 		(uuid "ceaed819-315c-484c-8701-9c644e00ca85")
 		(property "Reference" "C31"
-			(at 132.110 43.500 0)
+			(at 132.11 43.5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Value" "100nF 50V"
-			(at 135.729 45.400 0)
+			(at 135.729 45.4 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
