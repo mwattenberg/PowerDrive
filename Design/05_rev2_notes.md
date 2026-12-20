@@ -55,3 +55,20 @@ the cable-to-frame and motor-case capacitance).
 Snubber current flows through the sensed traces only during edges and averages to zero, so it does
 not affect current measurement as long as the ADC samples away from the switching edges (see OQ-F8 in
 [04_firmware_duet_can.md](04_firmware_duet_can.md)).
+
+## 3. Rev 1 errors found in the AI-assisted design
+
+Mistakes that made it into the ordered rev 1 boards. All of them were introduced by the AI agent and
+missed in review. They are listed here as fixes for rev 2 and as lessons for the AI-assisted workflow.
+
+| Item | What went wrong | Rev 2 fix |
+|---|---|---|
+| Gate driver footprint | The footprint was generated mirrored: the pin 1 corner and the pin order were read from the wrong side (top view vs. bottom view). The part cannot work as placed. | Check every generated footprint against the datasheet drawing, and say explicitly whether it is a top or a bottom view. |
+| Encoder (TLI49012) | The footprint had no proper landing pad for the exposed pad of the package. | Take the pad geometry from the datasheet's recommended land pattern, including the exposed pad. |
+| EEPROM | The write-protect pin was set to "protected", so writes failed. Rev 1 was fixed by cutting the pin, which leaves it floating. | Tie WP to GND, or put a jumper on it. |
+| TVS diodes on the 3V3 lines | 5 V parts were chosen for the 3.3 V signal lines, so the clamping voltage is too high to protect the 3.3 V pins. | Use TVS diodes with a working voltage that matches the 3.3 V rail. |
+
+**Lesson:** the AI agent is good at generating footprints and picking parts quickly, but it does not
+reliably check them against the datasheet. Geometry (orientation, pad shape) and electrical limits
+(pin states, voltage ratings) need an independent check before ordering, preferably a
+datasheet-vs-footprint comparison on a printed 1:1 layout.
