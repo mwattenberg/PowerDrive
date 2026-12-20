@@ -6,7 +6,7 @@ four legs drive a 4-phase (2-phase bipolar) stepper. Control runs on an on-board
 PSOC™ Control C3 MCU, and the board appears to a Duet 3 / RepRapFirmware main board as a CAN-FD
 expansion driver.
 
-The project was also built to evaluate AI-driven PCB design: requirements and calculations,
+The project was built to evaluate AI-driven PCB design: requirements and calculations,
 schematic, layout and simulation were all developed with AI assistance.
 
 ![Isometric, top side](docs/images/board_iso.png)
