@@ -39,7 +39,7 @@ Full requirements and the reasoning behind each decision are in [`Design/`](Desi
 
 | Side | Isometric, bottom |
 |---|---|
-| ![Side](docs/images/board_front.png) | ![Isometric bottom](docs/images/board_iso_bottom.png) |
+| ![Side](docs/images/board_side.png) | ![Isometric bottom](docs/images/board_iso_bottom.png) |
 
 Renders are made with `kicad-cli pcb render` from `PowerDrive.kicad_pcb`.
 
