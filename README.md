@@ -1,0 +1,63 @@
+# PowerDrive
+
+A compact four-leg half-bridge motor drive that fits the **NEMA 17 flange (42.3 × 42.3 mm)**.
+Three legs drive a BLDC/PMSM motor and the fourth acts as a brake chopper. Alternatively, all
+four legs drive a 4-phase (2-phase bipolar) stepper. Control runs on an on-board Infineon
+PSOC™ Control C3 MCU, and the board appears to a Duet 3 / RepRapFirmware main board as a CAN-FD
+expansion driver.
+
+![Isometric, top side](docs/images/board_iso.png)
+
+## Key facts
+
+| | |
+|---|---|
+| Bus | 48 V nominal, 24 V minimum, 60 V absolute maximum |
+| Power | 500 W at 48 V (about 10.4 A DC-link ceiling across the bus range) |
+| Phase current | 10 A RMS continuous, 20 A peak (short) |
+| Power stage | 4 identical half-bridges, Infineon OptiMOS 6 80 V FETs, junction-isolated gate drivers, switching around 100 kHz (adjustable) |
+| Current sensing | One TMR sensor per leg |
+| Input protection | Infineon XDP720 digital eFuse (inrush, OC, UV/OV) as the high-side disconnect, plus TVS |
+| Output filter | Per-phase LC (2.2 µH + 10 µF) |
+| Aux supply | 48 V → 5 V buck, then 3V3 buck; logic-level design, no 12 V rail |
+| Interfaces | CAN FD (TLE9371 transceiver), UART/I²C option, USB-C, SPI magnetic angle sensor (TLI49012) |
+| Protection | OCP, OVP, UVLO, OTP with a hardware fault latch that does not depend on firmware |
+| PCB | 4 layers (In1 = Vdrive under the switches, In2 = GND return); power parts on top, MCU and sensors on the bottom |
+
+Full requirements and the reasoning behind each decision are in [`Design/`](Design/README.md).
+
+## Schematic
+
+[**PowerDrive_schematic.pdf**](docs/PowerDrive_schematic.pdf) is the full hierarchical schematic
+(top sheet, power input, phase legs, MCU, aux supply, encoder, USB).
+
+## Board renderings
+
+| Top | Bottom |
+|---|---|
+| ![Top](docs/images/board_top.png) | ![Bottom](docs/images/board_bottom.png) |
+
+| Side | Isometric, bottom |
+|---|---|
+| ![Side](docs/images/board_front.png) | ![Isometric bottom](docs/images/board_iso_bottom.png) |
+
+Renders are made with `kicad-cli pcb render` from `PowerDrive.kicad_pcb`.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `PowerDrive.kicad_pro`, `*.kicad_sch`, `PowerDrive.kicad_pcb` | KiCad project (root sheet plus `power_input`, `phase_leg`, `mcu`, `aux_supply`, `encoder`, `usb`) |
+| `Library/` | Project symbols, footprints and 3D models |
+| `Output/` | Gerbers, drill files, BOM and JLCPCB assembly files |
+| `Design/` | Requirements, architecture, calculations, part selection, firmware notes |
+| `Firmware/PowerDrive/` | ModusToolbox firmware for the PSOC Control C3; see [`BRINGUP_STATUS.md`](Firmware/PowerDrive/BRINGUP_STATUS.md) for the current bench status |
+| `docs/` | Schematic PDF and board renderings used in this README |
+
+## Status
+
+Rev 1 boards are built and in bench bring-up. LEDs, EEPROM, the crystal, the current sensors and
+the eFuse work; several items are still open (Vdrive sense, FET temperature sensor, USB,
+encoder). Details and next-revision notes are in
+[`Firmware/PowerDrive/BRINGUP_STATUS.md`](Firmware/PowerDrive/BRINGUP_STATUS.md) and
+[`Design/05_rev2_notes.md`](Design/05_rev2_notes.md).
