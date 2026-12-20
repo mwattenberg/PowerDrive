@@ -33,11 +33,11 @@ Full requirements and the reasoning behind each decision are in [`Design/`](Desi
 
 ## Board renderings
 
-| Top | Bottom |
+| Top (F.Cu: FETs, drivers, sensors) | Bottom (B.Cu: MCU, connectors, bulk caps) |
 |---|---|
 | ![Top](docs/images/board_top.png) | ![Bottom](docs/images/board_bottom.png) |
 
-| Side | Isometric, bottom |
+| Side (bottom layer facing up) | Isometric, bottom |
 |---|---|
 | ![Side](docs/images/board_side.png) | ![Isometric bottom](docs/images/board_iso_bottom.png) |
 
