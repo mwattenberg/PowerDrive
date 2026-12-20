@@ -13,8 +13,8 @@ expansion driver.
 | | |
 |---|---|
 | Bus | 48 V nominal, 24 V minimum, 60 V absolute maximum |
-| Power | 500 W at 48 V (about 10.4 A DC-link ceiling across the bus range) |
-| Phase current | 10 A RMS continuous, 20 A peak (short) |
+| Power | 250 W continuous (5 A RMS per phase at 48 V). Design target up to 500 W at 48 V, which needs adequate cooling and is not yet validated |
+| Phase current | 5 A RMS continuous rating. Designed for up to 10 A RMS and 20 A peak (short), pending thermal testing |
 | Power stage | 4 identical half-bridges, Infineon OptiMOS 6 80 V FETs, junction-isolated gate drivers, switching around 100 kHz (adjustable) |
 | Current sensing | One TMR sensor per leg |
 | Input protection | Infineon XDP720 digital eFuse (inrush, OC, UV/OV) as the high-side disconnect, plus TVS |
