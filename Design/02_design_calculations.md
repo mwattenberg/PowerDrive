@@ -174,7 +174,7 @@ shoot-through margin (B3) but hasn't been checked against EMI (F1).
 | C1 | **Total auxiliary current budget** per rail (+12 V, +5 V, +3V3, +3V3A), itemized by consumer, with worst-case simultaneity | ☐ (still incomplete — see C3 result for what's itemized so far) |
 | C2 | Gate-drive current contribution to +12 V (from A5, ×8 FETs at f_sw) — usually the largest +12 V load | ☑ (24 mA typ — see gate_drive.py; smaller than expected, not actually the largest known +12 V load) |
 | C3 | **48 V → 12 V buck** dimensioning: inductor, output caps, input caps, feedback network, and its own losses; must survive 60 V input | ☑ (TDF10A01BG + Würth 744053101, D-36 — see result below; VCC cap / L1 short-circuit rating open, OQ-33) |
-| C4 | **12 V → 3V3** stage (no 5 V rail, D-14): LDO vs. buck decision from the dissipation at C1's current — an LDO drops 8.7 V, so this hinges entirely on the 3V3 load | ☑ (MCU only — see result below; other +3V3 loads not yet itemized) |
+| C4 | **12 V → 3V3** stage (no 5 V rail, D-14; **superseded by D-37/D-38: the stage is now a 5 V → 3V3 buck, U17**): LDO vs. buck decision from the dissipation at C1's current — an LDO drops 8.7 V, so this hinges entirely on the 3V3 load | ☑ (MCU only — see result below; other +3V3 loads not yet itemized) |
 | C5 | **+3V3A LC filter** (D-14): corner frequency vs. the noise being rejected, **DC drop at the analog load**, and the filter's own resonance/damping. If the drop is non-negligible it must be reconciled with the sensor's ratiometric reference (E2) | ☐ |
 | C4b | **5 V demand check** (OQ-15) — confirm nothing on the board or at the connectors needs 5 V now that the rail is gone | ☐ |
 | C6 | **Start-up sequencing / power-good** — that rails come up in an order that never enables a gate driver into an undefined MCU state | ☐ |
@@ -182,6 +182,8 @@ shoot-through margin (B3) but hasn't been checked against EMI (F1).
 | C8 | **Q7 charge-pump supply** — which rail it runs from and its current draw, added to C1. Note the aux supply is fed from `VBUS_RAW` (ahead of Q7), so it is alive before Q7 turns on — confirm the start-up order actually works in that direction | ☐ |
 
 ### C4 result (MCU only) — [Calculations/aux_supply.py](Calculations/aux_supply.py)
+
+*Historical (12 V design, superseded by D-37/D-38: U17 is now a 5 V → 3.3 V buck, so the LDO dissipation below no longer applies).*
 
 MCU (PSOC C3 M5) load on `+3V3` confirmed at **100 mW**. LDO from `+12V`:
 
@@ -263,11 +265,11 @@ far above L1's I_sat, so an output short saturates L1 before the IC limits.
 
 ### +3V3 low-noise post-filter (U17) — [Calculations/aux_3v3_postfilter.py](Calculations/aux_3v3_postfilter.py)
 
-Second-stage ferrite-bead filter on the 12 V → 3.3 V buck, after TI's low-noise buck design
+Second-stage ferrite-bead filter on the 5 V → 3.3 V buck (chain: 48 V → 5 V U2 → 3.3 V U17), after TI's low-noise buck design
 (TPS543620 example, Würth 74279221100 bead + 47 µF / 50 mΩ damping leg). Added 2026-11-24.
 
 ```
-SW ─ L7 22µH ─ 3V3_BUCK (C67, C68 2×22µF; R114/R115 FB senses here) ─ FB1 74279221100 ─ +3.3V
+SW ─ L7 4.7µH ─ 3V3_BUCK (C67, C68 2×22µF; R114/R115 FB senses here) ─ FB1 74279221100 ─ +3.3V
                                                   (R28 50 mΩ + C12 47 µF damping leg; C38, C39 2×22µF)
 ```
 
@@ -277,6 +279,29 @@ SW ─ L7 22µH ─ 3V3_BUCK (C67, C68 2×22µF; R114/R115 FB senses here) ─ F
 | **FB divider senses before the bead** (net `3V3_BUCK`) | TDF10A01 is internally compensated, so TI's 6 dB loop-gain cut (C_RAMP) for a sense point after the bead isn't available. DC error is 3 mΩ × 0.1 A = 0.3 mV. |
 | FB1 Würth 74279221100 (1206, 10.5 A, ~13 nH, 3 mΩ) | The same part TI characterised |
 | R28 50 mΩ + C12 47 µF (damping leg) | Cuts the bead/cap resonance from +11 dB to +6 dB at ~200 kHz; nothing switches there in FCCM |
+
+**L7 resized to 4.7 µH (2026-12-14, D-38).** The old 22 µH (Sunlord SWPA4030S, 3.0 mm tall) was
+oversized for the load and too tall: the bottom side sits about 3 mm from the motor housing, which is
+used as a thermal mass, so parts there are limited to 2 mm (2.5 mm at most). Now Würth WE-LQS 4018
+(74404042047, 4.0 × 4.0 × 1.8 mm, 4.7 µH, 1.7 A rated current, saturation current still to be confirmed
+from the Würth datasheet).
+
+Ripple, ΔI = V_OUT (1 − V_OUT/V_IN) / (L · f), at V_OUT = 3.3 V, f = 1 MHz (FCCM):
+
+| V_IN | Duty | Volt-seconds | ΔI (4.7 µH) | ΔI (22 µH, old) |
+|---|---|---|---|---|
+| 4.5 V | 73 % | 0.88 V·µs | 0.19 A | 0.04 A |
+| 5.0 V | 66 % | 1.12 V·µs | 0.24 A | 0.05 A |
+| 5.5 V | 60 % | 1.32 V·µs | 0.28 A | 0.06 A |
+
+At an assumed +3V3 load of 0.1 to 0.2 A the peak inductor current is about 0.35 A, far below the IC's
+1.5 A limit and the inductor's rating. In FCCM the current dips to about −0.14 A at light load, inside
+the −0.3 A peak / −0.6 A reverse limits. Output ripple is about 4 mV peak-to-peak on 2 × 22 µF, which
+FB1 then attenuates by about 27 dB at 1 MHz. 10 µH would halve the ripple at the cost of DC resistance
+(4025 version 744040431 00A: 89 mΩ, 1.04 A saturation, 2.5 mm tall). The datasheet gives no inductor
+selection rule; its only 3.3 V example (12 V in) uses 22 µH. **Open:** confirm L7's saturation current,
+and check load transient and output ripple on the bench. L7's footprint is `PowerDrive:L_Wurth_WE-LQS-4018`
+(Würth library rev26b; pads 1.5 × 3.6 mm at ±1.525 mm, body 4.0 × 3.7 × 1.8 mm).
 
 Attenuation `+3.3V / 3V3_BUCK` (DC-biased caps, ~3 µF downstream MCU decoupling): **−27 dB at
 1 MHz, −40 dB at 2 MHz, ≈ −40 dB at 5–20 MHz**.

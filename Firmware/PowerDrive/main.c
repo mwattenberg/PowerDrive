@@ -25,6 +25,9 @@
 #include "src/powerscope/ps_channels.h"
 
 #ifdef LED_TEST
+#ifndef LED_TEST_ECO_DRIVE_UW
+#define LED_TEST_ECO_DRIVE_UW 50u     /* start of the search for the lowest drive level the driver accepts (about 28 uW for 50 ohm, 21 pF) */
+#endif
 /* LED_TEST=1 (make LEDTEST=1): tolerate a failing clock (e.g. crystal not starting) so main() is reached; the device
  * then runs from the internal oscillator. Only blinks D2/D3, nothing else is started. */
 volatile uint32_t g_clock_error;
@@ -90,7 +93,17 @@ int main(void)
         /* ECO on and left on, default trims from the driver, so the crystal pins can be probed */
         (void)Cy_GPIO_Pin_FastInit(GPIO_PRT1, 0, CY_GPIO_DM_ANALOG, 0UL, HSIOM_SEL_GPIO);
         (void)Cy_GPIO_Pin_FastInit(GPIO_PRT1, 1, CY_GPIO_DM_ANALOG, 0UL, HSIOM_SEL_GPIO);
-        g_eco_result[0] = (uint32_t)Cy_SysClk_EcoConfigure(16000000UL, 21u, 50u, 500u);
+        /* lowest drive level the driver accepts, starting at LED_TEST_ECO_DRIVE_UW: result per try in g_eco_result[1..],
+         * accepted level in g_eco_cfg[0] */
+        {
+            uint32_t d = (uint32_t)LED_TEST_ECO_DRIVE_UW;
+            for (uint32_t k = 1u; k < 16u && d <= 40u; k++, d++)
+            {
+                g_eco_result[k] = (uint32_t)Cy_SysClk_EcoConfigure(16000000UL, 21u, 50u, d);
+                if (g_eco_result[k] == 0u) { g_eco_cfg[0] = d; g_eco_result[0] = 0u; break; }
+                g_eco_result[0] = g_eco_result[k];
+            }
+        }
         SRSS_CLK_ECO_CONFIG |= SRSS_CLK_ECO_CONFIG_ECO_EN_Msk;
         Cy_SysLib_DelayUs(30000u);
         g_eco_status[0] = SRSS_CLK_ECO_STATUS & 3u;

@@ -399,7 +399,7 @@ under an output short.
 ## Not yet selected
 
 Everything else the architecture and calc list call for is still open: TVS diode, SMD fuse,
-the 12 V → 3V3 regulator, ceramic decoupling,
+the 3V3 buck's ferrite bead and damping parts (L7 is chosen, D-38), ceramic decoupling,
 gate resistors, bootstrap diodes/capacitors, the output-filter capacitor, NTC(s), the PSOC™
 Control C3 M5's exact orderable part number, the USB-C connector footprint (D-23, provisioned
 but DNP — no USB on the M5), and ESD protection at both the Amass aux pins and the USB-C

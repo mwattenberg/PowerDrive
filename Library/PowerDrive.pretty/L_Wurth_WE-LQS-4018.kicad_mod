@@ -1,0 +1,174 @@
+(footprint "L_Wurth_WE-LQS-4018"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Semi Shielded Power Inductor, body 4x3.7x1.8mm, https://www.we-online.com/en/components/products/WE-LQS#/articles/WE-LQS-4018")
+	(tags "SMT")
+	(property "Reference" "REF**"
+		(at 0 -3.1 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(uuid "fd2c74c9-ed30-48e9-b03f-6608e79ecedf")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "L_Wurth_WE-LQS-4018"
+		(at 0 3.1 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "876f85cd-2d51-4d8e-b81a-6edb5fb2839c")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "27cd226e-c0cb-421a-b9b5-082178b61ff5")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ec53e4fa-a7aa-40b3-acf2-248c57da3fab")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -2 2.06)
+		(end 2 2.06)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "4f8b4ff0-816e-4f07-b19f-23ef0215ce68")
+	)
+	(fp_line
+		(start 0 -2.06)
+		(end 2 -2.06)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "f3ae6a25-f173-4c09-b84c-ce44f4923313")
+	)
+	(fp_rect
+		(start -2.525 -2.1)
+		(end 2.525 2.1)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "edf3a960-1961-46db-b306-cb9cb7ec1107")
+	)
+	(fp_line
+		(start -2 -0.925)
+		(end -2 1.85)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "337638f6-b649-480b-862c-aef962105490")
+	)
+	(fp_line
+		(start -2 1.85)
+		(end 2 1.85)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "a2fa828a-b1dc-49e8-baa7-7564496ddefd")
+	)
+	(fp_line
+		(start -1.075 -1.85)
+		(end -2 -0.925)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "77f9e9c3-dce4-47dc-867d-7cb1c2809612")
+	)
+	(fp_line
+		(start 2 -1.85)
+		(end -1.075 -1.85)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "35a0dffb-290d-4372-a9e7-9c275f246804")
+	)
+	(fp_line
+		(start 2 1.85)
+		(end 2 -1.85)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "668060f7-6ee7-4ee6-9552-5ee5c31f02c4")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(uuid "1fdabda7-6c7d-4883-9cf7-3f5b59e58ab1")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.075)
+			)
+		)
+	)
+	(pad "1" smd rect
+		(at -1.525 0)
+		(size 1.5 3.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "b366013f-04c8-4ec6-9f71-adaeb0b66574")
+	)
+	(pad "2" smd rect
+		(at 1.525 0)
+		(size 1.5 3.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "c1bd19f9-1679-4302-b20a-0bea618f0703")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/Library/PowerDrive.3dshapes/L_Wurth_WE-LQS-4018.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

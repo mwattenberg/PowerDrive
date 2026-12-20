@@ -1,10 +1,10 @@
 """
-+3V3 second-stage ferrite-bead post-filter (U17 TDF10A01BG, 12 V -> 3.3 V).
++3V3 second-stage ferrite-bead post-filter (U17 TDF10A01BG, 5 V -> 3.3 V, chain 48 V -> 5 V -> 3.3 V).
 
 Topology after TI's low-noise buck tutorial (TPS543620, 74279221100 bead with
 47 uF / 50 mOhm damping leg):
 
-    SW -> L7 22uH -> 3V3_BUCK (C67, C68 2x22uF; FB divider R114/R115 senses HERE)
+    SW -> L7 4.7uH (WE-LQS 4018, 74404042047) -> 3V3_BUCK (C67, C68 2x22uF; FB divider R114/R115 senses HERE)
                   -> FB1 74279221100 -> +3.3V (R28 50m + C12 47uF damping leg, C38, C39 2x22uF)
 
 FB stays before the bead: TDF10A01 is internally compensated, so the TI trick of

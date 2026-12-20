@@ -11,4 +11,5 @@
 	(lib (name "Connector_AMASS") (type "KiCad") (uri "${KICAD10_FOOTPRINT_DIR}/Connector_AMASS.pretty") (options "") (descr ""))
 	(lib (name "WE-HCC") (type "KiCad") (uri "${KIPRJMOD}/Library/KiCad_WE-HCC (rev26b)/footprints/Inductor_SMD_Wurth.pretty") (options "") (descr ""))
 	(lib (name "Connector_SMD_Wurth") (type "KiCad") (uri "${KIPRJMOD}/Library/KiCad_WR-USB (rev26e)/footprints/Connector_SMD_Wurth.pretty") (options "") (descr ""))
+	(lib (name "Inductor_SMD_Wurth") (type "KiCad") (uri "${KIPRJMOD}/Library/KiCad_WE-CNSW (rev26c)/footprints/Inductor_SMD_Wurth.pretty") (options "") (descr ""))
 )
