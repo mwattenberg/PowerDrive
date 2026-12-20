@@ -359,7 +359,7 @@ Fixed ahead of Phase 4 layout, not just schematic structure:
 
 - **Form factor: NEMA17** (42.3 mm max square flange, 31 mm bolt-circle diameter, 4×M3, per the
   standard drawing) as the primary target — adaptable to other frames for non-NEMA17 motors, but
-  the board outline should fit within/around this envelope by default (OQ-23).
+  the board outline should follow this envelope where it can (OQ-23). This is a soft goal (D-27): rev 1 is 42 × 53 mm, matching the flange width but longer in one direction.
 - **Top side:** DC-link bulk electrolytics, all four half-bridge FETs + gate drivers, the
   per-phase LC output filter, and the TMR current sensors — i.e. everything power/switching, and
   everything the top-side cooling (D-21) needs to reach.
