@@ -1,6 +1,6 @@
 # PowerDrive
 
-A compact four-leg half-bridge motor drive that fits the **NEMA 17 flange (42.3 × 42.3 mm)**.
+A compact four-leg half-bridge motor drive on a **42 × 53 mm** board (42 mm width matches the NEMA 17 flange), about 15 mm tall including components.
 Three legs drive a BLDC/PMSM motor and the fourth acts as a brake chopper. Alternatively, all
 four legs drive a 4-phase (2-phase bipolar) stepper. Control runs on an on-board Infineon
 PSOC™ Control C3 MCU, and the board appears to a Duet 3 / RepRapFirmware main board as a CAN-FD
@@ -25,6 +25,7 @@ schematic, layout and simulation were all developed with AI assistance.
 | Aux supply | 48 V → 5 V buck, then 3V3 buck; logic-level design, no 12 V rail |
 | Interfaces | CAN FD (TLE9371 transceiver), UART/I²C option, USB-C, SPI magnetic angle sensor (TLI49012) |
 | Protection | OCP, OVP, UVLO, OTP with a hardware fault latch that does not depend on firmware |
+| Size | 42 × 53 mm board, 1.6 mm thick; about 15 mm overall height (11.7 mm above the bottom layer, 1.8 mm below the top layer) |
 | PCB | 4 layers (In1 = Vdrive under the switches, In2 = GND return); power parts on top, MCU and sensors on the bottom |
 
 Full requirements and the reasoning behind each decision are in [`Design/`](Design/README.md).
@@ -44,7 +45,7 @@ Full requirements and the reasoning behind each decision are in [`Design/`](Desi
 |---|---|
 | ![Side](docs/images/board_side.png) | ![Isometric bottom](docs/images/board_iso_bottom.png) |
 
-Renders are made with `kicad-cli pcb render` from `PowerDrive.kicad_pcb`.
+Dimensions are annotated on the renders; heights are measured from the 3D models. Renders are made with `kicad-cli pcb render` from `PowerDrive.kicad_pcb`.
 
 ## Repository layout
 
