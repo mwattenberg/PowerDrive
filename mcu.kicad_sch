@@ -4,6 +4,17 @@
 	(generator_version "10.0")
 	(uuid "8930407f-0415-4a4d-95a6-809fa818f23e")
 	(paper "A3")
+	(text "ENGINEERING NOTES\nMCU ~35 mA typ at 180 MHz (core 25 mA typ / 45 mA max plus peripherals)\nCAN U6 from 5 V: ~10 mA average estimate, 38 mA max when dominant\nSense filters 100R + 1 nF: fc = 1.6 MHz (little filtering at 50 kHz PWM)\nVdrive divider 39k/2.2k: 0.0534 V/V, 14 mW at 24 V\nTMR current scale is uncalibrated, see phase_leg sheet"
+		(exclude_from_sim no)
+		(at 245 180 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "7a1e0c11-1b2c-4d3e-8f40-000000000008")
+	)
 	(lib_symbols
 		(symbol "Connector:Conn_01x10_Pin"
 			(pin_names
@@ -12776,7 +12787,7 @@
 		)
 		(uuid "a2f11fed-8c7e-4a21-ae8a-6f6c04e5cac3")
 	)
-	(text "ANALOG FRONT END  (RC anti-alias filters 100R / 10nF, Vdrive and +5V dividers)"
+	(text "ANALOG FRONT END  (RC anti-alias filters 100R / 1nF, Vdrive and +5V dividers)"
 		(exclude_from_sim no)
 		(at 33.02 24.13 0)
 		(effects

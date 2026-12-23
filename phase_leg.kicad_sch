@@ -4,6 +4,28 @@
 	(generator_version "10.0")
 	(uuid "bbdb75c8-9aa6-4a08-9bd0-281b53d54759")
 	(paper "A4")
+	(text "PER LEG (x4) @ 24 V, 50 kHz: at 5 Arms / 7 Arms\nFET conduction: 40 / 79 mW\nFET switching (~36 ns): 97 / 136 mW\nCoss: 54 / 54 mW\nBody diode Qrr (upper bound): 74 / 74 mW\nDead time (44 ns): 16 / 22 mW\nBoth FETs together: ~282 / ~366 mW\nL3 copper (13.5 mohm, hot): 405 / 794 mW\nL3 optional (or short). -30% L at 7.0 A peak,\nso at 5-7 Arms it saturates partly at the current peaks.\n\nGATE DRIVE, ALL 4 DRIVERS, from 5 V (Qg ~22 nC)\n25 kHz: 5.2 mA = 27 mW\n50 kHz: 9.8 mA = 50 mW\n100 kHz: 19.1 mA = 96 mW\n\nBootstrap: ~4.6 V, droop 0.24 V (100 nF);\nUVLO falling 3.8 V max."
+		(exclude_from_sim no)
+		(at 15 120 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "7a1e0c11-1b2c-4d3e-8f40-000000000006")
+	)
+	(text "TMR CURRENT SENSE COPPER (35 um, measured from PCB)\nF.Cu 0.55 mm in parallel with In1.Cu 1.30 mm,\n2.8 to 4.4 mm long: 0.77-1.04 mohm (20 C), ~1.2x at 80 C.\nPer leg: 24-32 mW at 5 Arms, 95-129 mW at 10 Arms (80 C).\n\nField at sensor: ~0.22 mT/A (calculated, not measured).\nREVIEW: firmware assumes 1.0 mT/A, so real current may be\n~4.6x the reading. Calibrate before raising any current limit.\n10 Arms uses 164 mV pk of the output; ~70 mA per ADC count.\nA more sensitive TLI5572 variant would improve resolution."
+		(exclude_from_sim no)
+		(at 110 120 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "7a1e0c11-1b2c-4d3e-8f40-000000000007")
+	)
 	(lib_symbols
 		(symbol "Device:C"
 			(pin_numbers

@@ -18,7 +18,7 @@ schematic, layout and simulation were all developed with AI assistance.
 | Bus | 48 V nominal, 24 V minimum, 60 V absolute maximum |
 | Power | 250 W continuous (5 A RMS per phase at 48 V). Design target up to 500 W at 48 V, which needs adequate cooling and is not yet validated |
 | Phase current | 5 A RMS continuous rating. Designed for up to 10 A RMS and 20 A peak (short), pending thermal testing |
-| Power stage | 4 identical half-bridges, Infineon OptiMOS 6 80 V FETs, junction-isolated gate drivers, switching around 100 kHz (adjustable) |
+| Power stage | 4 identical half-bridges, Infineon OptiMOS FETs (40 V fitted for the 24 V target; other voltages are BOM variants, see the `design_variants` schematic sheet), junction-isolated gate drivers, switching around 100 kHz (adjustable) |
 | Current sensing | One TMR sensor per leg |
 | Input protection | Infineon XDP720 digital eFuse (inrush, OC, UV/OV) as the high-side disconnect, plus TVS |
 | Output filter | Per-phase LC (2.2 µH + 10 µF) |

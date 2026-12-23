@@ -4,6 +4,17 @@
 	(generator_version "10.0")
 	(uuid "b54e10b6-e0ae-46ff-a5a2-f30ba0add07f")
 	(paper "A4")
+	(text "POWER BUDGET (estimate, board losses only)\n24 V bus, 50 kHz PWM, 5 Arms in all 4 legs\n\nOutput inductors L3-L6: 1.62 W\nMOSFETs Q1-Q8: 1.13 W\nAux supplies (5V input): 0.51 W\n- of which 3V3 rail: 0.24 W\n- of which gate drive: 0.05 W\neFuse U1: 0.21 W\nTMR sense copper (x4): 0.12 W\nOutput snubbers (x2): 0.05 W\nVdrive divider: 0.01 W\nTOTAL: ~3.7 W\n\nNot included: cap ESR, inductor core,\nother copper, connectors.\n\nAT 7 Arms: ~5.8 W\nWith L3-L6 shorted: ~2.1 W (5 A), ~2.6 W (7 A)\n\nFITTED VARIANT: 24 V (see design_variants)\nPhase current target: 5 to 7 Arms\n\nSnubber R/C (optional, leave open if unused):\nP = 2*C*V^2*f = 27 mW each"
+		(exclude_from_sim no)
+		(at 14 17 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "7a1e0c11-1b2c-4d3e-8f40-000000000001")
+	)
 	(lib_symbols
 		(symbol "Connector_Generic:Conn_01x04"
 			(pin_names
@@ -4632,6 +4643,52 @@
 			(project "PowerDrive"
 				(path "/b54e10b6-e0ae-46ff-a5a2-f30ba0add07f"
 					(page "9")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 20.32 91.44)
+		(size 30.48 12.7)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "7a1e0c11-1b2c-4d3e-8f40-000000000110")
+		(property "Sheetname" "design_variants"
+			(at 20.32 90.7284 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "design_variants.kicad_sch"
+			(at 20.32 104.7246 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "PowerDrive"
+				(path "/b54e10b6-e0ae-46ff-a5a2-f30ba0add07f"
+					(page "11")
 				)
 			)
 		)

@@ -1,3 +1,9 @@
+# Machine-specific MCP server config
+.mcp.json
+
+# Konnect MCP local checkpoints
+.konnect/
+
 # KiCad lock files and editor-local history
 *.lck
 .history/

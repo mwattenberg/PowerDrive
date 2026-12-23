@@ -4,6 +4,28 @@
 	(generator_version "10.0")
 	(uuid "29bc9be4-843a-46a9-b2ba-0ad01ce5b891")
 	(paper "A4")
+	(text "R118 = 22R 0402 (62.5 mW, 50 V), at J2: damping and sacrificial fuse.\n+48V is ahead of the eFuse, so R118 is all that limits a\nshorted C5, C6 or U2: ~1.1 A, ~26 W at 24 V.\nNot a rated fusible resistor.\n50 V part: OK at 24 V, borderline at 36 V (TVS clamps ~58 V).\n48/72 V need a higher-voltage 0402.\nU2 switches at 750 kHz (R5 = 127k).\n22R + ~0.2 uF: fc ~36 kHz, about 26 dB at 750 kHz\n(only ~5 dB for 50 kHz motor PWM noise).\nOwn ripple on U2 VIN: ~0.1 V at typical load.\nDrop: 0.46 V / 10 mW at 24 V."
+		(exclude_from_sim no)
+		(at 15 152 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "7a1e0c11-1b2c-4d3e-8f40-000000000004")
+	)
+	(text "5 V RAIL (typ. estimate)\n3V3 buck input: 56 mA\nCAN U6: ~10 mA\nGate drive: 10 mA\nLED, dividers: 2 mA\nTotal: ~77 mA = 0.39 W\nU2 input: ~0.51 W\n(75% eff. assumed)\n\n3V3 RAIL\nMCU: ~35 mA\n4x TLI5572: 22 mA\nTLI49012: 10 mA\nOther: 5 mA\nTotal: ~72 mA = 0.24 W\nExternal encoder\nnot included."
+		(exclude_from_sim no)
+		(at 245 30 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "7a1e0c11-1b2c-4d3e-8f40-000000000005")
+	)
 	(lib_symbols
 		(symbol "Device:C"
 			(pin_numbers
@@ -3880,13 +3902,33 @@
 	)
 	(wire
 		(pts
-			(xy 30.48 31.75) (xy 30.48 35.56)
+			(xy 30.48 30.48) (xy 30.48 35.56)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "d702aab1-ed6b-466b-8eab-7f5e2c120e9b")
+	)
+	(wire
+		(pts
+			(xy 30.48 19.05) (xy 30.48 22.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7c1e4b52-9a0d-4f3e-b8a1-2d6f90c4e118")
+	)
+	(label "VIN_AUX"
+		(at 33.02 35.56 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3b9a7d61-5c24-4e8a-9f07-61d2a8b4c530")
 	)
 	(wire
 		(pts
@@ -4488,7 +4530,7 @@
 	)
 	(symbol
 		(lib_id "power:+48V")
-		(at 30.48 31.75 0)
+		(at 30.48 19.05 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4499,7 +4541,7 @@
 		(fields_autoplaced yes)
 		(uuid "1ad1b9c8-3aad-4f55-ba09-1d6efcd9f757")
 		(property "Reference" "#PWR014"
-			(at 30.48 35.56 0)
+			(at 30.48 22.86 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4510,7 +4552,7 @@
 			)
 		)
 		(property "Value" "+48V"
-			(at 30.48 26.67 0)
+			(at 30.48 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7877,6 +7919,109 @@
 			(project "PowerDrive"
 				(path "/b54e10b6-e0ae-46ff-a5a2-f30ba0add07f/46e0d46f-bec9-44f6-a041-a13cad7cf0c8"
 					(reference "C12")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 30.48 26.67 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a4f2c8e7-1b39-4d05-8c6a-e7b0f3d91a26")
+		(property "Reference" "R118"
+			(at 33.02 25.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "22"
+			(at 33.02 27.94 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 30.48 26.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 30.48 26.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Damping resistor and sacrificial fuse for the U2 input"
+			(at 30.48 26.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25092"
+			(at 30.48 26.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sourcing" "JLCPCB"
+			(at 30.48 26.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5e8d1f3a-72c4-4b9e-a016-c3f7d2e84b91")
+		)
+		(pin "2"
+			(uuid "c6b04a98-e153-47d2-9b7f-08a5e3c61d4f")
+		)
+		(instances
+			(project "PowerDrive"
+				(path "/b54e10b6-e0ae-46ff-a5a2-f30ba0add07f/46e0d46f-bec9-44f6-a041-a13cad7cf0c8"
+					(reference "R118")
 					(unit 1)
 				)
 			)

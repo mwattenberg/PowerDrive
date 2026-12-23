@@ -4,6 +4,28 @@
 	(generator_version "10.0")
 	(uuid "857f65e3-648a-4611-a3c1-0264d282154f")
 	(paper "A4")
+	(text "POWER @ 24 V\nU1 own supply: 7.4 mA typ = 178 mW\nU1 FET 3 mohm: 0.19 W at 8 A\nR1: 0.74 V drop, 5 mW\n\nVOLTAGE RATING\nFitted for 24 V (40 V FETs). The +48V net\nname is historic; see design_variants.\n\nDC link: C3, C4 = 2 x 120 uF 63 V"
+		(exclude_from_sim no)
+		(at 15 108 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "7a1e0c11-1b2c-4d3e-8f40-000000000002")
+	)
+	(text "REVIEW: R2 / EN_UV (abs max 6 V) is fed from the bus\nthrough 100k with no bottom resistor. Add 10k to GND\n(24 V): turn-on ~13 V, pin 5.3 V at 58 V.\n\nOV cut-off off on purpose (OV pin to GND): keeps the\nregeneration path back to the supply open.\n\nR3 = 2.0k (matches xdp720.c).\nSystem OC: V(SYS_OC) = 18.2 uA/A * R3 * I\n15 A = 0.55 V. Firmware default is still 25 A,\nabove the 20 A rating of U1: lower it."
+		(exclude_from_sim no)
+		(at 100 108 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "7a1e0c11-1b2c-4d3e-8f40-000000000003")
+	)
 	(lib_symbols
 		(symbol "Device:C"
 			(pin_numbers
@@ -5116,7 +5138,7 @@
 				)
 			)
 		)
-		(property "Value" "15k"
+		(property "Value" "2k"
 			(at 163.068 85.852 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5158,7 +5180,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25756"
+		(property "LCSC" "C4109"
 			(at 160.02 82.55 0)
 			(hide yes)
 			(show_name no)
