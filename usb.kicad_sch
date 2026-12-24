@@ -145,6 +145,54 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "PowerDrive:TVS3V3L4U"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "D"
+				(at 7.62 13.97 0)
+				(effects (font (size 1.27 1.27)) (justify left))
+			)
+			(property "Value" "TVS3V3L4U"
+				(at 7.62 11.43 0)
+				(effects (font (size 1.27 1.27)) (justify left))
+			)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
+				(at 0 0 0)
+				(hide yes)
+				(effects (font (size 1.27 1.27)))
+			)
+			(property "Datasheet" "https://www.lcsc.com/product-detail/C28642315.html"
+				(at 0 0 0)
+				(hide yes)
+				(effects (font (size 1.27 1.27)))
+			)
+			(property "Description" "4-line 3.3V ESD TVS array, SOT-23-6 (pin 2 GND, pin 5 NC)"
+				(at 0 0 0)
+				(hide yes)
+				(effects (font (size 1.27 1.27)))
+			)
+			(symbol "TVS3V3L4U_0_1"
+				(rectangle
+					(start -7.62 10.16)
+					(end 7.62 -10.16)
+					(stroke (width 0.254) (type default))
+					(fill (type background))
+				)
+				(text "4x TVS to GND"
+					(at 0 0 0)
+					(effects (font (size 1.016 1.016)))
+				)
+			)
+			(symbol "TVS3V3L4U_1_1"
+				(pin passive line (at -12.7 2.54 0) (length 5.08) (name "IO1") (number "1"))
+				(pin passive line (at 0 -12.7 90) (length 2.54) (name "GND") (number "2"))
+				(pin passive line (at -12.7 -2.54 0) (length 5.08) (name "IO2") (number "3"))
+				(pin passive line (at 12.7 2.54 180) (length 5.08) (name "IO3") (number "4"))
+				(pin passive line (at 0 12.7 270) (length 2.54) (name "NC") (number "5"))
+				(pin passive line (at 12.7 -2.54 180) (length 5.08) (name "IO4") (number "6"))
+			)
+		)
 		(symbol "Power_Protection:SRV05-4"
 			(pin_names
 				(offset 0)
@@ -2745,7 +2793,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "VBUS feeds +5V only while +12V is absent"
+	(text "VBUS powers +5V for bench debugging. Q9 does not block reverse current: DNP Q9 when not debugging."
 		(exclude_from_sim no)
 		(at 124.46 68.58 0)
 		(effects
@@ -2774,22 +2822,30 @@
 		(uuid "2593fdcd-5f6b-44f1-ad1b-2288d64d7943")
 	)
 	(junction
-		(at 147.32 86.36)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "293af323-a810-4a69-89c0-10fdb1189289")
-	)
-	(junction
 		(at 154.94 101.6)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "dd430f83-8101-48d2-937b-9edceb6f0b2e")
 	)
-	(junction
-		(at 157.48 76.2)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "fcff7580-76e9-429f-95ad-5409ecdbb8af")
+	(wire
+		(pts
+			(xy 172.72 109.22) (xy 172.72 106.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bd950006-52d6-4121-bfa5-4554d7b7fe4d")
+	)
+	(label "USB_VBUS"
+		(at 172.72 106.68 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e044d4e8-8714-4ca8-97a4-d068fc706ebc")
 	)
 	(no_connect
 		(at 87.63 104.14)
@@ -2801,7 +2857,7 @@
 	)
 	(wire
 		(pts
-			(xy 147.32 83.82) (xy 147.32 86.36)
+			(xy 147.32 83.82) (xy 147.32 93.98)
 		)
 		(stroke
 			(width 0)
@@ -2991,16 +3047,6 @@
 	)
 	(wire
 		(pts
-			(xy 157.48 86.36) (xy 157.48 76.2)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8329fcbf-de8c-4059-b88a-8a6a27484ba9")
-	)
-	(wire
-		(pts
 			(xy 87.63 91.44) (xy 85.09 91.44)
 		)
 		(stroke
@@ -3101,16 +3147,6 @@
 	)
 	(wire
 		(pts
-			(xy 172.72 109.22) (xy 172.72 106.68)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bd950006-52d6-4121-bfa5-4554d7b7fe4d")
-	)
-	(wire
-		(pts
 			(xy 179.07 99.06) (xy 180.34 99.06)
 		)
 		(stroke
@@ -3138,16 +3174,6 @@
 			(type default)
 		)
 		(uuid "cceb6d66-5671-4c61-ad97-bb58a6ba3338")
-	)
-	(wire
-		(pts
-			(xy 147.32 86.36) (xy 157.48 86.36)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d03c29ab-3f7d-49f8-bbd7-baaefc84d038")
 	)
 	(wire
 		(pts
@@ -3318,16 +3344,6 @@
 			(justify left bottom)
 		)
 		(uuid "d4e9b19f-554c-47d4-b561-e781ad439b9a")
-	)
-	(label "USB_VBUS"
-		(at 172.72 106.68 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "e044d4e8-8714-4ca8-97a4-d068fc706ebc")
 	)
 	(hierarchical_label "USB_DM"
 		(shape bidirectional)
@@ -4032,7 +4048,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Power_Protection:SRV05-4")
+		(lib_id "PowerDrive:TVS3V3L4U")
 		(at 172.72 121.92 0)
 		(unit 1)
 		(body_style 1)
@@ -4472,109 +4488,6 @@
 			(project "PowerDrive"
 				(path "/b54e10b6-e0ae-46ff-a5a2-f30ba0add07f/eccfe33a-6ea7-4b36-b7d1-f2c1ff1f51b6"
 					(reference "#PWR501")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 147.32 90.17 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "e9036795-059c-4265-8116-edcefb0c19dc")
-		(property "Reference" "R44"
-			(at 145.41 88.9 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "100k"
-			(at 145.41 91.44 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 147.32 90.17 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 147.32 90.17 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 147.32 90.17 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C25741"
-			(at 147.32 90.17 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Sourcing" "JLCPCB"
-			(at 147.32 90.17 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid "6f3dbf52-06f8-4490-9b8b-1f59fe117cd4")
-		)
-		(pin "1"
-			(uuid "7ed26422-952e-48aa-bee7-be3e173f0e14")
-		)
-		(instances
-			(project "PowerDrive"
-				(path "/b54e10b6-e0ae-46ff-a5a2-f30ba0add07f/eccfe33a-6ea7-4b36-b7d1-f2c1ff1f51b6"
-					(reference "R44")
 					(unit 1)
 				)
 			)

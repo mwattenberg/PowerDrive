@@ -2,6 +2,54 @@
 	(version 20251024)
 	(generator "kicad_symbol_editor")
 	(generator_version "10.0")
+	(symbol "TVS3V3L4U"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "D"
+			(at 7.62 13.97 0)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Value" "TVS3V3L4U"
+			(at 7.62 11.43 0)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
+			(at 0 0 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C28642315.html"
+			(at 0 0 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "4-line 3.3V ESD TVS array, SOT-23-6 (pin 2 GND, pin 5 NC)"
+			(at 0 0 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
+		(symbol "TVS3V3L4U_0_1"
+			(rectangle
+				(start -7.62 10.16)
+				(end 7.62 -10.16)
+				(stroke (width 0.254) (type default))
+				(fill (type background))
+			)
+			(text "4x TVS to GND"
+				(at 0 0 0)
+				(effects (font (size 1.016 1.016)))
+			)
+		)
+		(symbol "TVS3V3L4U_1_1"
+			(pin passive line (at -12.7 2.54 0) (length 5.08) (name "IO1") (number "1"))
+			(pin passive line (at 0 -12.7 90) (length 2.54) (name "GND") (number "2"))
+			(pin passive line (at -12.7 -2.54 0) (length 5.08) (name "IO2") (number "3"))
+			(pin passive line (at 12.7 2.54 180) (length 5.08) (name "IO3") (number "4"))
+			(pin passive line (at 0 12.7 270) (length 2.54) (name "NC") (number "5"))
+			(pin passive line (at 12.7 -2.54 180) (length 5.08) (name "IO4") (number "6"))
+		)
+	)
 	(symbol "24AA01"
 		(pin_names
 			(offset 1.016)
