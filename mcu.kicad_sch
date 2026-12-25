@@ -18944,7 +18944,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "1nF"
+		(property "Value" "220pF"
 			(at 75.56 113.03 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18987,7 +18987,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C14442"
+		(property "LCSC" "C1530"
 			(at 73.66 111.76 0)
 			(hide yes)
 			(show_name no)
@@ -20075,7 +20075,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "1nF"
+		(property "Value" "220pF"
 			(at 75.56 87.63 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20118,7 +20118,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C14442"
+		(property "LCSC" "C1530"
 			(at 73.66 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -20611,7 +20611,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "1nF"
+		(property "Value" "220pF"
 			(at 75.56 100.33 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20654,7 +20654,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C14442"
+		(property "LCSC" "C1530"
 			(at 73.66 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -22090,7 +22090,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "1nF"
+		(property "Value" "220pF"
 			(at 75.56 125.73 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22133,7 +22133,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C14442"
+		(property "LCSC" "C1530"
 			(at 73.66 124.46 0)
 			(hide yes)
 			(show_name no)

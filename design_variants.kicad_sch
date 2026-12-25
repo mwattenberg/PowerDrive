@@ -64,7 +64,7 @@
 		(effects (font (size 1.5 1.5)) (justify left top))
 		(uuid "7a1e0c11-1b2c-4d3e-8f40-000000000109")
 	)
-	(text "Never short a snubber: R116+C112 and R117+C113 sit between two phase outputs.\nFitted today: TLI5572-AE24 (53.5 mV/mT, ~12 mV/A). The 0.217 mT/A is calculated, not measured: calibrate, then set the scale in drive_config.h.\nShorting L3-L6 removes about 1.6 W at 5 Arms (3.2 W at 7 Arms); motor cables then see the full switching edge."
+	(text "Never short a snubber: R116+C112 and R117+C113 sit between two phase outputs.\nFitted today: TLI5572-AE04 (340 mV/mT, ~74 mV/A), the stepper fit. The 0.217 mT/A is calculated, not measured: calibrate, then set the scale in drive_config.h.\nShorting L3-L6 removes about 1.6 W at 5 Arms (3.2 W at 7 Arms); motor cables then see the full switching edge."
 		(exclude_from_sim no)
 		(at 15 124 0)
 		(effects (font (size 1.5 1.5)) (justify left top))

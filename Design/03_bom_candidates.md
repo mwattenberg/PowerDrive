@@ -129,30 +129,27 @@ open question already logged as "dead-time source" in [01_architecture.md](01_ar
 
 ## Current sensor (per phase, ×4)
 
-**[Infineon TLI5572-AE24E1-E0001](https://www.infineon.com/part/TLI5572-AE24E1-E0001)** — XENSIV™
+**[Infineon TLI5572-AE04E1-E0001](https://www.infineon.com/part/TLI5572-AE04E1-E0001)** — XENSIV™
 cost-optimized miniature TMR current sensor — [datasheet](Datasheets/TLI5572-AE24E1-E0001.pdf)
-(covers the whole TLx5572 family; -AE24E1 = full-scale 41 mT at 5 V / 25 mT at 3.3 V)
+(covers the whole TLx5572 family; -AE04E1 = full-scale 6 mT at 5 V / 4 mT at 3.3 V, 340 mV/mT at 3.3 V)
 
 | Parameter | Value |
 |---|---|
-| Full scale (FS) | 41 mT at V_DD = 5 V, 25 mT at V_DD = 3.3 V |
+| Full scale (FS) | 6 mT at V_DD = 5 V, 4 mT at V_DD = 3.3 V |
 | Sensitivity error over temperature | ±2.7 % typical |
-| Offset error over temperature | ±150 µT typical |
+| Offset error over temperature | ±120 µT typical (−5…85 °C: ±80 µT) |
 | Bandwidth | 1 MHz minimum |
 | Response time | 140.4 ns |
 | Noise | up to 8.1 µT_RMS to 1 MHz bandwidth |
 | Supply | 5 V or 3.3 V |
 | Package | PG-SOT23-6-4 |
 
-**Open per your note — this is not yet a locked decision.** The family spans FS = 4 mT
-(AE04E1) to 41 mT (AE24E1); the -AE24E1 variant picked here is the **highest full-scale /
-lowest-sensitivity** option in the family. **A-01/A-02 have since been revised down to 10 A
-continuous / 20 A peak** (D-20, from the original 20 A/40 A) — the highest-FS variant is now
-even less likely to be the right pick than before; a mid-range FS variant probably suits the
-lower current better, at the cost of re-running the current-to-field geometry sizing. **This is
-exactly calc E1/E2/E6** — full-scale range, sensitivity/ADC mapping, and the accuracy budget —
-still none of which are done. Do not treat -AE24E1 as final; the family's 7 FS variants make the
-exact part number likely to change once E1 is actually computed against the revised current.
+**Sensor choice for the stepper build: -AE04E1.** It is the most sensitive variant: at the
+calculated 0.217 mT/A it gives ~74 mV/A (~11 mA per 12-bit count) and covers about ±18 A. The
+higher-current BLDC build uses -AE06E1 (see `design_variants.kicad_sch`). Pinout: exactly one
+RSVD pin must be grounded (pin 2 here). The AOUT filter is 100 Ω + 220 pF, within the
+datasheet's output load range. The 0.217 mT/A is calculated, not measured: calc E1/E2/E6 (range,
+ADC mapping, accuracy budget) are still open and the scale must be calibrated.
 
 ## Input connector
 

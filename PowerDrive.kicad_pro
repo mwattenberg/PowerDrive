@@ -643,6 +643,34 @@
         "via_diameter": 0.6,
         "via_drill": 0.3,
         "wire_width": 6
+      },
+      {
+        "name": "Switching",
+        "pcb_color": "rgb(40, 130, 255)",
+        "priority": 0,
+        "schematic_color": "rgb(0, 90, 230)",
+        "tuning_profile": ""
+      },
+      {
+        "name": "Analog",
+        "pcb_color": "rgb(255, 220, 0)",
+        "priority": 1,
+        "schematic_color": "rgb(200, 150, 0)",
+        "tuning_profile": ""
+      },
+      {
+        "name": "HighSpeed",
+        "pcb_color": "rgb(0, 210, 90)",
+        "priority": 2,
+        "schematic_color": "rgb(0, 150, 60)",
+        "tuning_profile": ""
+      },
+      {
+        "name": "Power",
+        "pcb_color": "rgb(255, 105, 180)",
+        "priority": 3,
+        "schematic_color": "rgb(220, 50, 140)",
+        "tuning_profile": ""
       }
     ],
     "meta": {
@@ -652,7 +680,36 @@
     "net_chain_netclasses": {},
     "net_colors": {},
     "netclass_assignments": {},
-    "netclass_patterns": []
+    "netclass_patterns": [
+      { "netclass": "Power", "pattern": "+48V" },
+      { "netclass": "Power", "pattern": "Vdrive" },
+      { "netclass": "Power", "pattern": "+5V" },
+      { "netclass": "Power", "pattern": "+3.3V" },
+      { "netclass": "Switching", "pattern": "/phase_leg_?/SW" },
+      { "netclass": "Switching", "pattern": "/phase_leg_?/PHASE_OUT" },
+      { "netclass": "Switching", "pattern": "Net-(U*-SW)" },
+      { "netclass": "Switching", "pattern": "Net-(U*-BST)" },
+      { "netclass": "Switching", "pattern": "Net-(D?-K)" },
+      { "netclass": "Switching", "pattern": "Net-(U*-OUT?)" },
+      { "netclass": "Switching", "pattern": "Net-(Q?-PadG)" },
+      { "netclass": "Switching", "pattern": "Net-(C11?-Pad1)" },
+      { "netclass": "Analog", "pattern": "/mcu/ADC_IPH*" },
+      { "netclass": "Analog", "pattern": "/I_PHS?" },
+      { "netclass": "Analog", "pattern": "/mcu/IIN" },
+      { "netclass": "Analog", "pattern": "/encoder/FET_TEMP" },
+      { "netclass": "Analog", "pattern": "/encoder/MOTOR_NTC" },
+      { "netclass": "Analog", "pattern": "+3.3VA" },
+      { "netclass": "Analog", "pattern": "Net-(U5A-AN_*)" },
+      { "netclass": "HighSpeed", "pattern": "/mcu/PWM_*" },
+      { "netclass": "HighSpeed", "pattern": "/encoder/EXT_*" },
+      { "netclass": "HighSpeed", "pattern": "/encoder/PSNS_*" },
+      { "netclass": "HighSpeed", "pattern": "/mcu/USB_D?" },
+      { "netclass": "HighSpeed", "pattern": "/usb/USB_CONN_D?" },
+      { "netclass": "HighSpeed", "pattern": "/mcu/CAN_H*" },
+      { "netclass": "HighSpeed", "pattern": "/mcu/CAN_L*" },
+      { "netclass": "HighSpeed", "pattern": "/mcu/CAN_?X" },
+      { "netclass": "HighSpeed", "pattern": "Net-(U5B-P*CO_*)" }
+    ]
   },
   "pcbnew": {
     "find_by_properties": {

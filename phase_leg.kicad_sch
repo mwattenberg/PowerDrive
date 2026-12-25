@@ -15,7 +15,7 @@
 		)
 		(uuid "7a1e0c11-1b2c-4d3e-8f40-000000000006")
 	)
-	(text "TMR CURRENT SENSE COPPER (35 um, measured from PCB)\nF.Cu 0.55 mm in parallel with In1.Cu 1.30 mm,\n2.8 to 4.4 mm long: 0.77-1.04 mohm (20 C), ~1.2x at 80 C.\nPer leg: 24-32 mW at 5 Arms, 95-129 mW at 10 Arms (80 C).\n\nField at sensor: ~0.22 mT/A (calculated, not measured).\nREVIEW: firmware assumes 1.0 mT/A, so real current may be\n~4.6x the reading. Calibrate before raising any current limit.\n10 Arms uses 164 mV pk of the output; ~70 mA per ADC count.\nA more sensitive TLI5572 variant would improve resolution."
+	(text "TMR CURRENT SENSE COPPER (35 um, measured from PCB)\nF.Cu 0.55 mm in parallel with In1.Cu 1.30 mm,\n2.8 to 4.4 mm long: 0.77-1.04 mohm (20 C), ~1.2x at 80 C.\nPer leg: 24-32 mW at 5 Arms, 95-129 mW at 10 Arms (80 C).\n\nField at sensor: ~0.22 mT/A (calculated, not measured).\nREVIEW: firmware still assumes AE24E1 and 1.0 mT/A, so it reads\n~1.4x the real current. Update drive_config.h and calibrate.\nAE04E1 (340 mV/mT): ~74 mV/A, ~11 mA per ADC count, range about 18 A pk.\nRSVD pin 2 is tied to GND, pin 5 stays open (ground exactly one)."
 		(exclude_from_sim no)
 		(at 110 120 0)
 		(effects
@@ -2969,6 +2969,16 @@
 		)
 		(uuid "fbc1f397-9f79-47e1-811d-e3ea3219c1a2")
 	)
+(wire
+		(pts
+			(xy 189.23 67.31) (xy 189.23 69.85000000000001)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6aa8d151-37d2-4ca4-a27f-511ce066cb19")
+	)
 	(symbol
 		(lib_id "power:+5V")
 		(at 135.89 91.44 0)
@@ -3960,7 +3970,7 @@
 				)
 			)
 		)
-		(property "Value" "TLI5572-AE24E1-E0001"
+		(property "Value" "TLI5572-AE04E1-E0001"
 			(at 199.136 74.168 0)
 			(show_name no)
 			(do_not_autoplace no)

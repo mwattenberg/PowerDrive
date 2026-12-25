@@ -98,7 +98,7 @@ gate drivers see is chosen with the pin multiplexer (the technique used by Infin
 
 ## 4. Current sensing
 
-Each leg has a TLI5572-AE24E1 TMR sensor on `+3.3VA`, ADC reference = VDDA (ratiometric). The winding current is the **average of its
+Each leg has a TLI5572-AE04E1 TMR sensor (`drive_config.h` still has the AE24E1 sensitivity) on `+3.3VA`, ADC reference = VDDA (ratiometric). The winding current is the **average of its
 two leg sensors**, `i_w = (iX − iY)/2`; all channels are captured at the **same instant** (the PSC3 sample-and-hold of every channel opens on the one trigger, only the conversions run in sequence), so the four currents have no relative skew; the **common-mode** current `(iX + iY)/2` must be zero and trips as a ground-fault check.
 Sensor offsets are tracked whenever the gates are off (EMA, 10 ms time constant, valid after 20 ms) and frozen while driving; an
 offset more than 400 counts from mid-scale blocks enabling (missing or failed sensor).
