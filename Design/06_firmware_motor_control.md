@@ -98,15 +98,18 @@ gate drivers see is chosen with the pin multiplexer (the technique used by Infin
 
 ## 4. Current sensing
 
-Each leg has a TLI5572-AE04E1 TMR sensor (`drive_config.h` still has the AE24E1 sensitivity) on `+3.3VA`, ADC reference = VDDA (ratiometric). The winding current is the **average of its
+Each leg has a TLI5572-AE04E1 TMR sensor on `+3.3VA`, ADC reference = VDDA (ratiometric). The winding current is the **average of its
 two leg sensors**, `i_w = (iX − iY)/2`; all channels are captured at the **same instant** (the PSC3 sample-and-hold of every channel opens on the one trigger, only the conversions run in sequence), so the four currents have no relative skew; the **common-mode** current `(iX + iY)/2` must be zero and trips as a ground-fault check.
 Sensor offsets are tracked whenever the gates are off (EMA, 10 ms time constant, valid after 20 ms) and frozen while driving; an
 offset more than 400 counts from mid-scale blocks enabling (missing or failed sensor).
 
-> **Open and critical: the current scale.** How many mT the sensor sees per ampere depends on the copper under the sensor, which has
-> not been characterised. `TMR_MT_PER_AMP_ASSUMED = 1.0` in `drive_config.h` is a guess (it gives about 15 mA per count), so every
-> current and every limit is only as good as that guess until the scale is calibrated (Design/04 item C2). Per-leg scale and sign are
+> **Open and critical: the current scale.** How many mT the sensor sees per ampere depends on the copper under the sensor.
+> `TMR_MT_PER_AMP_ASSUMED = 0.20` in `drive_config.h` is calculated from the rev 2 copper, not measured (it gives about 12 mA per count),
+> so every current and every limit is only as good as that value until the scale is calibrated (Design/04 item C2). Per-leg scale and sign are
 > runtime parameters (`i_amps_per_count[]`, `i_sign[]`). Keep the first runs at low bus voltage and a low current limit.
+
+> **With the encoder magnet fitted:** the sensors also measure its field, estimated at 0.9-1.8 A of common mode over one shaft turn.
+> Until the correction (Design/04 item C11) is implemented, expect false `COMMON_MODE` trips and wrong currents once the shaft turns.
 
 ## 5. Controller
 
@@ -182,6 +185,8 @@ Use PowerScope or the debugger on `g_drive`, `g_drive_cmd`, `g_drive_params`. Bu
 
 ## 9. Not yet done
 
+- Stray-field correction of the current sensors against the encoder angle (Design/04 item C11), applied before the protection checks,
+  the enable-time zeroing and the offset plausibility check.
 - Velocity and position loops, using the angle in the controller (the SPI driver is done, section 12), commutation offset: next.
 - Dead-time voltage compensation (calibration C3) and adaptive dead time; at 44 ns and 12 V the dead-time error is about
   `Vbus * t_dead * f_pwm ≈ 53 mV` per edge pair, noticeable at low current.
@@ -193,7 +198,8 @@ Use PowerScope or the debugger on `g_drive`, `g_drive_cmd`, `g_drive_params`. Bu
 ## 10. Verified on a scope (bench build, bare PSC3M6 kit)
 
 `make build BENCH=3` runs a fixed pattern with a different duty on each of the eight pins, so a capture identifies its pins by duty alone.
-Four scope channels (500 MS/s) against the programmed pattern:
+Four scope channels (500 MS/s) against the programmed pattern. Measured with the rev 1 pin mapping (legs A and B on P8.0..P8.3);
+rev 2 moves them to P8.4..P8.7 (same TCPWM outputs and trigger mux), not measured there yet:
 
 | pin | programmed (minus 44 ns dead-time gap) | measured |
 |---|---|---|
@@ -237,12 +243,16 @@ hardware.** The bring-up checklist is at the bottom of `xdp720.h`.
 
 ## 12. Position sensor (TLI49012) over SPI
 
-`src/board/tli49012.c/.h`, from the datasheet chapter 4.5.1 (not yet run on hardware). SCB0 as SPI master on P9.0..P9.3
+`src/board/tli49012.c/.h`, from the datasheet chapter 4.5.1 (not yet run on hardware). The on-board sensor uses SCB0 as SPI master on P9.0..P9.3
 (design.modus: mode 1, MSB first, 16 bit words, 5 Mbit/s). A transfer is one 32 bit frame (two words, nCS low):
 `address[7:1] R/W data[15:0] CRC8` out, `status[7:0] data[15:0] CRC8` back. Both CRCs are SAE J1850 and the response CRC is
 checked (the sensor inverts it to flag a read it could not serve). In-frame reads return the data in the same frame.
 API: `tli49012_read_register`, `tli49012_write_register`, `tli49012_read_angle`, `tli49012_stats` (status byte, frame, CRC,
 timeout and frame error counters). About 7 us per frame, blocking, one context only.
+
+Rev 2 adds a second, independent SPI for an external sensor on J7 (for example on the output shaft of a gearbox): SCB5 on P8.0 nCS,
+P8.1 MOSI, P8.2 MISO, P8.3 SCLK, alias `SPI2` in design.modus. SCB5 is clocked from peripheral group 6, not group 4 like SCB0. The driver
+still handles only the on-board sensor; it needs a second instance (own context and SCB) to read both.
 
 Registers from the user manual (`infineon-tlx49012-usermanual-en.pdf`, chapter 8): angle_pred 0x0C (16 bit, 65536 = 360 deg,
 used for commutation), angle_vel 0x0E (signed, 0.112 counts per rpm), plus the LUT angle 0x0F, the IFE-latched angle and

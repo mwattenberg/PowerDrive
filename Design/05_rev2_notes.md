@@ -72,3 +72,23 @@ missed in review. They are listed here as fixes for rev 2 and as lessons for the
 reliably check them against the datasheet. Geometry (orientation, pad shape) and electrical limits
 (pin states, voltage ratings) need an independent check before ordering, preferably a
 datasheet-vs-footprint comparison on a printed 1:1 layout.
+
+## 4. MCU pin mapping changes
+
+Checked with the ModusToolbox 3.9 Device Configurator (UART and STEP/DIR only against the pin table, they are not configured yet).
+
+| Function | Rev 1 | Rev 2 | Pins (100-pin) |
+|---|---|---|---|
+| PWM A HS / LS | P8.0 / P8.1 | P8.4 / P8.5 | 92 / 93 |
+| PWM B HS / LS | P8.2 / P8.3 | P8.6 / P8.7 | 94 / 95 |
+| SPI2, external sensor on J7 | shared bus, nCS on P13.0 | SCB5: nCS P8.0, MOSI P8.1, MISO P8.2, SCLK P8.3 | 88 / 89 / 90 / 91 |
+| IIN, 5 V monitor | AN_A4, AN_A5 | AN_A5, AN_A6 | 74, 75 |
+| Phase current B, C | AN_B3, AN_B2 | AN_B2, AN_B3 | 79, 80 |
+| Motor NTC, FET temperature | AN_B5, AN_B4 | AN_B4, AN_B5 | 84, 85 |
+| DIR, STEP | P5.1, P5.0 | P3.0, P3.1 | 28, 29 |
+| UART RX, TX | P6.2, P6.3 (SCB3) | P3.2, P3.3 (SCB4) | 30, 31 |
+| External I2C SDA, SCL | P6.0, P6.1 (SCB3) | P4.1, P4.2 (SCB4) | 33, 34 |
+
+- **External I2C is no longer on over-voltage tolerant pins** (only P6.0..P6.3 are). Do not power the bus while the board is off.
+- UART and external I2C share SCB4, so only one of them can be used at a time (only one pair is fitted anyway).
+- CAN stays on P5.2 / P5.3; it exists only on P5.2/P5.3, P6.2/P6.3, P8.2/P8.3 and P9.2/P9.3.

@@ -145,11 +145,11 @@ cost-optimized miniature TMR current sensor — [datasheet](Datasheets/TLI5572-A
 | Package | PG-SOT23-6-4 |
 
 **Sensor choice for the stepper build: -AE04E1.** It is the most sensitive variant: at the
-calculated 0.217 mT/A it gives ~74 mV/A (~11 mA per 12-bit count) and covers about ±18 A. The
+calculated 0.20 mT/A (rev 2 copper) it gives ~68 mV/A (~12 mA per 12-bit count) and covers about ±19 A. The
 higher-current BLDC build uses -AE06E1 (see `design_variants.kicad_sch`). Pinout: exactly one
 RSVD pin must be grounded (pin 2 here). The AOUT filter is 100 Ω + 220 pF, within the
-datasheet's output load range. The 0.217 mT/A is calculated, not measured: calc E1/E2/E6 (range,
-ADC mapping, accuracy budget) are still open and the scale must be calibrated.
+datasheet's output load range. The 0.20 mT/A is calculated, not measured: the scale must be
+calibrated. Range, ADC mapping and accuracy: calc E1/E2/E6 in `02_design_calculations.md`.
 
 ## Input connector
 
@@ -301,6 +301,27 @@ motor applications among its target uses — a direct fit. Per D-25, mounted on 
 side, implying End-of-Shaft positioning (0.1° accuracy tier) — confirm this matches the actual
 NEMA17 shaft/mounting geometry once drawn (OQ-23). ABZ/UVW/PWM pins are available on the part
 but not planned for use here — note as DNP in the schematic rather than leaving them floating.
+
+### Encoder magnet
+
+**Disc, 3 mm diameter × 1.5 mm high, NdFeB, diametrically magnetised.** Most small disc magnets are
+sold axially magnetised; those do not work for this sensor. Supplier and grade are still open.
+
+Small on purpose: the TMR current sensors are 15–22 mm away and also measure this field (C11 in
+`04_firmware_duet_can.md`). The price is a short working distance. Calculated for B_r = 1.2 T, distance
+from the magnet face to the **sensing element** (inside the package, so the visible air gap is smaller):
+
+| Distance | Field | TLI49012 range |
+|---|---|---|
+| 1.0 mm | 90 mT | normal (30–120 mT) |
+| 1.5 mm | 56 mT | normal |
+| 2.0 mm | 36 mT | normal, little margin for heat and tolerance |
+| 2.5 mm | 24 mT | extended (20–30 mT), additional angle error up to 0.3° |
+| 3.0 mm | 16 mT | too weak |
+
+**Target 1.0–1.5 mm, maximum 2.0 mm.** This only works if the magnet faces the encoder directly, not
+through the board. The rev 2 layout has the encoder on `F.Cu`, while D-25 says bottom side: confirm
+that the `F.Cu` side faces the motor shaft (OQ-26).
 
 ---
 

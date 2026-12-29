@@ -3,8 +3,8 @@
  *
  * BENCH_PWM_PATTERN=1 (identify the pins): every leg has its own FREQUENCY, so a pin can be assigned to a leg from its frequency alone, and its
  * own duty, so high side and low side can be told apart (the low-side pin is the complement with dead time):
- *   leg A 100 kHz  20 %   P8.0 high side, P8.1 low side
- *   leg B 125 kHz  40 %   P8.2 high side, P8.3 low side
+ *   leg A 100 kHz  20 %   P8.4 high side, P8.5 low side
+ *   leg B 125 kHz  40 %   P8.6 high side, P8.7 low side
  *   leg C 150 kHz  60 %   P9.4 high side, P9.5 low side
  *   leg D 200 kHz  80 %   P9.6 high side, P9.7 low side
  * Centre aligned. The low-side pin shows the complement of the duty minus the dead time. The legs are not
@@ -16,7 +16,7 @@
  *   winding 2: leg C 60 %, leg D 40 %   (voltage +0.2 * Vbus)
  * BENCH_PWM_PATTERN=3 (identify pins and check alignment): all legs 100 kHz, synchronised, with a different duty
  * on every one of the eight pins:
- *   leg A 15 % (P8.0)  low side 85 % (P8.1)      leg B 35 % (P8.2)  low side 65 % (P8.3)
+ *   leg A 15 % (P8.4)  low side 85 % (P8.5)      leg B 35 % (P8.6)  low side 65 % (P8.7)
  *   leg C 55 % (P9.4)  low side 45 % (P9.5)      leg D 75 % (P9.6)  low side 25 % (P9.7)
  * (low-side widths are the complement minus the dead time). All pulse centres must line up.
  * BENCH_PWM_PATTERN=4 (sinusoidal modulation): all legs 100 kHz, synchronised. Winding 1 gets m*sin(phi), winding 2 gets

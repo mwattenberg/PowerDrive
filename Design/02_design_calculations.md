@@ -417,13 +417,38 @@ fine for a prototype, a real sourcing risk for production (OQ-09).
 
 | # | Calculation | Why | Status |
 |---|---|---|---|
-| E1 | **Full-scale range** vs. A-02 peak, with headroom for fault currents | ☐ |
-| E2 | **Sensitivity → ADC full scale** mapping, including ratiometric reference behaviour | ☐ |
+| E1 | **Full-scale range** vs. A-02 peak, with headroom for fault currents | ◐ (calculated, see below) |
+| E2 | **Sensitivity → ADC full scale** mapping, including ratiometric reference behaviour | ◐ (calculated, see below) |
 | E3 | **Bandwidth requirement** — must resolve the current at f_sw and support the current-loop bandwidth | ☐ |
 | E4 | **Anti-alias filter** corner vs. ADC sample rate and vs. E3 (these fight each other) | ☐ |
 | E5 | **Sample timing relative to PWM** — where in the switching period the ADC triggers to get the average current | ☐ |
-| E6 | **Accuracy budget** — offset, drift, non-linearity, and the resulting torque-ripple / current-limit error | ☐ |
+| E6 | **Accuracy budget** — offset, drift, non-linearity, and the resulting torque-ripple / current-limit error | ◐ (noise, offset drift and stray field done; gain error open) |
 | E7 | **Overcurrent trip path** — response time from real overcurrent to gates off; whether a fast comparator is needed alongside the ADC | ☐ |
+
+### E1/E2/E6 result — [Calculations/current_sense.py](Calculations/current_sense.py)
+
+TLI5572-AE04E1 at 3.3 V with the calculated 0.20 mT/A: 68 mV/A, 11.8 mA per count, linear to about
+±19 A. **A stepper uses only 5–10 % of the range, and this is accepted.**
+
+| Peak current | Field | Share of ±4 mT | ADC counts |
+|---|---|---|---|
+| 1 A | 0.2 mT | 5 % | 84 |
+| 1.5 A | 0.3 mT | 7.5 % | 127 |
+| 2 A | 0.4 mT | 10 % | 169 |
+
+- **Noise:** 16 mA rms per winding sample (29 mA with the sensor's maximum noise). The current loop
+  averages it to about 2–4 mA rms of real current at 1 kHz bandwidth and 4–7 mA at 3 kHz, below 0.5 %
+  of 1.5 A. The sensor contributes more than the ADC, so more ADC gain would hardly help; more field
+  per amp would.
+- **Offset drift:** up to ±120 µT (±0.6 A per leg) from −5 to 85 °C, relative to 25 °C. Zeroing at
+  enable removes the static part; the drift while enabled needs tracking (`04_firmware_duet_can.md`
+  §12.1).
+- **Encoder magnet stray field** (dipole estimate, 3 × 1.5 mm, range covers both possible sensing
+  axes): 0.3–0.6 mT at the closest sensor (leg C). Uncorrected, it reads as 0.6–0.9 A in winding 1 and
+  0.9–1.2 A in winding 2, once per shaft turn. Corrected in software (C11). About 17 A of range is
+  left. A 6 × 2.5 mm magnet would give up to 3.8 mT, nearly the full range.
+
+Still to be measured: field per amp, stray field including the motor's own, and gain error.
 
 ## F. Output EMI filter (D-06)
 

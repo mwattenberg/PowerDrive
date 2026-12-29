@@ -1717,6 +1717,36 @@
 	)
 	(wire
 		(pts
+			(xy 170.815 123.19) (xy 184.15 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b24b65b0-961f-428d-b2af-29c72a310d3d")
+	)
+	(wire
+		(pts
+			(xy 170.815 125.73) (xy 184.15 125.73)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "19d492fb-6b97-4515-95cc-93eb5efc1f67")
+	)
+	(wire
+		(pts
+			(xy 170.815 128.27) (xy 184.15 128.27)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "adf42ae9-cd44-4db9-b756-667e6279b48e")
+	)
+	(wire
+		(pts
 			(xy 116.84 72.39) (xy 139.7 72.39)
 		)
 		(stroke
@@ -3863,7 +3893,7 @@
 	)
 	(sheet
 		(at 184.15 102.87)
-		(size 16.135 21.59)
+		(size 16.135 29.21)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -3889,7 +3919,7 @@
 			)
 		)
 		(property "Sheetfile" "encoder.kicad_sch"
-			(at 184.15 125.0446 0)
+			(at 184.15 132.665 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3897,6 +3927,36 @@
 					(size 1.27 1.27)
 				)
 				(justify left top)
+			)
+		)
+		(pin "SPI2_SCLK" input
+			(at 184.15 123.19 180)
+			(uuid "45c02e9c-e462-4f84-a0a8-d0570f58ba3a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "SPI2_MOSI" input
+			(at 184.15 125.73 180)
+			(uuid "69313a84-7e0b-4409-a9e6-3f315ddf8c19")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "SPI2_MISO" output
+			(at 184.15 128.27 180)
+			(uuid "1f7b455d-b68f-44b8-a303-fe9671759068")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
 			)
 		)
 		(pin "PSNS_NCS" input
@@ -3939,7 +3999,7 @@
 				(justify left)
 			)
 		)
-		(pin "EXT_NCS" input
+		(pin "SPI2_NCS" input
 			(at 184.15 115.57 180)
 			(uuid "46a37e10-d5f6-4083-8ce0-630a413fb072")
 			(effects
@@ -4273,6 +4333,36 @@
 				(justify left top)
 			)
 		)
+		(pin "SPI2_SCLK" output
+			(at 170.815 123.19 0)
+			(uuid "ca251fb3-7493-4bc6-b9fd-f0ee0924d72a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "SPI2_MOSI" output
+			(at 170.815 125.73 0)
+			(uuid "f10c9110-45f8-468c-a160-ef19ea35c5aa")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "SPI2_MISO" input
+			(at 170.815 128.27 0)
+			(uuid "0244995d-e4b6-4725-9f45-68e553bf117e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
 		(pin "CAN_H{slash}RX{slash}SDA" bidirectional
 			(at 139.7 72.39 180)
 			(uuid "6afca7c4-efdd-4765-ba72-c9bc1008d7d8")
@@ -4503,7 +4593,7 @@
 				(justify left)
 			)
 		)
-		(pin "EXT_NCS" output
+		(pin "SPI2_NCS" output
 			(at 170.815 115.57 0)
 			(uuid "fee50be3-309b-4750-bf35-136a96af01c3")
 			(effects

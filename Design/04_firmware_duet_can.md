@@ -433,7 +433,7 @@ servo drives; none of them depend on RRF beyond the tuning command and the statu
 
 | # | Effect | Belongs to | Model / representation | When measured |
 |---|---|---|---|---|
-| C1 | TMR current-sensor offset | Board | Offset per phase (int16, ADC counts) | Every enable, and whenever the bridges are off for > 100 ms (offset drifts with temperature) |
+| C1 | TMR current-sensor offset | Board | Offset per phase (int16, ADC counts), after subtracting C11 | Every enable, and whenever the bridges are off for > 100 ms (offset drifts with temperature) |
 | C2 | TMR current-sensor gain and cross-talk | Board | 4×4 gain matrix (float): own-phase gain plus coupling from neighbouring phase traces and output inductors | Once, at production test: inject a reference current into each phase in turn and read all four sensors |
 | C3 | Dead-time / switching voltage error | Board | Voltage error vs. phase current, 16-point table per phase, plus soft-edge delay vs. current magnitude (§12.3) | Once per board; re-check after a power-stage repair |
 | C4 | Winding resistance R and inductance L | Motor | R, L per phase (float); R is also tracked online for temperature | At calibration; R and L are re-checked quickly at each enable (§12.5) |
@@ -443,12 +443,32 @@ servo drives; none of them depend on RRF beyond the tuning command and the statu
 | C8 | Torque-constant ripple k_t(θ) | Motor | Electrical-angle harmonics up to k = 16 | At calibration, after C6 |
 | C9 | Current-loop gains | Motor | PI gains derived from R, L and the target bandwidth | Computed after C4 |
 | C10 | Position/velocity-loop gains, load inertia | Motor + machine | PID gains, inertia J (float) | At calibration on the machine |
+| C11 | Stray field of the encoder magnet (and rotor) in the TMR current sensors | Board + magnet + motor | Per leg: harmonics k = 1..4 of the mechanical angle (cos/sin pairs, float), plus one amplitude scale tracked online | At calibration, before C6 |
 
 **Why the encoder matters most.** A 1.8° hybrid stepper has 50 pole pairs, so 1° mechanical = 50°
 electrical. A 16-bit encoder gives about 1310 counts per electrical cycle (0.27° electrical per
 count), which is enough resolution. But on-axis magnetic encoders typically have ±0.1–1° mechanical
 INL, which is ±5–50° electrical. Without C6, encoder error swamps C7 and C8, and the commutation angle
 is wrong by a position-dependent amount.
+
+**Why the encoder magnet matters for current sensing (C11).** The four TMR sensors sit 15–22 mm from
+the encoder and measure any external field. The field of the planned 3 × 1.5 mm magnet is estimated to
+look like 0.6–1.2 A of winding current and 0.9–1.8 A of common mode, once per shaft turn (calculated,
+see calc E in `02_design_calculations.md`). It must be corrected as follows:
+- **Before protection.** Subtract C11 before the overcurrent and common-mode checks. Uncorrected, the
+  magnet alone exceeds the default 0.3 A common-mode trip.
+- **Before zeroing.** C1 is measured at one arbitrary shaft angle, so subtract C11(θ) first. The
+  "offset too far from mid-scale" enable check must also use the corrected offset.
+- **Track the amplitude.** An NdFeB magnet weakens by about 0.11 %/K, i.e. 4 % over 40 K (about 0.05 A
+  here). The two leg currents of a winding sum to zero, so their measured sum contains only offset and
+  stray field. Fit it against C11 at the known angle to update the scale, also while driving.
+- **Clipping cannot be corrected.** Magnet field, motor stray field and phase current share the
+  sensor's ±4 mT. Re-run `Calculations/current_sense.py` before choosing a larger magnet.
+
+**Offset drift while enabled.** C1 can drift by up to ±120 µT (±0.6 A per leg) from −5 to 85 °C. While
+the motor turns, the average of the true winding current over whole electrical cycles is the average
+applied voltage / R, so the difference to the measured average is the offset. The leg sum gives a
+second check, also at standstill.
 
 ### 12.2 Calibration sequence
 
@@ -458,7 +478,7 @@ Triggered by `M569.6 P<board>.0 V<bits>` (§8.2). RRF's existing bit meanings ar
 | `V` bit | RRF meaning | PowerDrive steps |
 |---|---|---|
 | 1 | Basic tuning | S1–S3 |
-| 2 | Encoder calibration | S4–S7 (full calibration; runs S1–S3 first if they are not valid) |
+| 2 | Encoder calibration | S3a–S7 (full calibration; runs S1–S3 first if they are not valid) |
 | 4 | Calibration check | S8 |
 | 64 | Step manoeuvre (PID tuning) | S9 |
 
@@ -466,9 +486,10 @@ Steps:
 
 | Step | Action | Result |
 |---|---|---|
-| S1 | Bridges off: zero the TMR sensors (C1). Check the bus voltage. | Offsets |
+| S1 | Bridges off: zero the TMR sensors (C1, with C11 subtracted if valid). Check the bus voltage. | Offsets |
 | S2 | Standstill injection on each phase: a DC step, then a small AC current at several frequencies. Fit R from the DC level and L from the current slope / impedance. Check that the phases are balanced and none is open. | R, L (C4); sets the `ola/b` bits on failure; current-loop gains (C9) |
 | S3 | Open-loop alignment: lock the field at known electrical angles, read the encoder; check direction and counts per full step. | Commutation offset (C5), direction, CPR check |
+| S3a | **Magnet stray field:** rotate open-loop in *voltage* mode (no current feedback), slowly, one full mechanical revolution in each direction. Record all four leg sensors vs. mechanical angle. Motor current appears at multiples of the pole-pair number (50 for a 1.8° stepper), so the harmonics k = 1..4 are stray field. Cross-check on the bench: bridges off, shaft turned by hand. | C11 |
 | S4 | **Encoder INL:** rotate open-loop, slowly (≤ 0.5 rev/s), at high current, one full mechanical revolution in each direction. The commanded field angle is the reference; at high current the load angle is small. Average both directions to cancel friction lag. Fit C6. | Encoder LUT |
 | S5 | **Detent:** closed loop with C6 applied, constant low speed, one revolution in each direction. Record the q-current needed vs. angle and average both directions (removes friction). The angle-periodic part is the detent torque. Fit the harmonics, then the per-rev residual. | C7 |
 | S6 | **k_t ripple:** closed loop at a constant moderate speed with low current. Back-EMF e(θ) = v_cmd − R·i − L·di/dt (with C3 applied to v_cmd). The shape of e(θ)/ω is the shape of k_t(θ). | C8 |
@@ -527,8 +548,8 @@ U16 has a 2-byte word address and 32-byte pages; its I²C address is 0x50.
 | Header | Magic, layout version, block directory | 32 B | 1 |
 | Identity | CAN address, `CanTiming` (§3), board serial | 32 B | 2 (A/B) |
 | Board | C1 defaults, C2 gains, C3 tables, production-test date | 256 B | 2 (A/B) |
-| Motor | Motor fingerprint (§12.5), R, L, C5, C6 (512 B), C7 harmonics (128 B) + residual (2 KB), C8 harmonics (128 B), C9/C10 gains, J, calibration date, firmware version | ≈ 3 KB | 2 (A/B) |
-| Total | | ≈ 6.6 KB | |
+| Motor | Motor fingerprint (§12.5), R, L, C5, C6 (512 B), C7 harmonics (128 B) + residual (2 KB), C8 harmonics (128 B), C9/C10 gains, C11 (132 B), J, calibration date, firmware version | ≈ 3.1 KB | 2 (A/B) |
+| Total | | ≈ 6.9 KB | |
 
 - Every block carries a CRC-32 and a sequence number. Writes go to the older copy; on boot, use the
   valid copy with the higher sequence number. A power loss during a write therefore never loses the
@@ -542,7 +563,7 @@ U16 has a 2-byte word address and 32-byte pages; its I²C address is 0x50.
 ### 12.5 Motor fingerprint and validity at power-up
 
 Calibration belongs to one motor on one drive. On every enable:
-1. Zero the current sensors (C1).
+1. Zero the current sensors (C1, with C11 subtracted at the present angle).
 2. Quick R and L measurement (< 50 ms, standstill, no motion).
 3. Read the encoder; check that the commutation offset is plausible (small alignment pulse, no visible
    motion).
@@ -551,7 +572,8 @@ If R or L differ from the stored values by more than a threshold (e.g. R ± 25 %
 correction, L ± 20 %), or the alignment check fails, the motor or encoder has probably changed:
 - set `closedLoopNotTuned`;
 - send a `driver_warning` event with text such as "motor fingerprint mismatch, re-run M569.6 V2";
-- run with no motor-specific compensation (C5 from the fresh alignment; C6–C8 off).
+- run with no motor-specific compensation (C5 from the fresh alignment; C6–C8 off). C11 stays on,
+  but is suspect if the magnet was changed: check it against the leg sum.
 
 Track R online during operation from the d-axis voltage at standstill and low speed. It changes by
 about +0.39 %/K with copper temperature; use it to adapt the current-loop gains and as a winding
@@ -564,7 +586,8 @@ Order in the control loop:
 2. Trajectory setpoint (§7.2, plus §11 if enabled) → position/velocity loop (C10).
 3. Torque command τ = loop output + J·a_ff − detent(θ) (C7).
 4. i_q = τ / k_t(θ) (C8); i_d = 0 (or field weakening at high speed).
-5. dq current loop (C9), with currents from the TMR sensors (C1, C2).
+5. dq current loop (C9), with currents from the TMR sensors (C11, C1, C2 in that order, all
+   before the protection checks).
 6. Voltage command + v_err(i) (C3) → HRPWM, with per-edge dead time (§12.3).
 
 Each compensation stage can be switched on and off for A/B testing through `M569.2` virtual registers.
@@ -572,7 +595,7 @@ That is how the benefit of each stage is measured.
 
 | Register (proposed) | Meaning |
 |---|---|
-| `0x100` | Compensation enable bits: C3, C6, C7, C8, adaptive dead time, R tracking |
+| `0x100` | Compensation enable bits: C3, C6, C7, C8, C11, adaptive dead time, R tracking |
 | `0x101` | Start dead-time calibration (C3) |
 | `0x102` | Save the current tables to U16 |
 | `0x103` | Erase the motor block (forces recalibration) |
@@ -608,7 +631,7 @@ segment length of about 0.3–0.5 mm. Verify on the bus with `M122` (CAN section
 | A — link | CAN-FD bring-up, filters, ID codec, standard reply, `returnInfo`, `reset`, announce, time sync | Board appears in `M122` and the DWC board list; `M122 B51` shows stable sync with < 10 µs jitter |
 | B — motion | `m569`, currents, steps/mm, driver states, `movementLinearShaped` (unshaped), stop/revert, status reports, safety §10 | `G1` moves on all 5 boards; homing on Mini endstops is repeatable; `M114` matches encoder |
 | C — print features | Input shaping, pressure advance, hiccup handling, events | Prints at 100 mm/s with no hiccups or OOS messages in `M122` |
-| D — closed loop | `M569.1/.2/.4/.6`, data collection, encoder stall homing, `M915`; calibration S1–S3 and S9, U16 storage and fingerprint (§12.4–12.5) | `M569.6 V1` tune works; sensorless homing repeatable; calibration survives power cycles |
+| D — closed loop | `M569.1/.2/.4/.6`, data collection, encoder stall homing, `M915`; calibration S1–S3a and S9, current-sensor stray-field correction (C11), U16 storage and fingerprint (§12.4–12.5) | `M569.6 V1` tune works; sensorless homing repeatable; calibration survives power cycles |
 | E — compensation | §12: dead-time compensation and adaptive dead time (C3), encoder INL (C6), detent (C7), k_t ripple (C8), A/B registers | Each stage measurably reduces following error and current ripple at low speed (§12.7) |
 | F — extras | Firmware update over CAN (`updateFirmware` → `firmwareBlockRequest/Response`, needs a CAN bootloader), BRS, trajectory filter §11 | `M997 B51` updates the drive |
 
@@ -627,7 +650,8 @@ debugging aid. Use a CAN-FD analyser to diff PowerDrive's replies and timing aga
 | OQ-F6 | Which RRF version to pin for the first release; track CANlib changes after that |
 | OQ-F7 | PSOC C3 HRPWM: can the high-side and low-side edges of a leg be placed independently (asymmetric dead time per edge) at full HRPWM resolution? **Partly answered:** the PWM block has separate `DeadClocks` / `DeadClocks_compl` (and buffered copies swapped on terminal count) with HRPWM tick fields, so per-edge dead time at HRPWM resolution looks possible. HRPWM requires a 160/180 MHz (or 80/100, 200/240) counter clock, hence 180 MHz. To confirm on silicon. |
 | OQ-F8 | Output stage is a series 2.2 µH inductor only (no filter capacitor), so the TMR sensors see motor current. Still open: ADC sampling at the PWM centre to avoid ripple aliasing, and switch-node dV/dt coupling into the TMR sensors, worse with GaN edges |
-| OQ-F9 | Encoder part, its INL spec, and magnet mounting tolerance; sets how much C6 must correct |
+| OQ-F9 | Magnet mounting tolerance (centring, tilt); sets how much C6 must correct. Encoder is the TLI49012 (D-24), magnet 3 × 1.5 mm, diametric (`03_bom_candidates.md`) |
+| OQ-F10 | Measure C11 on the first board: is the stray field as calculated, how much of it comes from the motor itself, and is the residual after correction below about 0.1 A per winding? |
 
 ## 16. Implementation notes (firmware, Phase A)
 

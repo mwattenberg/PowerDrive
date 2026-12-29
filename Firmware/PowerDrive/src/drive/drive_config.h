@@ -28,12 +28,12 @@
 #define VBUS_DIVIDER            ((39000.0f + 2200.0f) / 2200.0f)
 #define VBUS_V_PER_COUNT        (ADC_FULL_SCALE_V / ADC_COUNTS * VBUS_DIVIDER)
 
-/* TLI5572-AE24E1 TMR current sensor, 3.3 V supply: nominal sensitivity 53.5 mV/mT, mid-supply output at zero
- * field. How many mT the sensor sees per ampere depends on the copper under it (board geometry), which has
- * not been characterised yet: TMR_MT_PER_AMP is an ASSUMPTION and the current scale must be calibrated
+/* TLI5572-AE04E1 TMR current sensor, 3.3 V supply: nominal sensitivity 340 mV/mT, mid-supply output at zero
+ * field. How many mT the sensor sees per ampere depends on the copper under it (board geometry). The value is
+ * calculated from the rev 2 copper, not measured: TMR_MT_PER_AMP is an ASSUMPTION and the current scale must be calibrated
  * (Design/04 section 12, item C2) before any current limit can be trusted. */
-#define TMR_V_PER_MT            0.0535f
-#define TMR_MT_PER_AMP_ASSUMED  1.0f
+#define TMR_V_PER_MT            0.340f
+#define TMR_MT_PER_AMP_ASSUMED  0.20f
 #define ISENSE_AMPS_PER_COUNT_DEFAULT \
     (ADC_FULL_SCALE_V / ADC_COUNTS / (TMR_V_PER_MT * TMR_MT_PER_AMP_ASSUMED))
 

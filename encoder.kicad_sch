@@ -2176,18 +2176,6 @@
 		(uuid "1540acd6-af98-42fa-b031-92f6fcdef3d5")
 	)
 	(junction
-		(at 55.88 43.18)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "35fa15c6-36e4-48b7-b375-f1f76726684f")
-	)
-	(junction
-		(at 66.04 48.26)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "39c7955b-88fd-4af2-96cb-8771f7bc1ef4")
-	)
-	(junction
 		(at 165.1 132.08)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -2224,16 +2212,43 @@
 		(uuid "959e4a8b-587f-40a1-9cad-aea857a62b26")
 	)
 	(junction
-		(at 60.96 45.72)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "a1cd5028-8f78-49cf-96d9-87b8c6a8117a")
-	)
-	(junction
 		(at 58.42 137.16)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "af913db3-3578-4b92-9423-9cd6c2208e3e")
+	)
+	(hierarchical_label "SPI2_SCLK"
+		(shape input)
+		(at 55.88 106.68 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "af9010f2-8ad1-4264-af60-5848e0a78721")
+	)
+	(hierarchical_label "SPI2_MOSI"
+		(shape input)
+		(at 60.96 68.58 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "5e891ff2-8d44-49b0-aeaa-e105e68275d9")
+	)
+	(hierarchical_label "SPI2_MISO"
+		(shape output)
+		(at 66.04 63.5 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "5e91c1a0-7873-4929-b7dd-22f3c6e1f58d")
 	)
 	(wire
 		(pts
@@ -2427,16 +2442,6 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 48.26) (xy 66.04 63.5)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6dcbeb35-950a-4749-b272-528e296f701d")
-	)
-	(wire
-		(pts
 			(xy 30.48 43.18) (xy 93.98 43.18)
 		)
 		(stroke
@@ -2547,16 +2552,6 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 45.72) (xy 60.96 68.58)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9d0645ef-7a5c-4d6b-a40d-9eeb859bceab")
-	)
-	(wire
-		(pts
 			(xy 30.48 40.64) (xy 93.98 40.64)
 		)
 		(stroke
@@ -2584,16 +2579,6 @@
 			(type default)
 		)
 		(uuid "b1258a64-c67f-4ea6-b88a-3f80929bf4aa")
-	)
-	(wire
-		(pts
-			(xy 55.88 43.18) (xy 55.88 106.68)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bc1eb8b1-583d-4c5c-806d-e52360dcc297")
 	)
 	(wire
 		(pts
@@ -2788,7 +2773,7 @@
 		)
 		(uuid "c047d2f5-a12e-404e-a850-07260f351fbd")
 	)
-	(hierarchical_label "EXT_NCS"
+	(hierarchical_label "SPI2_NCS"
 		(shape input)
 		(at 30.48 111.76 180)
 		(effects
